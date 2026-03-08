@@ -355,11 +355,14 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt, videoId, onTimeUpdate }:
     if (hlsRef.current && hlsRef.current.audioTracks.length > 0) {
       hlsRef.current.audioTrack = trackId;
       setCurrentAudioTrack(trackId);
-    } else if (v.audioTracks && v.audioTracks.length > 0) {
-      for (let i = 0; i < v.audioTracks.length; i++) {
-        (v.audioTracks[i] as any).enabled = i === trackId;
+    } else {
+      const vAny = v as any;
+      if (vAny.audioTracks && vAny.audioTracks.length > 0) {
+        for (let i = 0; i < vAny.audioTracks.length; i++) {
+          vAny.audioTracks[i].enabled = i === trackId;
+        }
+        setCurrentAudioTrack(trackId);
       }
-      setCurrentAudioTrack(trackId);
     }
     setSettingsPanel(null);
   }, []);
