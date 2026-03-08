@@ -1050,7 +1050,12 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
                   </div>
                 )}
                 <div onClick={(e) => e.stopPropagation()}>
-                  <LanguageDubbing enabled={features.ai_dubbing} />
+                  <LanguageDubbing
+                    enabled={features.ai_dubbing}
+                    videoTitle={title}
+                    videoDescription={description}
+                    onDubbedText={(text) => setDubbedText(text)}
+                  />
                 </div>
 
                 {showSpeedControl && speed !== 1 && (
