@@ -350,21 +350,14 @@ const ShortCard = ({ short, isActive }: { short: Short; isActive: boolean }) => 
     setIsLiking(false);
   };
 
-  const handleShare = async () => {
-    const shareUrl = `${window.location.origin}/shorts?v=${short.id}`;
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: short.title, text: short.description || short.title, url: shareUrl });
-        return;
-      }
-    } catch {
-      // share cancelled or failed, fall through to clipboard
-    }
+  const getShareUrl = () => `${window.location.origin}/shorts?v=${short.id}`;
+
+  const handleCopyLink = async () => {
+    const shareUrl = getShareUrl();
     try {
       await navigator.clipboard.writeText(shareUrl);
       toast.success("লিংক কপি হয়েছে!");
     } catch {
-      // Clipboard API blocked (e.g. iframe), use fallback
       const textarea = document.createElement("textarea");
       textarea.value = shareUrl;
       textarea.style.position = "fixed";
@@ -375,6 +368,19 @@ const ShortCard = ({ short, isActive }: { short: Short; isActive: boolean }) => 
       document.body.removeChild(textarea);
       toast.success("লিংক কপি হয়েছে!");
     }
+    setShowShareMenu(false);
+  };
+
+  const handleShareWhatsApp = () => {
+    const shareUrl = getShareUrl();
+    window.open(`https://wa.me/?text=${encodeURIComponent(short.title + " " + shareUrl)}`, "_blank");
+    setShowShareMenu(false);
+  };
+
+  const handleShareMessenger = () => {
+    const shareUrl = getShareUrl();
+    window.open(`https://www.facebook.com/dialog/send?link=${encodeURIComponent(shareUrl)}&app_id=0&redirect_uri=${encodeURIComponent(shareUrl)}`, "_blank");
+    setShowShareMenu(false);
   };
 
   const handleSubscribe = async () => {
