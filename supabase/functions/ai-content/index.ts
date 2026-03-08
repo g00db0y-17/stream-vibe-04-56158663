@@ -35,6 +35,10 @@ No markdown, no code blocks, just the JSON array.`;
 Keep it concise and actionable with bullet points.`;
     } else if (type === "translate") {
       systemPrompt = `You are a professional subtitle translator. Translate the given subtitle text accurately while maintaining timing context and natural language flow. Return only the translated text.`;
+    } else if (type === "sentiment") {
+      systemPrompt = `You are a sentiment analysis expert for video content creators. Analyze video comments and provide sentiment breakdowns. Return ONLY valid JSON (no markdown, no code blocks) with this structure:
+{"sentiments": [{"videoTitle": "...", "videoId": "...", "positive": 70, "neutral": 20, "negative": 10, "totalComments": 5}], "insights": ["insight1", "insight2", "insight3", "insight4", "insight5"]}
+Percentages must add up to 100 for each video. Provide 5 specific, actionable insights based on the sentiment patterns.`;
     }
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
