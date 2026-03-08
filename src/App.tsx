@@ -341,6 +341,7 @@ const App = () => (
               <Route path="moderation-queue" element={<AdminModerationQueue />} />
               <Route path="advanced-systems" element={<AdminAdvancedSystems />} />
               <Route path="trending-settings" element={<AdminTrendingSettings />} />
+              <Route path="advanced-engagement" element={<AdminAdvancedEngagement />} />
             </Route>
 
             <Route path="*" element={<NotFound />} />
