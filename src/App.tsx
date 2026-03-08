@@ -162,6 +162,8 @@ import VideoLicensing from "./pages/VideoLicensing";
 import CreatorChallenges from "./pages/CreatorChallenges";
 import AdminModerationQueue from "./pages/admin/AdminModerationQueue";
 import AdminAdvancedSystems from "./pages/admin/AdminAdvancedSystems";
+import Trending from "./pages/Trending";
+import AdminTrendingSettings from "./pages/admin/AdminTrendingSettings";
 import { CurrencyProvider } from "./contexts/CurrencyContext";
 const App = () => (
   <QueryClientProvider client={queryClient}>
