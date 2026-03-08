@@ -337,7 +337,7 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt, videoId, onTimeUpdate }:
     const onProgress = () => {
       if (v.buffered.length > 0) setBuffered(v.buffered.end(v.buffered.length - 1));
     };
-    const onEnded = () => setPlaying(false);
+    const onEnded = () => { setPlaying(false); setEnded(true); };
     const onPlay = () => setPlaying(true);
     const onPause = () => setPlaying(false);
 
