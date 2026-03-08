@@ -623,9 +623,18 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt, videoId, onTimeUpdate }:
       >
         {!playing && !miniPlayer && (
           <div className="absolute inset-0 flex items-center justify-center">
-            <button className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/90 text-primary-foreground shadow-lg backdrop-blur-sm hover:bg-primary transition-colors">
-              <Play className="h-7 w-7 ml-1" />
-            </button>
+            {ended ? (
+              <button
+                onClick={(e) => { e.stopPropagation(); handleReplay(); }}
+                className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/90 text-primary-foreground shadow-lg backdrop-blur-sm hover:bg-primary transition-colors"
+              >
+                <RotateCcw className="h-7 w-7" />
+              </button>
+            ) : (
+              <button className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/90 text-primary-foreground shadow-lg backdrop-blur-sm hover:bg-primary transition-colors">
+                <Play className="h-7 w-7 ml-1" />
+              </button>
+            )}
           </div>
         )}
 
