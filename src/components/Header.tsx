@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { Search, Menu, Upload, Bell, User, X, LogIn, LogOut, LayoutDashboard, Shield, Download, Mic, BarChart3, Eye, Users, History, Clock, ListVideo, HardDrive, DollarSign, Settings, CreditCard, TrendingUp, MessageSquare, Heart, Radio, UserCog, Pencil, Lock, Mail, Fingerprint, Smartphone, MonitorSmartphone, LogOut as LogOutAll, ChevronRight, Video, Check } from "lucide-react";
+import { Search, Menu, Upload, Bell, User, X, LogIn, LogOut, LayoutDashboard, Shield, Download, Mic, BarChart3, Eye, Users, History, Clock, ListVideo, HardDrive, DollarSign, Settings, CreditCard, TrendingUp, MessageSquare, Heart, Radio, UserCog, Pencil, Lock, Mail, Fingerprint, Smartphone, MonitorSmartphone, LogOut as LogOutAll, ChevronRight, Video, Check, Plus, PlaySquare, Wifi, FileEdit } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
@@ -21,6 +21,7 @@ const Header = ({ onMenuToggle }: HeaderProps) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [voiceSearchOpen, setVoiceSearchOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [createOpen, setCreateOpen] = useState(false);
   const [notifications, setNotifications] = useState<any[]>([]);
   const [notifLoading, setNotifLoading] = useState(false);
   const navigate = useNavigate();
@@ -175,13 +176,54 @@ const Header = ({ onMenuToggle }: HeaderProps) => {
               <Download className="h-4 w-4" />
               App Download
             </Link>
-            <Link
-              to="/upload"
-              className="hidden items-center gap-1.5 rounded-full bg-secondary px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-surface-hover sm:flex"
-            >
-              <Upload className="h-4 w-4" />
-              Upload
-            </Link>
+            {/* Create dropdown */}
+            <div className="relative hidden sm:block">
+              <button
+                onClick={() => setCreateOpen(!createOpen)}
+                className="flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-surface-hover"
+              >
+                <Plus className="h-4 w-4" />
+                Create
+              </button>
+              <AnimatePresence>
+                {createOpen && (
+                  <>
+                    <div className="fixed inset-0 z-40" onClick={() => setCreateOpen(false)} />
+                    <motion.div
+                      initial={{ opacity: 0, y: -5, scale: 0.95 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -5, scale: 0.95 }}
+                      transition={{ duration: 0.15 }}
+                      className="absolute right-0 top-full mt-2 z-50 w-48 rounded-xl border border-border bg-card p-1.5 shadow-xl"
+                    >
+                      <Link
+                        to="/upload"
+                        onClick={() => setCreateOpen(false)}
+                        className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-foreground hover:bg-secondary transition-colors"
+                      >
+                        <PlaySquare className="h-4 w-4 text-muted-foreground" />
+                        Upload video
+                      </Link>
+                      <button
+                        onClick={() => { setCreateOpen(false); navigate("/studio/premiere"); }}
+                        className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-foreground hover:bg-secondary transition-colors"
+                      >
+                        <Wifi className="h-4 w-4 text-muted-foreground" />
+                        Go live
+                      </button>
+                      <Link
+                        to="/studio/community-posts"
+                        onClick={() => setCreateOpen(false)}
+                        className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-foreground hover:bg-secondary transition-colors"
+                      >
+                        <FileEdit className="h-4 w-4 text-muted-foreground" />
+                        Create post
+                      </Link>
+                    </motion.div>
+                  </>
+                )}
+              </AnimatePresence>
+            </div>
             {/* Notification Bell */}
             <div className="relative">
               <button
