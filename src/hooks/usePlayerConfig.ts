@@ -25,15 +25,18 @@ const DEFAULT_CONFIG: PlayerConfig = {
   icon: "play",
 };
 
-let cachedConfig: PlayerConfig | null = null;
-
 export function usePlayerConfig() {
-  const [config, setConfig] = useState<PlayerConfig>(cachedConfig || DEFAULT_CONFIG);
-  const [loading, setLoading] = useState(!cachedConfig);
+  const cached = (window as any).__playerConfigCache as PlayerConfig | null;
+  const [config, setConfig] = useState<PlayerConfig>(cached || DEFAULT_CONFIG);
+  const [loading, setLoading] = useState(!cached);
 
   useEffect(() => {
-    if (cachedConfig) return;
-    const fetch = async () => {
+    if ((window as any).__playerConfigCache) {
+      setConfig((window as any).__playerConfigCache);
+      setLoading(false);
+      return;
+    }
+    const fetchConfig = async () => {
       const { data } = await supabase
         .from("player_configs")
         .select("*")
@@ -42,12 +45,12 @@ export function usePlayerConfig() {
         .maybeSingle();
       if (data) {
         const c = data as any as PlayerConfig;
-        cachedConfig = c;
+        (window as any).__playerConfigCache = c;
         setConfig(c);
       }
       setLoading(false);
     };
-    fetch();
+    fetchConfig();
   }, []);
 
   return { config, loading };
