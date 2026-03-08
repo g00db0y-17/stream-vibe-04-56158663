@@ -265,6 +265,9 @@ const App = () => (
               <Route path="polls" element={<StudioPolls />} />
               <Route path="milestones" element={<StudioMilestones />} />
               <Route path="ad-manager" element={<StudioAdManager />} />
+              <Route path="interest-map" element={<StudioInterestMap />} />
+              <Route path="content-gap" element={<StudioContentGap />} />
+              <Route path="interactive-story" element={<StudioInteractiveStory />} />
             </Route>
 
             {/* Admin */}
