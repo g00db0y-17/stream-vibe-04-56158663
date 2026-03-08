@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect, useRef, useCallback } from "react";
+import BannerAd from "@/components/BannerAd";
 import { useSearchParams } from "react-router-dom";
 import { Flame, Sparkles, Loader2 } from "lucide-react";
 import Layout from "@/components/Layout";
