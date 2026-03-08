@@ -121,8 +121,8 @@ const AdminRoles = () => {
         return copy;
       });
       toast.success("Role আপডেট হয়েছে!");
-    } catch {
-      toast.error("Role আপডেট করতে সমস্যা হয়েছে");
+    } catch (error: any) {
+      toast.error(error?.message || "Role আপডেট করতে সমস্যা হয়েছে");
     }
     setSavingUserId(null);
   };
