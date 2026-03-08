@@ -191,15 +191,14 @@ const AdminLayout = () => {
 
   useEffect(() => {
     if (authLoading) return;
-    if (!user) { navigate("/login"); return; }
-    const checkAdmin = async () => {
-      const { data } = await supabase.rpc("has_role", { _user_id: user.id, _role: "admin" });
-      if (data) setIsAdmin(true);
-      else navigate("/");
-      setLoading(false);
-    };
-    checkAdmin();
-  }, [user, authLoading, navigate]);
+    if (!user) {
+      navigate("/login");
+      return;
+    }
+    if (!accessLoading && !canAccessAdmin) {
+      navigate("/");
+    }
+  }, [user, authLoading, accessLoading, canAccessAdmin, navigate]);
 
   // Auto-expand parent if child is active
   useEffect(() => {
