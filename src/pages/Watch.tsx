@@ -71,9 +71,20 @@ const Watch = () => {
   // Close more menu on outside click
   useEffect(() => {
     if (!showMoreMenu) return;
-    const handler = () => setShowMoreMenu(false);
-    document.addEventListener("click", handler);
-    return () => document.removeEventListener("click", handler);
+    const handler = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      if (!target.closest("[data-more-menu]")) {
+        setShowMoreMenu(false);
+      }
+    };
+    // Delay to avoid catching the same click that opened it
+    const timeout = setTimeout(() => {
+      document.addEventListener("click", handler);
+    }, 0);
+    return () => {
+      clearTimeout(timeout);
+      document.removeEventListener("click", handler);
+    };
   }, [showMoreMenu]);
 
   // Fetch video, reactions, comments
