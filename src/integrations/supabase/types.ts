@@ -1276,6 +1276,53 @@ export type Database = {
         }
         Relationships: []
       }
+      scheduled_content: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          scheduled_date: string
+          scheduled_time: string
+          status: string
+          title: string
+          updated_at: string
+          user_id: string
+          video_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          scheduled_date: string
+          scheduled_time?: string
+          status?: string
+          title: string
+          updated_at?: string
+          user_id: string
+          video_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          scheduled_date?: string
+          scheduled_time?: string
+          status?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+          video_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "scheduled_content_video_id_fkey"
+            columns: ["video_id"]
+            isOneToOne: false
+            referencedRelation: "videos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       shorts: {
         Row: {
           category: string
