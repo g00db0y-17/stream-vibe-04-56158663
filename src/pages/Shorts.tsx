@@ -351,12 +351,27 @@ const ShortCard = ({ short, isActive }: { short: Short; isActive: boolean }) => 
 
   const handleShare = async () => {
     const shareUrl = `${window.location.origin}/shorts?v=${short.id}`;
-    if (navigator.share) {
-      try {
+    try {
+      if (navigator.share) {
         await navigator.share({ title: short.title, text: short.description || short.title, url: shareUrl });
-      } catch { /* cancelled */ }
-    } else {
+        return;
+      }
+    } catch {
+      // share cancelled or failed, fall through to clipboard
+    }
+    try {
       await navigator.clipboard.writeText(shareUrl);
+      toast.success("লিংক কপি হয়েছে!");
+    } catch {
+      // Clipboard API blocked (e.g. iframe), use fallback
+      const textarea = document.createElement("textarea");
+      textarea.value = shareUrl;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand("copy");
+      document.body.removeChild(textarea);
       toast.success("লিংক কপি হয়েছে!");
     }
   };
