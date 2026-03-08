@@ -44,6 +44,7 @@ const formatCount = (n: number): string => {
 };
 
 const Shorts = () => {
+  const navigate = useNavigate();
   const [shorts, setShorts] = useState<Short[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [loading, setLoading] = useState(true);
