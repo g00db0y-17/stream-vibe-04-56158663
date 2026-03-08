@@ -126,7 +126,7 @@ function qualityLabel(height: number): string {
   return "360p";
 }
 
-const VideoPlayer = ({ src, poster, title, subtitleVtt, videoId, onTimeUpdate }: VideoPlayerProps) => {
+const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, onTimeUpdate }: VideoPlayerProps) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
