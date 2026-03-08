@@ -1,13 +1,14 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import {
   Play, Pause, Volume2, VolumeX, Maximize, Minimize,
-  Settings, PictureInPicture2, SkipBack, SkipForward,
+  Settings, PictureInPicture2, SkipBack, SkipForward, Monitor, Wifi,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import VideoChapters from "@/components/VideoChapters";
 import LanguageDubbing from "@/components/LanguageDubbing";
 import DynamicWatermark from "@/components/DynamicWatermark";
 import { useAdvancedFeatures } from "@/hooks/useAdvancedFeatures";
+import { usePlayerConfig } from "@/hooks/usePlayerConfig";
 
 interface VideoPlayerProps {
   src: string;
@@ -27,7 +28,9 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt, videoId, onTimeUpdate }:
   const containerRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
   const hideTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
+  const loadStartRef = useRef<number>(Date.now());
   const { features } = useAdvancedFeatures();
+  const { config } = usePlayerConfig();
 
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(true);
@@ -39,7 +42,17 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt, videoId, onTimeUpdate }:
   const [showSettings, setShowSettings] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [buffered, setBuffered] = useState(0);
+  const [theaterMode, setTheaterMode] = useState(false);
   const [pipSupported] = useState(() => 'pictureInPictureEnabled' in document);
+
+  // Player settings from config
+  const settings = config.settings || {};
+  const showSpeedControl = settings.playback_speeds !== false;
+  const showPiP = settings.pip_enabled !== false && pipSupported;
+  const showSubtitles = settings.subtitle_support !== false;
+  const showKeyboardShortcuts = settings.keyboard_shortcuts !== false;
+  const showTheaterMode = settings.theater_mode === true;
+  const playerTheme = settings.theme || "dark";
 
   const formatTime = (t: number) => {
     if (!isFinite(t)) return "0:00";
@@ -138,6 +151,8 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt, videoId, onTimeUpdate }:
   useEffect(() => {
     const v = videoRef.current;
     if (!v) return;
+    loadStartRef.current = Date.now();
+
     const handleTimeUpdate = () => {
       setCurrent(v.currentTime);
       onTimeUpdate?.(v.currentTime, v.duration || 0);
@@ -168,6 +183,7 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt, videoId, onTimeUpdate }:
   }, []);
 
   useEffect(() => {
+    if (!showKeyboardShortcuts) return;
     const handler = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
       switch (e.key) {
@@ -176,19 +192,32 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt, videoId, onTimeUpdate }:
         case "ArrowRight": e.preventDefault(); skip(10); break;
         case "m": e.preventDefault(); toggleMute(); break;
         case "f": e.preventDefault(); toggleFullscreen(); break;
+        case "t": if (showTheaterMode) { e.preventDefault(); setTheaterMode(p => !p); } break;
       }
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [togglePlay]);
+  }, [togglePlay, showKeyboardShortcuts, showTheaterMode]);
 
   const progressPct = duration > 0 ? (currentTime / duration) * 100 : 0;
   const bufferedPct = duration > 0 ? (buffered / duration) * 100 : 0;
 
+  // Player badge
+  const playerBadge = config.player_key !== "html5_default" ? (
+    <div className="absolute top-2 left-2 z-10 px-2 py-0.5 rounded text-[10px] font-medium bg-background/70 text-muted-foreground backdrop-blur-sm flex items-center gap-1">
+      {config.player_key === "hls_streaming" && <Wifi className="h-3 w-3" />}
+      {config.player_key === "advanced_custom" && <Monitor className="h-3 w-3" />}
+      {config.name}
+    </div>
+  ) : null;
+
   return (
     <div
       ref={containerRef}
-      className="relative aspect-video overflow-hidden rounded-xl bg-background group cursor-pointer"
+      className={cn(
+        "relative overflow-hidden rounded-xl bg-background group cursor-pointer",
+        theaterMode ? "aspect-[21/9]" : "aspect-video"
+      )}
       onMouseMove={showControlsTemporarily}
       onMouseLeave={() => { if (playing) setShowControls(false); }}
       onClick={(e) => {
@@ -200,13 +229,13 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt, videoId, onTimeUpdate }:
         ref={videoRef}
         src={src}
         poster={poster}
-        autoPlay
-        muted
+        autoPlay={settings.autoplay !== false}
+        muted={settings.muted_autoplay !== false}
         playsInline
         className="h-full w-full object-contain"
         crossOrigin="anonymous"
       >
-        {subtitleVtt && (
+        {showSubtitles && subtitleVtt && (
           <track
             kind="subtitles"
             src={`data:text/vtt;charset=utf-8,${encodeURIComponent(subtitleVtt)}`}
@@ -216,6 +245,8 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt, videoId, onTimeUpdate }:
           />
         )}
       </video>
+
+      {playerBadge}
 
       {/* Anti-piracy watermark */}
       <DynamicWatermark enabled={features.anti_piracy} />
@@ -237,7 +268,7 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt, videoId, onTimeUpdate }:
         )}
 
         <div className="px-3 pb-3 pt-8">
-          {/* Progress bar with chapter markers */}
+          {/* Progress bar */}
           <div
             ref={progressRef}
             onClick={(e) => { e.stopPropagation(); seek(e); }}
@@ -292,16 +323,28 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt, videoId, onTimeUpdate }:
                 <LanguageDubbing enabled={features.ai_dubbing} />
               </div>
 
-              {speed !== 1 && (
+              {showSpeedControl && speed !== 1 && (
                 <span className="text-xs font-bold text-primary mr-1">{speed}x</span>
               )}
+
+              {/* Theater mode toggle */}
+              {showTheaterMode && (
+                <button
+                  onClick={(e) => { e.stopPropagation(); setTheaterMode(p => !p); }}
+                  className={cn("rounded-full p-1.5 transition-colors", theaterMode ? "text-primary bg-primary/10" : "text-foreground hover:bg-foreground/10")}
+                  title="Theater mode (T)"
+                >
+                  <Monitor className="h-4 w-4" />
+                </button>
+              )}
+
               <button
                 onClick={(e) => { e.stopPropagation(); setShowSettings(!showSettings); }}
                 className="rounded-full p-1.5 text-foreground hover:bg-foreground/10 transition-colors"
               >
                 <Settings className="h-4 w-4" />
               </button>
-              {pipSupported && (
+              {showPiP && (
                 <button onClick={(e) => { e.stopPropagation(); togglePiP(); }} className="rounded-full p-1.5 text-foreground hover:bg-foreground/10 transition-colors hidden sm:block">
                   <PictureInPicture2 className="h-4 w-4" />
                 </button>
@@ -315,20 +358,27 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt, videoId, onTimeUpdate }:
                   onClick={(e) => e.stopPropagation()}
                   className="absolute bottom-10 right-0 w-48 rounded-xl border border-border bg-card p-2 shadow-lg"
                 >
-                  <p className="px-2 py-1 text-xs font-semibold text-muted-foreground uppercase">Speed</p>
-                  {SPEEDS.map((s) => (
-                    <button
-                      key={s}
-                      onClick={() => changeSpeed(s)}
-                      className={cn(
-                        "flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-sm transition-colors",
-                        s === speed ? "bg-primary/20 text-primary font-medium" : "text-foreground hover:bg-secondary"
-                      )}
-                    >
-                      <span>{s === 1 ? "Normal" : `${s}x`}</span>
-                      {s === speed && <span className="text-primary">✓</span>}
-                    </button>
-                  ))}
+                  {showSpeedControl && (
+                    <>
+                      <p className="px-2 py-1 text-xs font-semibold text-muted-foreground uppercase">Speed</p>
+                      {SPEEDS.map((s) => (
+                        <button
+                          key={s}
+                          onClick={() => changeSpeed(s)}
+                          className={cn(
+                            "flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-sm transition-colors",
+                            s === speed ? "bg-primary/20 text-primary font-medium" : "text-foreground hover:bg-secondary"
+                          )}
+                        >
+                          <span>{s === 1 ? "Normal" : `${s}x`}</span>
+                          {s === speed && <span className="text-primary">✓</span>}
+                        </button>
+                      ))}
+                    </>
+                  )}
+                  <div className="border-t border-border mt-1 pt-1">
+                    <p className="px-2 py-1 text-[10px] text-muted-foreground">Player: {config.name}</p>
+                  </div>
                 </div>
               )}
             </div>
