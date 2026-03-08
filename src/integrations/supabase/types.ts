@@ -1526,6 +1526,158 @@ export type Database = {
         }
         Relationships: []
       }
+      sponsor_campaigns: {
+        Row: {
+          brand_name: string
+          budget_max: number
+          budget_min: number
+          category: string
+          created_at: string
+          created_by: string | null
+          deadline: string | null
+          description: string
+          id: string
+          requirements: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          brand_name: string
+          budget_max?: number
+          budget_min?: number
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          deadline?: string | null
+          description?: string
+          id?: string
+          requirements?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          brand_name?: string
+          budget_max?: number
+          budget_min?: number
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          deadline?: string | null
+          description?: string
+          id?: string
+          requirements?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      sponsor_deals: {
+        Row: {
+          amount: number
+          brand_name: string
+          campaign_id: string
+          completed_at: string | null
+          created_at: string
+          deadline: string | null
+          deliverables: string | null
+          id: string
+          paid_amount: number
+          proposal_id: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount?: number
+          brand_name: string
+          campaign_id: string
+          completed_at?: string | null
+          created_at?: string
+          deadline?: string | null
+          deliverables?: string | null
+          id?: string
+          paid_amount?: number
+          proposal_id: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          brand_name?: string
+          campaign_id?: string
+          completed_at?: string | null
+          created_at?: string
+          deadline?: string | null
+          deliverables?: string | null
+          id?: string
+          paid_amount?: number
+          proposal_id?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sponsor_deals_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "sponsor_campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sponsor_deals_proposal_id_fkey"
+            columns: ["proposal_id"]
+            isOneToOne: false
+            referencedRelation: "sponsor_proposals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sponsor_proposals: {
+        Row: {
+          admin_note: string | null
+          campaign_id: string
+          created_at: string
+          id: string
+          pitch: string
+          proposed_amount: number
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          admin_note?: string | null
+          campaign_id: string
+          created_at?: string
+          id?: string
+          pitch?: string
+          proposed_amount?: number
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          admin_note?: string | null
+          campaign_id?: string
+          created_at?: string
+          id?: string
+          pitch?: string
+          proposed_amount?: number
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sponsor_proposals_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "sponsor_campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       support_messages: {
         Row: {
           created_at: string
