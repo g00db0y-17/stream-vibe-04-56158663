@@ -437,13 +437,26 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
     setMuted(val === 0);
   };
 
-  const seek = (e: React.MouseEvent) => {
+  const seek = (e: React.MouseEvent | MouseEvent) => {
     const v = videoRef.current;
     const bar = progressRef.current;
     if (!v || !bar) return;
     const rect = bar.getBoundingClientRect();
-    const pct = (e.clientX - rect.left) / rect.width;
+    const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
     v.currentTime = pct * v.duration;
+  };
+
+  const handleProgressMouseDown = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
+    seek(e);
+    const onMove = (ev: MouseEvent) => { ev.preventDefault(); seek(ev); };
+    const onUp = () => {
+      document.removeEventListener("mousemove", onMove);
+      document.removeEventListener("mouseup", onUp);
+    };
+    document.addEventListener("mousemove", onMove);
+    document.addEventListener("mouseup", onUp);
   };
 
   const seekTo = (seconds: number) => {
@@ -1007,7 +1020,7 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
           {/* Progress bar */}
           <div
             ref={progressRef}
-            onClick={(e) => { e.stopPropagation(); seek(e); }}
+            onMouseDown={handleProgressMouseDown}
             className="group/progress relative h-1 cursor-pointer rounded-full bg-muted-foreground/30 hover:h-1.5 transition-all mb-3"
           >
             <div className="absolute left-0 top-0 h-full rounded-full bg-muted-foreground/20" style={{ width: `${bufferedPct}%` }} />
