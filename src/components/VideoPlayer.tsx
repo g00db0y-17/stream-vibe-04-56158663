@@ -70,6 +70,7 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt, videoId, onTimeUpdate }:
   const [buffered, setBuffered] = useState(0);
   const [theaterMode, setTheaterMode] = useState(false);
   const [miniPlayer, setMiniPlayer] = useState(false);
+  const [ended, setEnded] = useState(false);
   const [pipSupported] = useState(() => "pictureInPictureEnabled" in document);
 
   // Advanced features state
