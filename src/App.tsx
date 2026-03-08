@@ -171,6 +171,11 @@ import StudioMilestones from "./pages/studio/StudioMilestones";
 import AdminAdvancedEngagement from "./pages/admin/AdminAdvancedEngagement";
 import StudioAdManager from "./pages/studio/StudioAdManager";
 import AdminAdManagement from "./pages/admin/AdminAdManagement";
+import StudioInterestMap from "./pages/studio/StudioInterestMap";
+import StudioContentGap from "./pages/studio/StudioContentGap";
+import StudioInteractiveStory from "./pages/studio/StudioInteractiveStory";
+import TimeCapsule from "./pages/TimeCapsule";
+import AdminIntelligenceSystems from "./pages/admin/AdminIntelligenceSystems";
 import { CurrencyProvider } from "./contexts/CurrencyContext";
 const App = () => (
   <QueryClientProvider client={queryClient}>
