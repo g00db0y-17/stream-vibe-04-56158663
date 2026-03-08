@@ -355,6 +355,7 @@ const App = () => (
               <Route path="trending-settings" element={<AdminTrendingSettings />} />
               <Route path="advanced-engagement" element={<AdminAdvancedEngagement />} />
               <Route path="ad-management" element={<AdminAdManagement />} />
+              <Route path="intelligence-systems" element={<AdminIntelligenceSystems />} />
             </Route>
 
             <Route path="*" element={<NotFound />} />
