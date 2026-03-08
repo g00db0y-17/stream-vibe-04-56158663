@@ -183,6 +183,7 @@ import StudioAIChapters from "./pages/studio/StudioAIChapters";
 import StudioAudienceMap from "./pages/studio/StudioAudienceMap";
 import StudioCollabMarketplace from "./pages/studio/StudioCollabMarketplace";
 import AdminCreatorEcosystem from "./pages/admin/AdminCreatorEcosystem";
+import AdminPlayerManager from "./pages/admin/AdminPlayerManager";
 import { CurrencyProvider } from "./contexts/CurrencyContext";
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -370,6 +371,7 @@ const App = () => (
               <Route path="intelligence-systems" element={<AdminIntelligenceSystems />} />
               <Route path="banner-ads" element={<AdminBannerAds />} />
               <Route path="creator-ecosystem" element={<AdminCreatorEcosystem />} />
+              <Route path="player-manager" element={<AdminPlayerManager />} />
             </Route>
 
             <Route path="*" element={<NotFound />} />

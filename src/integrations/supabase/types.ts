@@ -2443,6 +2443,48 @@ export type Database = {
         }
         Relationships: []
       }
+      player_configs: {
+        Row: {
+          created_at: string
+          description: string | null
+          icon: string | null
+          id: string
+          is_active: boolean
+          name: string
+          performance_stats: Json
+          player_key: string
+          settings: Json
+          supported_formats: string[] | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          icon?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          performance_stats?: Json
+          player_key: string
+          settings?: Json
+          supported_formats?: string[] | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          icon?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          performance_stats?: Json
+          player_key?: string
+          settings?: Json
+          supported_formats?: string[] | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       playlist_videos: {
         Row: {
           added_at: string
