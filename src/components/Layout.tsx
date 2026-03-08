@@ -2,6 +2,7 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 import Header from "./Header";
 import Sidebar from "./Sidebar";
+import SupportChat from "./SupportChat";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -32,6 +33,9 @@ const Layout = ({ children, fullWidth = false }: LayoutProps) => {
           onClick={() => setSidebarOpen(false)}
         />
       )}
+
+      {/* Support Chat Widget */}
+      <SupportChat />
     </div>
   );
 };
