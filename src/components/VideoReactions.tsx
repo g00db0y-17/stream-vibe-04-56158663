@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { toast } from "sonner";
 
 interface VideoReactionsProps {
   videoId: string;
@@ -24,25 +25,34 @@ interface FloatingEmoji {
 const VideoReactions = ({ videoId }: VideoReactionsProps) => {
   const { user } = useAuth();
   const [counts, setCounts] = useState<Record<string, number>>({});
+  const [userReaction, setUserReaction] = useState<string | null>(null);
   const [floatingEmojis, setFloatingEmojis] = useState<FloatingEmoji[]>([]);
   const nextId = useRef(0);
 
   useEffect(() => {
-    const fetchCounts = async () => {
+    const fetchData = async () => {
       const { data } = await supabase
         .from("video_reactions")
-        .select("reaction")
+        .select("reaction, user_id")
         .eq("video_id", videoId);
       const c: Record<string, number> = {};
       (data || []).forEach((r: any) => {
         c[r.reaction] = (c[r.reaction] || 0) + 1;
+        if (user && r.user_id === user.id) {
+          setUserReaction(r.reaction);
+        }
       });
       setCounts(c);
     };
-    fetchCounts();
-  }, [videoId]);
+    fetchData();
+  }, [videoId, user]);
 
   const handleReact = async (emojiKey: string, emoji: string) => {
+    if (!user) {
+      toast.error("রিঅ্যাক্ট করতে লগইন করুন");
+      return;
+    }
+
     // Show floating animation
     const id = nextId.current++;
     const x = Math.random() * 80 + 10;
@@ -51,9 +61,24 @@ const VideoReactions = ({ videoId }: VideoReactionsProps) => {
       setFloatingEmojis((prev) => prev.filter((e) => e.id !== id));
     }, 2000);
 
-    setCounts((prev) => ({ ...prev, [emojiKey]: (prev[emojiKey] || 0) + 1 }));
-
-    if (user) {
+    if (userReaction === emojiKey) {
+      // Remove reaction
+      setCounts((prev) => ({ ...prev, [emojiKey]: Math.max(0, (prev[emojiKey] || 0) - 1) }));
+      setUserReaction(null);
+      await supabase.from("video_reactions").delete().eq("video_id", videoId).eq("user_id", user.id);
+    } else if (userReaction) {
+      // Switch reaction
+      setCounts((prev) => ({
+        ...prev,
+        [userReaction!]: Math.max(0, (prev[userReaction!] || 0) - 1),
+        [emojiKey]: (prev[emojiKey] || 0) + 1,
+      }));
+      setUserReaction(emojiKey);
+      await supabase.from("video_reactions").update({ reaction: emojiKey } as any).eq("video_id", videoId).eq("user_id", user.id);
+    } else {
+      // New reaction
+      setCounts((prev) => ({ ...prev, [emojiKey]: (prev[emojiKey] || 0) + 1 }));
+      setUserReaction(emojiKey);
       await supabase.from("video_reactions").insert({
         video_id: videoId,
         user_id: user.id,
@@ -69,7 +94,7 @@ const VideoReactions = ({ videoId }: VideoReactionsProps) => {
         {floatingEmojis.map((fe) => (
           <span
             key={fe.id}
-            className="absolute animate-bounce text-2xl"
+            className="absolute text-2xl"
             style={{
               left: `${fe.x}%`,
               animation: "floatUp 2s ease-out forwards",
@@ -86,7 +111,11 @@ const VideoReactions = ({ videoId }: VideoReactionsProps) => {
           <button
             key={e.key}
             onClick={() => handleReact(e.key, e.emoji)}
-            className="flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1.5 text-sm hover:border-primary/30 hover:bg-primary/5 transition-all active:scale-90"
+            className={`flex items-center gap-1 rounded-full border px-3 py-1.5 text-sm transition-all active:scale-90 ${
+              userReaction === e.key
+                ? "border-primary/50 bg-primary/10"
+                : "border-border bg-card hover:border-primary/30 hover:bg-primary/5"
+            }`}
           >
             <span>{e.emoji}</span>
             {(counts[e.key] || 0) > 0 && (
