@@ -17,6 +17,7 @@ interface VideoPlayerProps {
   src: string;
   poster?: string;
   title?: string;
+  description?: string;
   subtitleVtt?: string | null;
   videoId?: string;
   onVoiceCommand?: (command: string, value?: string) => void;
