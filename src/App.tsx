@@ -162,6 +162,8 @@ import VideoLicensing from "./pages/VideoLicensing";
 import CreatorChallenges from "./pages/CreatorChallenges";
 import AdminModerationQueue from "./pages/admin/AdminModerationQueue";
 import AdminAdvancedSystems from "./pages/admin/AdminAdvancedSystems";
+import Trending from "./pages/Trending";
+import AdminTrendingSettings from "./pages/admin/AdminTrendingSettings";
 import { CurrencyProvider } from "./contexts/CurrencyContext";
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -197,6 +199,7 @@ const App = () => (
             <Route path="/crowdfunding" element={<Crowdfunding />} />
             <Route path="/licensing" element={<VideoLicensing />} />
             <Route path="/challenges" element={<CreatorChallenges />} />
+            <Route path="/trending" element={<Trending />} />
 
             {/* Studio */}
             <Route path="/studio" element={<StudioLayout />}>
@@ -328,6 +331,7 @@ const App = () => (
               <Route path="engagement-systems" element={<AdminEngagementSystems />} />
               <Route path="moderation-queue" element={<AdminModerationQueue />} />
               <Route path="advanced-systems" element={<AdminAdvancedSystems />} />
+              <Route path="trending-settings" element={<AdminTrendingSettings />} />
             </Route>
 
             <Route path="*" element={<NotFound />} />
