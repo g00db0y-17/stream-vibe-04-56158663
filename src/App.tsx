@@ -326,6 +326,8 @@ const App = () => (
               <Route path="health-dashboard" element={<AdminHealthDashboard />} />
               <Route path="growth-features" element={<AdminGrowthFeatures />} />
               <Route path="engagement-systems" element={<AdminEngagementSystems />} />
+              <Route path="moderation-queue" element={<AdminModerationQueue />} />
+              <Route path="advanced-systems" element={<AdminAdvancedSystems />} />
             </Route>
 
             <Route path="*" element={<NotFound />} />
