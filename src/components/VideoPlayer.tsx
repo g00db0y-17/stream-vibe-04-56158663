@@ -635,11 +635,15 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
     return () => clearInterval(tick);
   }, [sleepMins]);
 
-  // ========== VIDEO EVENT LISTENERS ==========
+  // ========== VIDEO EVENT LISTENERS (throttled timeupdate) ==========
   useEffect(() => {
     const v = videoRef.current;
     if (!v) return;
+    let lastUpdate = 0;
     const handleTimeUpdate = () => {
+      const now = performance.now();
+      if (now - lastUpdate < 250) return; // throttle to ~4fps
+      lastUpdate = now;
       setCurrent(v.currentTime);
       onTimeUpdate?.(v.currentTime, v.duration || 0);
     };
