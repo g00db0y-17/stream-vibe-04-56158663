@@ -212,6 +212,7 @@ const App = () => (
             <Route path="/licensing" element={<VideoLicensing />} />
             <Route path="/challenges" element={<CreatorChallenges />} />
             <Route path="/trending" element={<Trending />} />
+            <Route path="/time-capsule" element={<TimeCapsule />} />
 
             {/* Studio */}
             <Route path="/studio" element={<StudioLayout />}>
