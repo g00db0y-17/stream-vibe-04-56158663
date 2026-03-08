@@ -162,7 +162,7 @@ const AdminAIDubbing = () => {
             onChange={(e) => setTestLang(e.target.value)}
             className="rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground"
           >
-            {SUPPORTED_LANGUAGES.filter(l => l.code !== "en").map(l => (
+            {SUPPORTED_LANGUAGES.map(l => (
               <option key={l.code} value={l.code}>{l.flag} {l.name}</option>
             ))}
           </select>
