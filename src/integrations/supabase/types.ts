@@ -74,6 +74,47 @@ export type Database = {
         }
         Relationships: []
       }
+      audience_heatmap: {
+        Row: {
+          avg_retention: number
+          id: string
+          replay_count: number
+          segment_end: number
+          segment_start: number
+          updated_at: string
+          video_id: string
+          view_count: number
+        }
+        Insert: {
+          avg_retention?: number
+          id?: string
+          replay_count?: number
+          segment_end?: number
+          segment_start?: number
+          updated_at?: string
+          video_id: string
+          view_count?: number
+        }
+        Update: {
+          avg_retention?: number
+          id?: string
+          replay_count?: number
+          segment_end?: number
+          segment_start?: number
+          updated_at?: string
+          video_id?: string
+          view_count?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "audience_heatmap_video_id_fkey"
+            columns: ["video_id"]
+            isOneToOne: false
+            referencedRelation: "videos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       audio_library: {
         Row: {
           artist: string
@@ -834,6 +875,39 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      creator_milestones: {
+        Row: {
+          achieved_at: string
+          badge_icon: string
+          badge_name: string
+          id: string
+          is_celebrated: boolean
+          milestone_type: string
+          milestone_value: number
+          user_id: string
+        }
+        Insert: {
+          achieved_at?: string
+          badge_icon?: string
+          badge_name?: string
+          id?: string
+          is_celebrated?: boolean
+          milestone_type?: string
+          milestone_value?: number
+          user_id: string
+        }
+        Update: {
+          achieved_at?: string
+          badge_icon?: string
+          badge_name?: string
+          id?: string
+          is_celebrated?: boolean
+          milestone_type?: string
+          milestone_value?: number
+          user_id?: string
+        }
+        Relationships: []
       }
       creator_subscription_members: {
         Row: {
@@ -2565,6 +2639,56 @@ export type Database = {
           },
         ]
       }
+      video_clips: {
+        Row: {
+          created_at: string
+          end_seconds: number
+          id: string
+          is_public: boolean
+          share_token: string
+          shares: number
+          start_seconds: number
+          title: string
+          user_id: string
+          video_id: string
+          views: number
+        }
+        Insert: {
+          created_at?: string
+          end_seconds?: number
+          id?: string
+          is_public?: boolean
+          share_token?: string
+          shares?: number
+          start_seconds?: number
+          title?: string
+          user_id: string
+          video_id: string
+          views?: number
+        }
+        Update: {
+          created_at?: string
+          end_seconds?: number
+          id?: string
+          is_public?: boolean
+          share_token?: string
+          shares?: number
+          start_seconds?: number
+          title?: string
+          user_id?: string
+          video_id?: string
+          views?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "video_clips_video_id_fkey"
+            columns: ["video_id"]
+            isOneToOne: false
+            referencedRelation: "videos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       video_comments: {
         Row: {
           created_at: string
@@ -2637,6 +2761,88 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "video_licenses_video_id_fkey"
+            columns: ["video_id"]
+            isOneToOne: false
+            referencedRelation: "videos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      video_poll_responses: {
+        Row: {
+          created_at: string
+          id: string
+          is_correct: boolean | null
+          poll_id: string
+          selected_option: number
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_correct?: boolean | null
+          poll_id: string
+          selected_option: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_correct?: boolean | null
+          poll_id?: string
+          selected_option?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "video_poll_responses_poll_id_fkey"
+            columns: ["poll_id"]
+            isOneToOne: false
+            referencedRelation: "video_polls"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      video_polls: {
+        Row: {
+          correct_answer: number | null
+          created_at: string
+          creator_id: string
+          id: string
+          is_active: boolean
+          options: Json
+          poll_type: string
+          question: string
+          timestamp_seconds: number
+          video_id: string
+        }
+        Insert: {
+          correct_answer?: number | null
+          created_at?: string
+          creator_id: string
+          id?: string
+          is_active?: boolean
+          options?: Json
+          poll_type?: string
+          question: string
+          timestamp_seconds?: number
+          video_id: string
+        }
+        Update: {
+          correct_answer?: number | null
+          created_at?: string
+          creator_id?: string
+          id?: string
+          is_active?: boolean
+          options?: Json
+          poll_type?: string
+          question?: string
+          timestamp_seconds?: number
+          video_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "video_polls_video_id_fkey"
             columns: ["video_id"]
             isOneToOne: false
             referencedRelation: "videos"
