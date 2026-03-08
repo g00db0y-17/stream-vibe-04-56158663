@@ -1,0 +1,2 @@
+ALTER TABLE public.video_reactions DROP CONSTRAINT IF EXISTS video_reactions_reaction_check;
+ALTER TABLE public.video_reactions ADD CONSTRAINT video_reactions_reaction_check CHECK (reaction IN ('like', 'dislike', 'love', 'fire', 'laugh', 'wow', 'sad', 'clap'));
