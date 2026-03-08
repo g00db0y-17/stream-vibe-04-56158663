@@ -129,9 +129,9 @@ const ShortCard = ({ short, isActive }: { short: Short; isActive: boolean }) => 
 
   const loadReactionState = async () => {
     const { count } = await supabase
-      .from("video_reactions")
+      .from("short_reactions" as any)
       .select("id", { count: "exact", head: true })
-      .eq("video_id", short.id)
+      .eq("short_id", short.id)
       .eq("reaction", "like");
 
     setLikeCount(count ?? 0);
@@ -142,9 +142,9 @@ const ShortCard = ({ short, isActive }: { short: Short; isActive: boolean }) => 
     }
 
     const { count: myLikeCount } = await supabase
-      .from("video_reactions")
+      .from("short_reactions" as any)
       .select("id", { count: "exact", head: true })
-      .eq("video_id", short.id)
+      .eq("short_id", short.id)
       .eq("user_id", user.id)
       .eq("reaction", "like");
 
@@ -215,32 +215,24 @@ const ShortCard = ({ short, isActive }: { short: Short; isActive: boolean }) => 
     try {
       if (wasLiked) {
         const { error } = await supabase
-          .from("video_reactions")
+          .from("short_reactions" as any)
           .delete()
-          .eq("video_id", short.id)
-          .eq("user_id", user.id)
-          .eq("reaction", "like");
+          .eq("short_id", short.id)
+          .eq("user_id", user.id);
 
         if (error) throw error;
       } else {
-        // First delete any existing like, then insert fresh
-        await supabase
-          .from("video_reactions")
-          .delete()
-          .eq("video_id", short.id)
-          .eq("user_id", user.id)
-          .eq("reaction", "like");
-
         const { error } = await supabase
-          .from("video_reactions")
-          .insert({ video_id: short.id, user_id: user.id, reaction: "like" });
+          .from("short_reactions" as any)
+          .insert({ short_id: short.id, user_id: user.id, reaction: "like" });
 
         if (error) throw error;
       }
-    } catch {
+    } catch (e) {
       // Rollback on error
       setLiked(wasLiked);
       setLikeCount(prevCount);
+      console.error("Like error:", e);
       toast.error("Like failed, try again");
     }
 
