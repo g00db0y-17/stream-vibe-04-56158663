@@ -21,6 +21,7 @@ const Header = ({ onMenuToggle }: HeaderProps) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [voiceSearchOpen, setVoiceSearchOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [createOpen, setCreateOpen] = useState(false);
   const [notifications, setNotifications] = useState<any[]>([]);
   const [notifLoading, setNotifLoading] = useState(false);
   const navigate = useNavigate();
