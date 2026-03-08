@@ -3,7 +3,7 @@ import {
   Play, Pause, Volume2, VolumeX, Maximize, Minimize,
   Settings, PictureInPicture2, SkipBack, SkipForward, Monitor, Wifi,
   Moon, Mic, Timer, Captions, CaptionsOff, Gauge, ChevronRight, ChevronLeft,
-  X, Minimize2, AudioLines,
+  X, Minimize2, AudioLines, RotateCcw,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import VideoChapters from "@/components/VideoChapters";
