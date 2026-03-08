@@ -4,7 +4,7 @@ import {
   LayoutDashboard, Users, Film, DollarSign, Shield, HeadphonesIcon, Menu, Settings,
   CreditCard, Globe, Video, Clapperboard, FileText, Grid3x3, Star, Palette,
   Wrench, BarChart3, FileStack, Map, Smartphone, Database, ChevronDown, ChevronRight,
-  X, Home, Bell, BadgeCheck, Brain, Zap, ShieldCheck, Music, Rocket, Search, Sparkles, Monitor, TrendingUp, Heart, Play
+  X, Home, Bell, BadgeCheck, Brain, Zap, ShieldCheck, Music, Rocket, Search, Sparkles, Monitor, TrendingUp, Heart, Play, Languages
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
@@ -127,6 +127,7 @@ const adminLinks: NavItem[] = [
   { icon: Database, label: "Backup", href: "/admin/backup" },
   { icon: Brain, label: "AI Features", href: "/admin/ai-settings" },
   { icon: Zap, label: "Advanced Features", href: "/admin/advanced-features" },
+  { icon: Languages, label: "AI Dubbing", href: "/admin/ai-dubbing" },
   {
     icon: ShieldCheck, label: "Security", children: [
       { label: "Security Settings", href: "/admin/security" },
