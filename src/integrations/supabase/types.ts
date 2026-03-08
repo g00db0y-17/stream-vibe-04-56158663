@@ -1620,6 +1620,47 @@ export type Database = {
           },
         ]
       }
+      video_subtitles: {
+        Row: {
+          created_at: string
+          id: string
+          is_auto_generated: boolean
+          language: string
+          subtitle_text: string | null
+          subtitle_url: string | null
+          user_id: string
+          video_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_auto_generated?: boolean
+          language?: string
+          subtitle_text?: string | null
+          subtitle_url?: string | null
+          user_id: string
+          video_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_auto_generated?: boolean
+          language?: string
+          subtitle_text?: string | null
+          subtitle_url?: string | null
+          user_id?: string
+          video_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "video_subtitles_video_id_fkey"
+            columns: ["video_id"]
+            isOneToOne: false
+            referencedRelation: "videos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       videos: {
         Row: {
           category: string
