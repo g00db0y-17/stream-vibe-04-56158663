@@ -171,6 +171,11 @@ import StudioMilestones from "./pages/studio/StudioMilestones";
 import AdminAdvancedEngagement from "./pages/admin/AdminAdvancedEngagement";
 import StudioAdManager from "./pages/studio/StudioAdManager";
 import AdminAdManagement from "./pages/admin/AdminAdManagement";
+import StudioInterestMap from "./pages/studio/StudioInterestMap";
+import StudioContentGap from "./pages/studio/StudioContentGap";
+import StudioInteractiveStory from "./pages/studio/StudioInteractiveStory";
+import TimeCapsule from "./pages/TimeCapsule";
+import AdminIntelligenceSystems from "./pages/admin/AdminIntelligenceSystems";
 import { CurrencyProvider } from "./contexts/CurrencyContext";
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -207,6 +212,7 @@ const App = () => (
             <Route path="/licensing" element={<VideoLicensing />} />
             <Route path="/challenges" element={<CreatorChallenges />} />
             <Route path="/trending" element={<Trending />} />
+            <Route path="/time-capsule" element={<TimeCapsule />} />
 
             {/* Studio */}
             <Route path="/studio" element={<StudioLayout />}>
@@ -259,6 +265,9 @@ const App = () => (
               <Route path="polls" element={<StudioPolls />} />
               <Route path="milestones" element={<StudioMilestones />} />
               <Route path="ad-manager" element={<StudioAdManager />} />
+              <Route path="interest-map" element={<StudioInterestMap />} />
+              <Route path="content-gap" element={<StudioContentGap />} />
+              <Route path="interactive-story" element={<StudioInteractiveStory />} />
             </Route>
 
             {/* Admin */}
@@ -346,6 +355,7 @@ const App = () => (
               <Route path="trending-settings" element={<AdminTrendingSettings />} />
               <Route path="advanced-engagement" element={<AdminAdvancedEngagement />} />
               <Route path="ad-management" element={<AdminAdManagement />} />
+              <Route path="intelligence-systems" element={<AdminIntelligenceSystems />} />
             </Route>
 
             <Route path="*" element={<NotFound />} />
