@@ -176,6 +176,7 @@ import StudioContentGap from "./pages/studio/StudioContentGap";
 import StudioInteractiveStory from "./pages/studio/StudioInteractiveStory";
 import TimeCapsule from "./pages/TimeCapsule";
 import AdminIntelligenceSystems from "./pages/admin/AdminIntelligenceSystems";
+import AdminBannerAds from "./pages/admin/AdminBannerAds";
 import { CurrencyProvider } from "./contexts/CurrencyContext";
 const App = () => (
   <QueryClientProvider client={queryClient}>
