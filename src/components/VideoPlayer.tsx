@@ -293,10 +293,11 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt, videoId, onTimeUpdate }:
 
       // Check for native audio tracks
       const checkAudioTracks = () => {
-        if (v.audioTracks && v.audioTracks.length > 1) {
+        const vAny = v as any;
+        if (vAny.audioTracks && vAny.audioTracks.length > 1) {
           const tracks: { id: number; name: string; lang: string }[] = [];
-          for (let i = 0; i < v.audioTracks.length; i++) {
-            const t = v.audioTracks[i];
+          for (let i = 0; i < vAny.audioTracks.length; i++) {
+            const t = vAny.audioTracks[i];
             tracks.push({ id: i, name: t.label || `Track ${i + 1}`, lang: t.language || "unknown" });
           }
           setAudioTracks(tracks);
