@@ -606,35 +606,12 @@ const ShortCard = ({ short, isActive }: { short: Short; isActive: boolean }) => 
         </button>
 
         {/* Share */}
-        <div className="relative">
-          <button onClick={() => setShowShareMenu(p => !p)} className="flex flex-col items-center group">
-            <div className="rounded-full p-2.5 bg-black/30 group-hover:bg-black/50 backdrop-blur-sm transition-all">
-              <Share2 className="h-6 w-6 text-white" />
-            </div>
-            <span className="text-white text-[11px] font-medium mt-1">Share</span>
-          </button>
-
-          <AnimatePresence>
-            {showShareMenu && (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.9, x: 10 }}
-                animate={{ opacity: 1, scale: 1, x: 0 }}
-                exit={{ opacity: 0, scale: 0.9, x: 10 }}
-                className="absolute right-full mr-2 top-0 w-44 rounded-xl bg-card border border-border shadow-2xl overflow-hidden z-50"
-              >
-                <button onClick={handleShareWhatsApp} className="w-full flex items-center gap-3 px-4 py-3 text-sm text-foreground hover:bg-secondary transition-colors">
-                  <span className="text-lg">💬</span> WhatsApp
-                </button>
-                <button onClick={handleShareMessenger} className="w-full flex items-center gap-3 px-4 py-3 text-sm text-foreground hover:bg-secondary transition-colors">
-                  <span className="text-lg">📨</span> Messenger
-                </button>
-                <button onClick={handleCopyLink} className="w-full flex items-center gap-3 px-4 py-3 text-sm text-foreground hover:bg-secondary transition-colors">
-                  <span className="text-lg">🔗</span> লিংক কপি
-                </button>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
+        <button onClick={handleCopyLink} className="flex flex-col items-center group">
+          <div className="rounded-full p-2.5 bg-black/30 group-hover:bg-black/50 backdrop-blur-sm transition-all">
+            <Share2 className="h-6 w-6 text-white" />
+          </div>
+          <span className="text-white text-[11px] font-medium mt-1">Share</span>
+        </button>
 
         {/* Remix */}
         <button onClick={handleRemix} className="flex flex-col items-center group">
