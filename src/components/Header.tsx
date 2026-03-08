@@ -182,9 +182,82 @@ const Header = ({ onMenuToggle }: HeaderProps) => {
               <Upload className="h-4 w-4" />
               Upload
             </Link>
-            <button className="rounded-full p-2 transition-colors hover:bg-secondary">
-              <Bell className="h-5 w-5 text-foreground" />
-            </button>
+            {/* Notification Bell */}
+            <div className="relative">
+              <button
+                onClick={() => { setNotifOpen(!notifOpen); if (!notifOpen) fetchNotifications(); }}
+                className="relative rounded-full p-2 transition-colors hover:bg-secondary"
+              >
+                <Bell className="h-5 w-5 text-foreground" />
+                {unreadCount > 0 && (
+                  <span className="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[9px] font-bold text-primary-foreground">
+                    {unreadCount > 9 ? "9+" : unreadCount}
+                  </span>
+                )}
+              </button>
+
+              <AnimatePresence>
+                {notifOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.95 }}
+                    className="absolute right-0 top-10 z-50 w-80 rounded-xl border border-border bg-popover shadow-lg"
+                  >
+                    <div className="flex items-center justify-between border-b border-border px-4 py-3">
+                      <h3 className="text-sm font-semibold text-foreground">Notifications</h3>
+                      <div className="flex items-center gap-2">
+                        {unreadCount > 0 && (
+                          <button onClick={markAllRead} className="text-[10px] text-primary hover:underline flex items-center gap-1">
+                            <Check className="h-3 w-3" /> Mark all read
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                    <div className="max-h-80 overflow-y-auto">
+                      {notifLoading ? (
+                        <div className="flex justify-center py-8">
+                          <div className="h-5 w-5 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+                        </div>
+                      ) : notifications.length === 0 ? (
+                        <div className="flex flex-col items-center py-8">
+                          <Bell className="h-8 w-8 text-muted-foreground" />
+                          <p className="mt-2 text-xs text-muted-foreground">No notifications</p>
+                        </div>
+                      ) : (
+                        notifications.map((n) => (
+                          <div
+                            key={n.id}
+                            className={`flex items-start gap-3 px-4 py-3 border-b border-border/50 last:border-0 transition-colors hover:bg-secondary/50 ${
+                              !n.is_read ? "bg-primary/5" : ""
+                            }`}
+                          >
+                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 mt-0.5">
+                              {notifIcon(n.type)}
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <p className="text-xs font-medium text-foreground leading-snug">{n.title}</p>
+                              <p className="text-[11px] text-muted-foreground mt-0.5 truncate">{n.message}</p>
+                              <p className="text-[10px] text-muted-foreground mt-0.5">{timeAgo(n.created_at)}</p>
+                            </div>
+                            {!n.is_read && <div className="mt-2 h-2 w-2 shrink-0 rounded-full bg-primary" />}
+                          </div>
+                        ))
+                      )}
+                    </div>
+                    <div className="border-t border-border p-2">
+                      <Link
+                        to="/studio/notifications"
+                        onClick={() => setNotifOpen(false)}
+                        className="block w-full rounded-lg py-2 text-center text-xs font-medium text-primary hover:bg-secondary"
+                      >
+                        View all notifications
+                      </Link>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
             {/* Profile menu */}
             <div className="relative">
               <button
