@@ -2345,6 +2345,65 @@ export type Database = {
         }
         Relationships: []
       }
+      trending_scores: {
+        Row: {
+          calculated_at: string
+          category: string
+          comment_activity: number
+          country: string | null
+          created_at: string
+          engagement_rate: number
+          id: string
+          is_fraud_flagged: boolean
+          is_trending: boolean
+          like_ratio: number
+          trending_score: number
+          updated_at: string
+          video_id: string
+          view_velocity: number
+        }
+        Insert: {
+          calculated_at?: string
+          category?: string
+          comment_activity?: number
+          country?: string | null
+          created_at?: string
+          engagement_rate?: number
+          id?: string
+          is_fraud_flagged?: boolean
+          is_trending?: boolean
+          like_ratio?: number
+          trending_score?: number
+          updated_at?: string
+          video_id: string
+          view_velocity?: number
+        }
+        Update: {
+          calculated_at?: string
+          category?: string
+          comment_activity?: number
+          country?: string | null
+          created_at?: string
+          engagement_rate?: number
+          id?: string
+          is_fraud_flagged?: boolean
+          is_trending?: boolean
+          like_ratio?: number
+          trending_score?: number
+          updated_at?: string
+          video_id?: string
+          view_velocity?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trending_scores_video_id_fkey"
+            columns: ["video_id"]
+            isOneToOne: true
+            referencedRelation: "videos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_badges: {
         Row: {
           badge_icon: string
