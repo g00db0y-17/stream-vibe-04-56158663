@@ -381,7 +381,7 @@ const AdminUsers = () => {
 
             <div className="space-y-2">
               <p className="text-sm font-medium text-foreground mb-2">Assign Role</p>
-              {(["user", "moderator", "admin"] as const).map((role) => (
+              {(["user", "editor", "moderator", "admin"] as const).map((role) => (
                 <button
                   key={role}
                   onClick={async () => {
