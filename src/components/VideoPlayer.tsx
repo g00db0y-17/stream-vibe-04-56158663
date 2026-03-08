@@ -503,13 +503,13 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
     } catch {}
   };
 
-  const showControlsTemporarily = () => {
+  const showControlsTemporarily = useCallback(() => {
     setShowControls(true);
     if (hideTimeoutRef.current) clearTimeout(hideTimeoutRef.current);
     hideTimeoutRef.current = setTimeout(() => {
-      if (playing) setShowControls(false);
+      if (videoRef.current && !videoRef.current.paused) setShowControls(false);
     }, 3000);
-  };
+  }, []);
 
   // ========== AUDIO PROCESSING ==========
   const initAudioProcessing = useCallback(() => {
