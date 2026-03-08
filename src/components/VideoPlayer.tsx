@@ -1,9 +1,10 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from "react";
+import Hls from "hls.js";
 import {
   Play, Pause, Volume2, VolumeX, Maximize, Minimize,
   Settings, PictureInPicture2, SkipBack, SkipForward, Monitor, Wifi,
   Moon, Mic, Timer, Captions, CaptionsOff, Gauge, ChevronRight, ChevronLeft,
-  X, Minimize2, AudioLines, RotateCcw,
+  X, Minimize2, AudioLines, RotateCcw, Languages,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import VideoChapters from "@/components/VideoChapters";
@@ -24,7 +25,7 @@ interface VideoPlayerProps {
 }
 
 const SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
-const QUALITIES = ["Auto", "4K", "1080p", "720p", "480p", "360p"];
+
 const SLEEP_OPTIONS = [
   { label: "Off", mins: 0 },
   { label: "15 min", mins: 15 },
@@ -45,7 +46,84 @@ const SUBTITLE_LANGS = [
   { code: "ja", label: "日本語" },
 ];
 
-type SettingsPanel = "main" | "speed" | "quality" | "subtitles" | "sleep" | "audio";
+interface HlsQualityLevel {
+  height: number;
+  width: number;
+  bitrate: number;
+  name?: string;
+}
+
+interface SubtitleCue {
+  start: number;
+  end: number;
+  text: string;
+}
+
+type SettingsPanel = "main" | "speed" | "quality" | "subtitles" | "sleep" | "audio" | "audiotracks";
+
+// Parse VTT content into cues
+function parseVTT(vttContent: string): SubtitleCue[] {
+  const cues: SubtitleCue[] = [];
+  const blocks = vttContent.replace(/\r\n/g, "\n").split("\n\n");
+  for (const block of blocks) {
+    const lines = block.trim().split("\n");
+    for (let i = 0; i < lines.length; i++) {
+      const match = lines[i].match(
+        /(\d{2}):(\d{2}):(\d{2})[.,](\d{3})\s*-->\s*(\d{2}):(\d{2}):(\d{2})[.,](\d{3})/
+      );
+      if (!match) {
+        // Also try mm:ss.mmm format
+        const match2 = lines[i].match(
+          /(\d{2}):(\d{2})[.,](\d{3})\s*-->\s*(\d{2}):(\d{2})[.,](\d{3})/
+        );
+        if (match2) {
+          const start = parseInt(match2[1]) * 60 + parseInt(match2[2]) + parseInt(match2[3]) / 1000;
+          const end = parseInt(match2[4]) * 60 + parseInt(match2[5]) + parseInt(match2[6]) / 1000;
+          const text = lines.slice(i + 1).join("\n").trim();
+          if (text) cues.push({ start, end, text });
+        }
+        continue;
+      }
+      const start =
+        parseInt(match[1]) * 3600 + parseInt(match[2]) * 60 + parseInt(match[3]) + parseInt(match[4]) / 1000;
+      const end =
+        parseInt(match[5]) * 3600 + parseInt(match[6]) * 60 + parseInt(match[7]) + parseInt(match[8]) / 1000;
+      const text = lines.slice(i + 1).join("\n").trim();
+      if (text) cues.push({ start, end, text });
+    }
+  }
+  return cues;
+}
+
+// Parse SRT content into cues
+function parseSRT(srtContent: string): SubtitleCue[] {
+  const cues: SubtitleCue[] = [];
+  const blocks = srtContent.replace(/\r\n/g, "\n").split("\n\n");
+  for (const block of blocks) {
+    const lines = block.trim().split("\n");
+    for (let i = 0; i < lines.length; i++) {
+      const match = lines[i].match(
+        /(\d{2}):(\d{2}):(\d{2}),(\d{3})\s*-->\s*(\d{2}):(\d{2}):(\d{2}),(\d{3})/
+      );
+      if (!match) continue;
+      const start =
+        parseInt(match[1]) * 3600 + parseInt(match[2]) * 60 + parseInt(match[3]) + parseInt(match[4]) / 1000;
+      const end =
+        parseInt(match[5]) * 3600 + parseInt(match[6]) * 60 + parseInt(match[7]) + parseInt(match[8]) / 1000;
+      const text = lines.slice(i + 1).join("\n").trim();
+      if (text) cues.push({ start, end, text });
+    }
+  }
+  return cues;
+}
+
+function qualityLabel(height: number): string {
+  if (height >= 2160) return "4K";
+  if (height >= 1080) return "1080p";
+  if (height >= 720) return "720p";
+  if (height >= 480) return "480p";
+  return "360p";
+}
 
 const VideoPlayer = ({ src, poster, title, subtitleVtt, videoId, onTimeUpdate }: VideoPlayerProps) => {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -55,6 +133,7 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt, videoId, onTimeUpdate }:
   const hideTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const sleepTimerRef = useRef<ReturnType<typeof setTimeout>>();
   const ambientFrameRef = useRef<number>();
+  const hlsRef = useRef<Hls | null>(null);
   const { features } = useAdvancedFeatures();
   const { config } = usePlayerConfig();
 
@@ -77,10 +156,23 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt, videoId, onTimeUpdate }:
   const [ambientMode, setAmbientMode] = useState(false);
   const [stableVolume, setStableVolume] = useState(false);
   const [voiceBoost, setVoiceBoost] = useState(false);
-  const [quality, setQuality] = useState("Auto");
   const [subtitleLang, setSubtitleLang] = useState("off");
   const [sleepMins, setSleepMins] = useState(0);
   const [sleepRemaining, setSleepRemaining] = useState<number | null>(null);
+
+  // HLS quality state
+  const [hlsQualities, setHlsQualities] = useState<HlsQualityLevel[]>([]);
+  const [currentQualityIndex, setCurrentQualityIndex] = useState(-1); // -1 = Auto
+  const [isHlsStream, setIsHlsStream] = useState(false);
+  const [currentAutoLabel, setCurrentAutoLabel] = useState("");
+
+  // Audio tracks
+  const [audioTracks, setAudioTracks] = useState<{ id: number; name: string; lang: string }[]>([]);
+  const [currentAudioTrack, setCurrentAudioTrack] = useState(0);
+
+  // Subtitles
+  const [subtitleCues, setSubtitleCues] = useState<SubtitleCue[]>([]);
+  const [currentCueText, setCurrentCueText] = useState("");
 
   // Audio processing refs
   const audioCtxRef = useRef<AudioContext | null>(null);
@@ -96,6 +188,27 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt, videoId, onTimeUpdate }:
   const showKeyboardShortcuts = settings.keyboard_shortcuts !== false;
   const showTheaterMode = settings.theater_mode === true;
 
+  // Derived quality labels for display
+  const qualityOptions = useMemo(() => {
+    const opts: { label: string; index: number }[] = [{ label: "Auto", index: -1 }];
+    hlsQualities.forEach((q, i) => {
+      opts.push({ label: qualityLabel(q.height), index: i });
+    });
+    return opts;
+  }, [hlsQualities]);
+
+  const currentQualityLabel = useMemo(() => {
+    if (currentQualityIndex === -1) {
+      return currentAutoLabel ? `Auto (${currentAutoLabel})` : "Auto";
+    }
+    const q = hlsQualities[currentQualityIndex];
+    return q ? qualityLabel(q.height) : "Auto";
+  }, [currentQualityIndex, hlsQualities, currentAutoLabel]);
+
+  // Non-HLS fallback qualities
+  const FALLBACK_QUALITIES = ["Auto", "1080p", "720p", "480p", "360p"];
+  const [fallbackQuality, setFallbackQuality] = useState("Auto");
+
   const formatTime = (t: number) => {
     if (!isFinite(t)) return "0:00";
     const h = Math.floor(t / 3600);
@@ -106,6 +219,180 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt, videoId, onTimeUpdate }:
       : `${m}:${s.toString().padStart(2, "0")}`;
   };
 
+  // ========== HLS.js INTEGRATION ==========
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v || !src) return;
+
+    const isHls = src.includes(".m3u8") || src.includes("m3u8");
+
+    if (isHls && Hls.isSupported()) {
+      setIsHlsStream(true);
+      const hls = new Hls({
+        startLevel: -1, // auto
+        capLevelToPlayerSize: true,
+        maxBufferLength: 30,
+        maxMaxBufferLength: 600,
+      });
+      hlsRef.current = hls;
+
+      hls.loadSource(src);
+      hls.attachMedia(v);
+
+      hls.on(Hls.Events.MANIFEST_PARSED, (_event, data) => {
+        const levels = data.levels.map((l) => ({
+          height: l.height,
+          width: l.width,
+          bitrate: l.bitrate,
+        }));
+        // Sort by height descending
+        levels.sort((a, b) => b.height - a.height);
+        setHlsQualities(levels);
+
+        // Audio tracks
+        const aTracks = hls.audioTracks.map((t, i) => ({
+          id: i,
+          name: t.name || `Track ${i + 1}`,
+          lang: t.lang || "unknown",
+        }));
+        if (aTracks.length > 0) setAudioTracks(aTracks);
+
+        if (settings.autoplay !== false) v.play().catch(() => {});
+      });
+
+      hls.on(Hls.Events.LEVEL_SWITCHED, (_event, data) => {
+        const level = hls.levels[data.level];
+        if (level && currentQualityIndex === -1) {
+          setCurrentAutoLabel(qualityLabel(level.height));
+        }
+      });
+
+      hls.on(Hls.Events.AUDIO_TRACKS_UPDATED, () => {
+        const aTracks = hls.audioTracks.map((t, i) => ({
+          id: i,
+          name: t.name || `Track ${i + 1}`,
+          lang: t.lang || "unknown",
+        }));
+        if (aTracks.length > 0) setAudioTracks(aTracks);
+      });
+
+      return () => {
+        hls.destroy();
+        hlsRef.current = null;
+      };
+    } else if (isHls && v.canPlayType("application/vnd.apple.mpegurl")) {
+      // Native HLS (Safari)
+      setIsHlsStream(true);
+      v.src = src;
+      if (settings.autoplay !== false) v.play().catch(() => {});
+    } else {
+      // Regular MP4/WebM
+      setIsHlsStream(false);
+      v.src = src;
+      if (settings.autoplay !== false) v.play().catch(() => {});
+
+      // Check for native audio tracks
+      const checkAudioTracks = () => {
+        if (v.audioTracks && v.audioTracks.length > 1) {
+          const tracks: { id: number; name: string; lang: string }[] = [];
+          for (let i = 0; i < v.audioTracks.length; i++) {
+            const t = v.audioTracks[i];
+            tracks.push({ id: i, name: t.label || `Track ${i + 1}`, lang: t.language || "unknown" });
+          }
+          setAudioTracks(tracks);
+        }
+      };
+      v.addEventListener("loadedmetadata", checkAudioTracks);
+      return () => v.removeEventListener("loadedmetadata", checkAudioTracks);
+    }
+  }, [src]);
+
+  // Quality switching
+  const changeQuality = useCallback((index: number) => {
+    if (!hlsRef.current) {
+      // Non-HLS: just store UI state
+      setFallbackQuality(index === -1 ? "Auto" : FALLBACK_QUALITIES[index] || "Auto");
+      setSettingsPanel(null);
+      return;
+    }
+    const hls = hlsRef.current;
+    const v = videoRef.current;
+    if (!v) return;
+
+    const currentTimeSnap = v.currentTime;
+    const wasPlaying = !v.paused;
+
+    if (index === -1) {
+      hls.currentLevel = -1; // auto
+      setCurrentQualityIndex(-1);
+    } else {
+      // Map our sorted index to actual HLS level
+      const targetHeight = hlsQualities[index]?.height;
+      const actualIndex = hls.levels.findIndex((l) => l.height === targetHeight);
+      if (actualIndex !== -1) {
+        hls.currentLevel = actualIndex;
+      }
+      setCurrentQualityIndex(index);
+    }
+
+    // Restore position seamlessly
+    const onLevelSwitch = () => {
+      v.currentTime = currentTimeSnap;
+      if (wasPlaying) v.play().catch(() => {});
+      hls.off(Hls.Events.LEVEL_SWITCHED, onLevelSwitch);
+    };
+    hls.on(Hls.Events.LEVEL_SWITCHED, onLevelSwitch);
+
+    setSettingsPanel(null);
+  }, [hlsQualities]);
+
+  // Audio track switching
+  const changeAudioTrack = useCallback((trackId: number) => {
+    const v = videoRef.current;
+    if (!v) return;
+
+    if (hlsRef.current && hlsRef.current.audioTracks.length > 0) {
+      hlsRef.current.audioTrack = trackId;
+      setCurrentAudioTrack(trackId);
+    } else if (v.audioTracks && v.audioTracks.length > 0) {
+      for (let i = 0; i < v.audioTracks.length; i++) {
+        (v.audioTracks[i] as any).enabled = i === trackId;
+      }
+      setCurrentAudioTrack(trackId);
+    }
+    setSettingsPanel(null);
+  }, []);
+
+  // ========== SUBTITLE PARSING & DISPLAY ==========
+  useEffect(() => {
+    if (!subtitleVtt || subtitleLang === "off") {
+      setSubtitleCues([]);
+      setCurrentCueText("");
+      return;
+    }
+    // Detect format
+    const content = subtitleVtt.trim();
+    if (content.startsWith("WEBVTT")) {
+      setSubtitleCues(parseVTT(content));
+    } else if (/^\d+\s*\n\d{2}:\d{2}:\d{2},\d{3}/.test(content)) {
+      setSubtitleCues(parseSRT(content));
+    } else {
+      // Try VTT parsing anyway
+      setSubtitleCues(parseVTT(content));
+    }
+  }, [subtitleVtt, subtitleLang]);
+
+  // Update current subtitle cue based on playback time
+  useEffect(() => {
+    if (subtitleCues.length === 0 || subtitleLang === "off") {
+      setCurrentCueText("");
+      return;
+    }
+    const activeCue = subtitleCues.find((c) => currentTime >= c.start && currentTime <= c.end);
+    setCurrentCueText(activeCue?.text || "");
+  }, [currentTime, subtitleCues, subtitleLang]);
+
+  // ========== PLAYBACK CONTROLS ==========
   const togglePlay = useCallback(() => {
     const v = videoRef.current;
     if (!v) return;
@@ -203,7 +490,7 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt, videoId, onTimeUpdate }:
     }, 3000);
   };
 
-  // Setup audio processing for stable volume & voice boost
+  // ========== AUDIO PROCESSING ==========
   const initAudioProcessing = useCallback(() => {
     const v = videoRef.current;
     if (!v || audioCtxRef.current) return;
@@ -238,7 +525,6 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt, videoId, onTimeUpdate }:
     } catch {}
   }, []);
 
-  // Toggle stable volume (compressor)
   useEffect(() => {
     if (!compressorRef.current) return;
     const ctx = audioCtxRef.current!;
@@ -251,14 +537,13 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt, videoId, onTimeUpdate }:
     }
   }, [stableVolume]);
 
-  // Toggle voice boost
   useEffect(() => {
     if (!voiceFilterRef.current) return;
     const ctx = audioCtxRef.current!;
     voiceFilterRef.current.gain.setValueAtTime(voiceBoost ? 10 : 0, ctx.currentTime);
   }, [voiceBoost]);
 
-  // Ambient mode: sample video colors and render glow
+  // ========== AMBIENT MODE ==========
   useEffect(() => {
     if (!ambientMode) {
       if (ambientFrameRef.current) cancelAnimationFrame(ambientFrameRef.current);
@@ -303,7 +588,7 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt, videoId, onTimeUpdate }:
     };
   }, [ambientMode]);
 
-  // Sleep timer
+  // ========== SLEEP TIMER ==========
   useEffect(() => {
     if (sleepTimerRef.current) clearTimeout(sleepTimerRef.current);
     if (sleepMins <= 0) { setSleepRemaining(null); return; }
@@ -325,7 +610,7 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt, videoId, onTimeUpdate }:
     return () => clearInterval(tick);
   }, [sleepMins]);
 
-  // Video event listeners
+  // ========== VIDEO EVENT LISTENERS ==========
   useEffect(() => {
     const v = videoRef.current;
     if (!v) return;
@@ -358,7 +643,7 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt, videoId, onTimeUpdate }:
     };
   }, []);
 
-  // Keyboard shortcuts
+  // ========== KEYBOARD SHORTCUTS ==========
   useEffect(() => {
     if (!showKeyboardShortcuts) return;
     const handler = (e: KeyboardEvent) => {
@@ -367,16 +652,20 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt, videoId, onTimeUpdate }:
         case " ": case "k": e.preventDefault(); togglePlay(); break;
         case "ArrowLeft": e.preventDefault(); skip(-10); break;
         case "ArrowRight": e.preventDefault(); skip(10); break;
+        case "ArrowUp": e.preventDefault(); changeVolume(Math.min(1, volume + 0.1)); break;
+        case "ArrowDown": e.preventDefault(); changeVolume(Math.max(0, volume - 0.1)); break;
         case "m": e.preventDefault(); toggleMute(); break;
         case "f": e.preventDefault(); toggleFullscreen(); break;
         case "t": if (showTheaterMode) { e.preventDefault(); setTheaterMode(p => !p); } break;
         case "i": e.preventDefault(); setMiniPlayer(p => !p); break;
         case "c": e.preventDefault(); setSubtitleLang(l => l === "off" ? "en" : "off"); break;
+        case ">": e.preventDefault(); { const idx = SPEEDS.indexOf(speed); if (idx < SPEEDS.length - 1) changeSpeed(SPEEDS[idx + 1]); } break;
+        case "<": e.preventDefault(); { const idx = SPEEDS.indexOf(speed); if (idx > 0) changeSpeed(SPEEDS[idx - 1]); } break;
       }
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [togglePlay, showKeyboardShortcuts, showTheaterMode]);
+  }, [togglePlay, showKeyboardShortcuts, showTheaterMode, speed, volume]);
 
   const progressPct = duration > 0 ? (currentTime / duration) * 100 : 0;
   const bufferedPct = duration > 0 ? (buffered / duration) * 100 : 0;
@@ -389,7 +678,7 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt, videoId, onTimeUpdate }:
     </div>
   ) : null;
 
-  // Settings panel renderer
+  // ========== SETTINGS PANEL ==========
   const renderSettingsContent = () => {
     if (!settingsPanel) return null;
 
@@ -416,22 +705,44 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt, videoId, onTimeUpdate }:
 
       case "quality":
         return (
-          <div className="w-52">
+          <div className="w-56">
             <BackButton label="Quality" />
-            {QUALITIES.map((q) => (
-              <button key={q} onClick={() => { setQuality(q); setSettingsPanel(null); }}
-                className={cn("flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-sm", q === quality ? "bg-primary/20 text-primary font-medium" : "text-foreground hover:bg-secondary")}>
-                <span>{q}</span>
-                {q === quality && <span className="text-primary">✓</span>}
-              </button>
-            ))}
+            {isHlsStream ? (
+              qualityOptions.map((q) => (
+                <button key={q.index} onClick={() => changeQuality(q.index)}
+                  className={cn("flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-sm",
+                    q.index === currentQualityIndex ? "bg-primary/20 text-primary font-medium" : "text-foreground hover:bg-secondary"
+                  )}>
+                  <span className="flex items-center gap-2">
+                    {q.label}
+                    {q.index === -1 && currentAutoLabel && <span className="text-[10px] text-muted-foreground">({currentAutoLabel})</span>}
+                    {q.index !== -1 && hlsQualities[q.index] && (
+                      <span className="text-[10px] text-muted-foreground">
+                        {(hlsQualities[q.index].bitrate / 1000000).toFixed(1)} Mbps
+                      </span>
+                    )}
+                  </span>
+                  {q.index === currentQualityIndex && <span className="text-primary">✓</span>}
+                </button>
+              ))
+            ) : (
+              FALLBACK_QUALITIES.map((q) => (
+                <button key={q} onClick={() => { setFallbackQuality(q); setSettingsPanel(null); }}
+                  className={cn("flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-sm",
+                    q === fallbackQuality ? "bg-primary/20 text-primary font-medium" : "text-foreground hover:bg-secondary"
+                  )}>
+                  <span>{q}</span>
+                  {q === fallbackQuality && <span className="text-primary">✓</span>}
+                </button>
+              ))
+            )}
           </div>
         );
 
       case "subtitles":
         return (
           <div className="w-52">
-            <BackButton label="Subtitles" />
+            <BackButton label="Subtitles / CC" />
             {SUBTITLE_LANGS.map((l) => (
               <button key={l.code} onClick={() => { setSubtitleLang(l.code); setSettingsPanel(null); }}
                 className={cn("flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-sm", l.code === subtitleLang ? "bg-primary/20 text-primary font-medium" : "text-foreground hover:bg-secondary")}>
@@ -439,6 +750,30 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt, videoId, onTimeUpdate }:
                 {l.code === subtitleLang && <span className="text-primary">✓</span>}
               </button>
             ))}
+          </div>
+        );
+
+      case "audiotracks":
+        return (
+          <div className="w-56">
+            <BackButton label="Audio Track" />
+            {audioTracks.length > 0 ? (
+              audioTracks.map((t) => (
+                <button key={t.id} onClick={() => changeAudioTrack(t.id)}
+                  className={cn("flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-sm",
+                    t.id === currentAudioTrack ? "bg-primary/20 text-primary font-medium" : "text-foreground hover:bg-secondary"
+                  )}>
+                  <span className="flex items-center gap-2">
+                    <Languages className="h-3.5 w-3.5" />
+                    {t.name}
+                    {t.lang !== "unknown" && <span className="text-[10px] text-muted-foreground uppercase">({t.lang})</span>}
+                  </span>
+                  {t.id === currentAudioTrack && <span className="text-primary">✓</span>}
+                </button>
+              ))
+            ) : (
+              <p className="px-3 py-2 text-xs text-muted-foreground">Only default audio track available</p>
+            )}
           </div>
         );
 
@@ -499,22 +834,32 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt, videoId, onTimeUpdate }:
             {/* Quality */}
             <button onClick={() => setSettingsPanel("quality")} className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm text-foreground hover:bg-secondary">
               <span className="flex items-center gap-2"><Monitor className="h-3.5 w-3.5" /> Quality</span>
-              <span className="flex items-center gap-1 text-muted-foreground text-xs">{quality} <ChevronRight className="h-3 w-3" /></span>
+              <span className="flex items-center gap-1 text-muted-foreground text-xs">
+                {isHlsStream ? currentQualityLabel : fallbackQuality} <ChevronRight className="h-3 w-3" />
+              </span>
             </button>
 
             {/* Subtitles */}
             {showSubtitles && (
               <button onClick={() => setSettingsPanel("subtitles")} className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm text-foreground hover:bg-secondary">
-                <span className="flex items-center gap-2"><Captions className="h-3.5 w-3.5" /> Subtitles</span>
+                <span className="flex items-center gap-2"><Captions className="h-3.5 w-3.5" /> Subtitles / CC</span>
                 <span className="flex items-center gap-1 text-muted-foreground text-xs">
                   {subtitleLang === "off" ? "Off" : SUBTITLE_LANGS.find(l => l.code === subtitleLang)?.label} <ChevronRight className="h-3 w-3" />
                 </span>
               </button>
             )}
 
+            {/* Audio Tracks */}
+            <button onClick={() => setSettingsPanel("audiotracks")} className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm text-foreground hover:bg-secondary">
+              <span className="flex items-center gap-2"><Languages className="h-3.5 w-3.5" /> Audio Track</span>
+              <span className="flex items-center gap-1 text-muted-foreground text-xs">
+                {audioTracks.length > 0 ? audioTracks[currentAudioTrack]?.name || "Default" : "Default"} <ChevronRight className="h-3 w-3" />
+              </span>
+            </button>
+
             {/* Audio enhancements */}
             <button onClick={() => setSettingsPanel("audio")} className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm text-foreground hover:bg-secondary">
-              <span className="flex items-center gap-2"><Volume2 className="h-3.5 w-3.5" /> Audio</span>
+              <span className="flex items-center gap-2"><Volume2 className="h-3.5 w-3.5" /> Audio Enhance</span>
               <span className="flex items-center gap-1 text-muted-foreground text-xs">
                 {stableVolume || voiceBoost ? "On" : "Off"} <ChevronRight className="h-3 w-3" />
               </span>
@@ -538,7 +883,9 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt, videoId, onTimeUpdate }:
             </button>
 
             <div className="border-t border-border mt-1 pt-1">
-              <p className="px-2 py-1 text-[10px] text-muted-foreground">Player: {config.name}</p>
+              <p className="px-2 py-1 text-[10px] text-muted-foreground">
+                Player: {config.name} {isHlsStream && "• HLS"}
+              </p>
             </div>
           </div>
         );
@@ -560,12 +907,11 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt, videoId, onTimeUpdate }:
         togglePlay();
       }}
     >
-      {/* Hidden canvas for ambient mode color sampling */}
+      {/* Hidden canvas for ambient mode */}
       <canvas ref={canvasRef} className="hidden" />
 
       <video
         ref={videoRef}
-        src={src}
         poster={poster}
         autoPlay={settings.autoplay !== false}
         muted={settings.muted_autoplay !== false}
@@ -595,7 +941,7 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt, videoId, onTimeUpdate }:
         </div>
       )}
 
-      {/* Mini player close button */}
+      {/* Mini player close */}
       {miniPlayer && (
         <button
           data-controls
@@ -606,10 +952,10 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt, videoId, onTimeUpdate }:
         </button>
       )}
 
-      {/* Subtitle display */}
-      {subtitleLang !== "off" && (
-        <div className="absolute bottom-16 left-1/2 -translate-x-1/2 z-10 px-3 py-1 rounded bg-background/80 text-sm text-foreground backdrop-blur-sm max-w-[80%] text-center pointer-events-none">
-          {/* Placeholder subtitle rendering - real implementation uses VTT track */}
+      {/* Subtitle overlay */}
+      {subtitleLang !== "off" && currentCueText && (
+        <div className="absolute bottom-16 left-1/2 -translate-x-1/2 z-10 px-4 py-1.5 rounded-lg bg-background/85 text-sm md:text-base text-foreground backdrop-blur-sm max-w-[85%] text-center pointer-events-none leading-relaxed shadow-lg">
+          <span dangerouslySetInnerHTML={{ __html: currentCueText.replace(/\n/g, "<br/>") }} />
         </div>
       )}
 
@@ -654,7 +1000,6 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt, videoId, onTimeUpdate }:
           </div>
 
           {miniPlayer ? (
-            /* Mini player: minimal controls */
             <div className="flex items-center justify-center gap-1">
               <button onClick={(e) => { e.stopPropagation(); togglePlay(); }} className="rounded-full p-1 text-foreground hover:bg-foreground/10">
                 {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
