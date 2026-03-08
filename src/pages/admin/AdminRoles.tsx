@@ -33,6 +33,15 @@ const permissionsList: Record<string, { label: string; enabled: boolean }[]> = {
     { label: "Full admin access", enabled: false },
   ],
   moderator: [
+    { label: "View videos", enabled: true },
+    { label: "Like & comment", enabled: true },
+    { label: "Upload videos", enabled: true },
+    { label: "Moderate comments", enabled: true },
+    { label: "Ban users", enabled: true },
+    { label: "Review reports", enabled: true },
+    { label: "Manage content", enabled: true },
+    { label: "Full admin access", enabled: false },
+  ],
   admin: [
     { label: "Full platform access", enabled: true },
     { label: "Manage users & roles", enabled: true },
