@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback, useMemo } from "react";
+import { useState, useRef, useEffect, useCallback, useMemo, memo } from "react";
 import Hls from "hls.js";
 import {
   Play, Pause, Volume2, VolumeX, Maximize, Minimize,
@@ -503,13 +503,13 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
     } catch {}
   };
 
-  const showControlsTemporarily = () => {
+  const showControlsTemporarily = useCallback(() => {
     setShowControls(true);
     if (hideTimeoutRef.current) clearTimeout(hideTimeoutRef.current);
     hideTimeoutRef.current = setTimeout(() => {
-      if (playing) setShowControls(false);
+      if (videoRef.current && !videoRef.current.paused) setShowControls(false);
     }, 3000);
-  };
+  }, []);
 
   // ========== AUDIO PROCESSING ==========
   const initAudioProcessing = useCallback(() => {
@@ -564,10 +564,12 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
     voiceFilterRef.current.gain.setValueAtTime(voiceBoost ? 10 : 0, ctx.currentTime);
   }, [voiceBoost]);
 
-  // ========== AMBIENT MODE ==========
+  // ========== AMBIENT MODE (throttled) ==========
   useEffect(() => {
     if (!ambientMode) {
       if (ambientFrameRef.current) cancelAnimationFrame(ambientFrameRef.current);
+      const el = containerRef.current;
+      if (el) el.style.boxShadow = "";
       return;
     }
     const v = videoRef.current;
@@ -575,19 +577,21 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
     if (!v || !canvas) return;
     const ctx2d = canvas.getContext("2d", { willReadFrequently: true });
     if (!ctx2d) return;
-    canvas.width = 16;
-    canvas.height = 9;
+    canvas.width = 8;
+    canvas.height = 5;
 
-    const sampleColors = () => {
-      if (v.paused || v.ended) {
+    let lastSample = 0;
+    const sampleColors = (timestamp: number) => {
+      if (v.paused || v.ended || timestamp - lastSample < 200) {
         ambientFrameRef.current = requestAnimationFrame(sampleColors);
         return;
       }
+      lastSample = timestamp;
       try {
-        ctx2d.drawImage(v, 0, 0, 16, 9);
-        const data = ctx2d.getImageData(0, 0, 16, 9).data;
+        ctx2d.drawImage(v, 0, 0, 8, 5);
+        const data = ctx2d.getImageData(0, 0, 8, 5).data;
         let r = 0, g = 0, b = 0;
-        const pixels = 16 * 9;
+        const pixels = 8 * 5;
         for (let i = 0; i < data.length; i += 4) {
           r += data[i]; g += data[i + 1]; b += data[i + 2];
         }
@@ -631,11 +635,15 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
     return () => clearInterval(tick);
   }, [sleepMins]);
 
-  // ========== VIDEO EVENT LISTENERS ==========
+  // ========== VIDEO EVENT LISTENERS (throttled timeupdate) ==========
   useEffect(() => {
     const v = videoRef.current;
     if (!v) return;
+    let lastUpdate = 0;
     const handleTimeUpdate = () => {
+      const now = performance.now();
+      if (now - lastUpdate < 250) return; // throttle to ~4fps
+      lastUpdate = now;
       setCurrent(v.currentTime);
       onTimeUpdate?.(v.currentTime, v.duration || 0);
     };
@@ -917,7 +925,7 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
     <div
       ref={containerRef}
       className={cn(
-        "relative overflow-hidden rounded-xl bg-background group cursor-pointer transition-shadow duration-500",
+        "relative overflow-hidden rounded-xl bg-background group cursor-pointer will-change-[box-shadow]",
         theaterMode ? "aspect-[21/9]" : "aspect-video",
         miniPlayer && "fixed bottom-4 right-4 z-50 w-80 shadow-2xl rounded-xl border border-border"
       )}
@@ -1025,12 +1033,12 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
           <div
             ref={progressRef}
             onMouseDown={handleProgressMouseDown}
-            className="group/progress relative h-1 cursor-pointer rounded-full bg-muted-foreground/30 hover:h-1.5 transition-all mb-3"
+            className="group/progress relative h-1 cursor-pointer rounded-full bg-muted-foreground/30 hover:h-1.5 transition-[height] mb-3"
           >
-            <div className="absolute left-0 top-0 h-full rounded-full bg-muted-foreground/20" style={{ width: `${bufferedPct}%` }} />
-            <div className="absolute left-0 top-0 h-full rounded-full bg-primary" style={{ width: `${progressPct}%` }} />
+            <div className="absolute left-0 top-0 h-full rounded-full bg-muted-foreground/20 will-change-transform" style={{ width: `${bufferedPct}%` }} />
+            <div className="absolute left-0 top-0 h-full rounded-full bg-primary will-change-transform" style={{ transform: `scaleX(${progressPct / 100})`, transformOrigin: 'left', width: '100%' }} />
             <div
-              className="absolute top-1/2 -translate-y-1/2 h-3 w-3 rounded-full bg-primary shadow-sm opacity-0 group-hover/progress:opacity-100 transition-opacity"
+              className="absolute top-1/2 h-3 w-3 rounded-full bg-primary shadow-sm opacity-0 group-hover/progress:opacity-100 transition-opacity will-change-transform"
               style={{ left: `${progressPct}%`, transform: `translateX(-50%) translateY(-50%)` }}
             />
           </div>
@@ -1157,4 +1165,4 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
   );
 };
 
-export default VideoPlayer;
+export default memo(VideoPlayer);
