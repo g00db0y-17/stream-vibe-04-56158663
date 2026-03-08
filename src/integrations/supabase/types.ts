@@ -1606,6 +1606,45 @@ export type Database = {
         }
         Relationships: []
       }
+      wallet_transactions: {
+        Row: {
+          admin_note: string | null
+          amount: number
+          created_at: string
+          id: string
+          method: string
+          screenshot_url: string | null
+          status: string
+          transaction_id: string | null
+          type: string
+          user_id: string
+        }
+        Insert: {
+          admin_note?: string | null
+          amount?: number
+          created_at?: string
+          id?: string
+          method?: string
+          screenshot_url?: string | null
+          status?: string
+          transaction_id?: string | null
+          type?: string
+          user_id: string
+        }
+        Update: {
+          admin_note?: string | null
+          amount?: number
+          created_at?: string
+          id?: string
+          method?: string
+          screenshot_url?: string | null
+          status?: string
+          transaction_id?: string | null
+          type?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       watch_history: {
         Row: {
           id: string
