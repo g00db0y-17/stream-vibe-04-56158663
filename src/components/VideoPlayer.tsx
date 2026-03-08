@@ -108,7 +108,10 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt, videoId, onTimeUpdate }:
   const togglePlay = useCallback(() => {
     const v = videoRef.current;
     if (!v) return;
-    if (v.paused) { v.play(); setPlaying(true); }
+    if (v.ended) {
+      v.currentTime = 0;
+    }
+    if (v.paused) { v.play().catch(() => {}); setPlaying(true); }
     else { v.pause(); setPlaying(false); }
   }, []);
 
