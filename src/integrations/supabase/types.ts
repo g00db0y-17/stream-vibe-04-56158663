@@ -352,6 +352,86 @@ export type Database = {
           },
         ]
       }
+      challenge_entries: {
+        Row: {
+          challenge_id: string
+          created_at: string | null
+          description: string | null
+          id: string
+          status: string | null
+          title: string
+          user_id: string
+          video_id: string | null
+          votes: number | null
+        }
+        Insert: {
+          challenge_id: string
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          status?: string | null
+          title: string
+          user_id: string
+          video_id?: string | null
+          votes?: number | null
+        }
+        Update: {
+          challenge_id?: string
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          status?: string | null
+          title?: string
+          user_id?: string
+          video_id?: string | null
+          votes?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "challenge_entries_challenge_id_fkey"
+            columns: ["challenge_id"]
+            isOneToOne: false
+            referencedRelation: "creator_challenges"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "challenge_entries_video_id_fkey"
+            columns: ["video_id"]
+            isOneToOne: false
+            referencedRelation: "videos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      challenge_votes: {
+        Row: {
+          created_at: string | null
+          entry_id: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          entry_id: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          entry_id?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "challenge_votes_entry_id_fkey"
+            columns: ["entry_id"]
+            isOneToOne: false
+            referencedRelation: "challenge_entries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       channel_bans: {
         Row: {
           created_at: string
@@ -627,6 +707,51 @@ export type Database = {
         }
         Relationships: []
       }
+      creator_challenges: {
+        Row: {
+          challenge_type: string | null
+          created_at: string | null
+          created_by: string
+          description: string | null
+          end_date: string | null
+          entries_count: number | null
+          id: string
+          prize_description: string | null
+          start_date: string | null
+          status: string | null
+          title: string
+          votes_count: number | null
+        }
+        Insert: {
+          challenge_type?: string | null
+          created_at?: string | null
+          created_by: string
+          description?: string | null
+          end_date?: string | null
+          entries_count?: number | null
+          id?: string
+          prize_description?: string | null
+          start_date?: string | null
+          status?: string | null
+          title: string
+          votes_count?: number | null
+        }
+        Update: {
+          challenge_type?: string | null
+          created_at?: string | null
+          created_by?: string
+          description?: string | null
+          end_date?: string | null
+          entries_count?: number | null
+          id?: string
+          prize_description?: string | null
+          start_date?: string | null
+          status?: string | null
+          title?: string
+          votes_count?: number | null
+        }
+        Relationships: []
+      }
       creator_donations: {
         Row: {
           amount: number
@@ -706,6 +831,175 @@ export type Database = {
             columns: ["course_id"]
             isOneToOne: false
             referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      creator_subscription_members: {
+        Row: {
+          creator_id: string
+          expires_at: string | null
+          id: string
+          plan_id: string
+          status: string | null
+          subscribed_at: string | null
+          subscriber_id: string
+        }
+        Insert: {
+          creator_id: string
+          expires_at?: string | null
+          id?: string
+          plan_id: string
+          status?: string | null
+          subscribed_at?: string | null
+          subscriber_id: string
+        }
+        Update: {
+          creator_id?: string
+          expires_at?: string | null
+          id?: string
+          plan_id?: string
+          status?: string | null
+          subscribed_at?: string | null
+          subscriber_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "creator_subscription_members_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "creator_subscription_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      creator_subscription_plans: {
+        Row: {
+          badge_icon: string | null
+          billing_period: string
+          created_at: string | null
+          creator_id: string
+          description: string | null
+          features: Json | null
+          id: string
+          is_active: boolean | null
+          name: string
+          price: number
+          tier_level: number | null
+          updated_at: string | null
+        }
+        Insert: {
+          badge_icon?: string | null
+          billing_period?: string
+          created_at?: string | null
+          creator_id: string
+          description?: string | null
+          features?: Json | null
+          id?: string
+          is_active?: boolean | null
+          name: string
+          price?: number
+          tier_level?: number | null
+          updated_at?: string | null
+        }
+        Update: {
+          badge_icon?: string | null
+          billing_period?: string
+          created_at?: string | null
+          creator_id?: string
+          description?: string | null
+          features?: Json | null
+          id?: string
+          is_active?: boolean | null
+          name?: string
+          price?: number
+          tier_level?: number | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      crowdfunding_campaigns: {
+        Row: {
+          backers_count: number | null
+          category: string | null
+          created_at: string | null
+          creator_id: string
+          description: string | null
+          end_date: string | null
+          goal_amount: number
+          id: string
+          raised_amount: number | null
+          status: string | null
+          thumbnail_url: string | null
+          title: string
+          updated_at: string | null
+        }
+        Insert: {
+          backers_count?: number | null
+          category?: string | null
+          created_at?: string | null
+          creator_id: string
+          description?: string | null
+          end_date?: string | null
+          goal_amount?: number
+          id?: string
+          raised_amount?: number | null
+          status?: string | null
+          thumbnail_url?: string | null
+          title: string
+          updated_at?: string | null
+        }
+        Update: {
+          backers_count?: number | null
+          category?: string | null
+          created_at?: string | null
+          creator_id?: string
+          description?: string | null
+          end_date?: string | null
+          goal_amount?: number
+          id?: string
+          raised_amount?: number | null
+          status?: string | null
+          thumbnail_url?: string | null
+          title?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      crowdfunding_contributions: {
+        Row: {
+          amount: number
+          campaign_id: string
+          contributor_id: string
+          created_at: string | null
+          id: string
+          is_anonymous: boolean | null
+          message: string | null
+        }
+        Insert: {
+          amount: number
+          campaign_id: string
+          contributor_id: string
+          created_at?: string | null
+          id?: string
+          is_anonymous?: boolean | null
+          message?: string | null
+        }
+        Update: {
+          amount?: number
+          campaign_id?: string
+          contributor_id?: string
+          created_at?: string | null
+          id?: string
+          is_anonymous?: boolean | null
+          message?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crowdfunding_contributions_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "crowdfunding_campaigns"
             referencedColumns: ["id"]
           },
         ]
@@ -972,6 +1266,166 @@ export type Database = {
           title?: string
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      license_purchases: {
+        Row: {
+          amount: number
+          buyer_id: string
+          created_at: string | null
+          id: string
+          license_id: string
+          status: string | null
+        }
+        Insert: {
+          amount: number
+          buyer_id: string
+          created_at?: string | null
+          id?: string
+          license_id: string
+          status?: string | null
+        }
+        Update: {
+          amount?: number
+          buyer_id?: string
+          created_at?: string | null
+          id?: string
+          license_id?: string
+          status?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "license_purchases_license_id_fkey"
+            columns: ["license_id"]
+            isOneToOne: false
+            referencedRelation: "video_licenses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      live_orders: {
+        Row: {
+          buyer_id: string
+          created_at: string | null
+          creator_id: string
+          id: string
+          product_id: string | null
+          quantity: number | null
+          shipping_address: string | null
+          status: string | null
+          total_amount: number
+          updated_at: string | null
+        }
+        Insert: {
+          buyer_id: string
+          created_at?: string | null
+          creator_id: string
+          id?: string
+          product_id?: string | null
+          quantity?: number | null
+          shipping_address?: string | null
+          status?: string | null
+          total_amount: number
+          updated_at?: string | null
+        }
+        Update: {
+          buyer_id?: string
+          created_at?: string | null
+          creator_id?: string
+          id?: string
+          product_id?: string | null
+          quantity?: number | null
+          shipping_address?: string | null
+          status?: string | null
+          total_amount?: number
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "live_orders_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "live_products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      live_products: {
+        Row: {
+          created_at: string | null
+          creator_id: string
+          description: string | null
+          id: string
+          image_url: string | null
+          is_active: boolean | null
+          name: string
+          price: number
+          stock: number | null
+        }
+        Insert: {
+          created_at?: string | null
+          creator_id: string
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          is_active?: boolean | null
+          name: string
+          price?: number
+          stock?: number | null
+        }
+        Update: {
+          created_at?: string | null
+          creator_id?: string
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          is_active?: boolean | null
+          name?: string
+          price?: number
+          stock?: number | null
+        }
+        Relationships: []
+      }
+      moderation_queue: {
+        Row: {
+          content_id: string
+          content_type: string
+          created_at: string | null
+          detected_by: string | null
+          id: string
+          reason: string
+          review_note: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          severity: string | null
+          status: string | null
+        }
+        Insert: {
+          content_id: string
+          content_type?: string
+          created_at?: string | null
+          detected_by?: string | null
+          id?: string
+          reason: string
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          severity?: string | null
+          status?: string | null
+        }
+        Update: {
+          content_id?: string
+          content_type?: string
+          created_at?: string | null
+          detected_by?: string | null
+          id?: string
+          reason?: string
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          severity?: string | null
+          status?: string | null
         }
         Relationships: []
       }
@@ -1493,6 +1947,53 @@ export type Database = {
           username?: string | null
         }
         Relationships: []
+      }
+      reaction_videos: {
+        Row: {
+          created_at: string | null
+          id: string
+          likes: number | null
+          original_video_id: string
+          reactor_id: string
+          status: string | null
+          thumbnail_url: string | null
+          title: string
+          video_url: string
+          views: number | null
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          likes?: number | null
+          original_video_id: string
+          reactor_id: string
+          status?: string | null
+          thumbnail_url?: string | null
+          title: string
+          video_url: string
+          views?: number | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          likes?: number | null
+          original_video_id?: string
+          reactor_id?: string
+          status?: string | null
+          thumbnail_url?: string | null
+          title?: string
+          video_url?: string
+          views?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reaction_videos_original_video_id_fkey"
+            columns: ["original_video_id"]
+            isOneToOne: false
+            referencedRelation: "videos"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       scheduled_content: {
         Row: {
@@ -2030,6 +2531,53 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "video_comments_video_id_fkey"
+            columns: ["video_id"]
+            isOneToOne: false
+            referencedRelation: "videos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      video_licenses: {
+        Row: {
+          created_at: string | null
+          creator_id: string
+          description: string | null
+          id: string
+          is_active: boolean | null
+          license_type: string | null
+          price: number
+          purchases_count: number | null
+          usage_terms: string | null
+          video_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          creator_id: string
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          license_type?: string | null
+          price?: number
+          purchases_count?: number | null
+          usage_terms?: string | null
+          video_id: string
+        }
+        Update: {
+          created_at?: string | null
+          creator_id?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          license_type?: string | null
+          price?: number
+          purchases_count?: number | null
+          usage_terms?: string | null
+          video_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "video_licenses_video_id_fkey"
             columns: ["video_id"]
             isOneToOne: false
             referencedRelation: "videos"
