@@ -1020,7 +1020,7 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
           {/* Progress bar */}
           <div
             ref={progressRef}
-            onClick={(e) => { e.stopPropagation(); seek(e); }}
+            onMouseDown={handleProgressMouseDown}
             className="group/progress relative h-1 cursor-pointer rounded-full bg-muted-foreground/30 hover:h-1.5 transition-all mb-3"
           >
             <div className="absolute left-0 top-0 h-full rounded-full bg-muted-foreground/20" style={{ width: `${bufferedPct}%` }} />
