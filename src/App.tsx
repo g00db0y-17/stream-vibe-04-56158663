@@ -199,6 +199,7 @@ const App = () => (
             <Route path="/crowdfunding" element={<Crowdfunding />} />
             <Route path="/licensing" element={<VideoLicensing />} />
             <Route path="/challenges" element={<CreatorChallenges />} />
+            <Route path="/trending" element={<Trending />} />
 
             {/* Studio */}
             <Route path="/studio" element={<StudioLayout />}>
