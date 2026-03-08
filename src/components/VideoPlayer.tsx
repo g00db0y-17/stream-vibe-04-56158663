@@ -1165,4 +1165,4 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
   );
 };
 
-export default VideoPlayer;
+export default memo(VideoPlayer);
