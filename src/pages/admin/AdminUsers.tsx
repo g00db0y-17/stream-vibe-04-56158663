@@ -195,6 +195,7 @@ const AdminUsers = () => {
               <option value="verified">Verified</option>
               <option value="admin">Admins</option>
               <option value="moderator">Moderators</option>
+              <option value="editor">Editors</option>
             </select>
             <select
               value={statusFilter}
