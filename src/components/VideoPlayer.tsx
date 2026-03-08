@@ -925,7 +925,7 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
     <div
       ref={containerRef}
       className={cn(
-        "relative overflow-hidden rounded-xl bg-background group cursor-pointer transition-shadow duration-500",
+        "relative overflow-hidden rounded-xl bg-background group cursor-pointer will-change-[box-shadow]",
         theaterMode ? "aspect-[21/9]" : "aspect-video",
         miniPlayer && "fixed bottom-4 right-4 z-50 w-80 shadow-2xl rounded-xl border border-border"
       )}
