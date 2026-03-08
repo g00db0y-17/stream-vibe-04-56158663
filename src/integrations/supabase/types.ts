@@ -119,6 +119,69 @@ export type Database = {
         }
         Relationships: []
       }
+      auto_clips: {
+        Row: {
+          created_at: string
+          description: string | null
+          duration: string | null
+          end_time_seconds: number
+          id: string
+          published_short_id: string | null
+          source_video_id: string
+          start_time_seconds: number
+          status: string
+          title: string
+          updated_at: string
+          user_id: string
+          views: number
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          duration?: string | null
+          end_time_seconds?: number
+          id?: string
+          published_short_id?: string | null
+          source_video_id: string
+          start_time_seconds?: number
+          status?: string
+          title: string
+          updated_at?: string
+          user_id: string
+          views?: number
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          duration?: string | null
+          end_time_seconds?: number
+          id?: string
+          published_short_id?: string | null
+          source_video_id?: string
+          start_time_seconds?: number
+          status?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+          views?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "auto_clips_published_short_id_fkey"
+            columns: ["published_short_id"]
+            isOneToOne: false
+            referencedRelation: "shorts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "auto_clips_source_video_id_fkey"
+            columns: ["source_video_id"]
+            isOneToOne: false
+            referencedRelation: "videos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       banned_entries: {
         Row: {
           banned_by: string | null
