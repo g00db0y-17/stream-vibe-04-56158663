@@ -216,7 +216,7 @@ const AdminLayout = () => {
   const isActive = (href?: string) => href && location.pathname === href;
   const isChildActive = (item: NavItem) => item.children?.some((c) => location.pathname === c.href);
 
-  if (loading || authLoading) {
+  if (authLoading || accessLoading) {
     return (
       <div className="flex h-screen items-center justify-center bg-background">
         <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
@@ -224,7 +224,7 @@ const AdminLayout = () => {
     );
   }
 
-  if (!isAdmin) return null;
+  if (!canAccessAdmin) return null;
 
   return (
     <div className="flex h-screen bg-background">

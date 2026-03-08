@@ -342,9 +342,11 @@ const Header = ({ onMenuToggle }: HeaderProps) => {
                       <Link to="/studio" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-foreground hover:bg-secondary">
                         <LayoutDashboard className="h-4 w-4 text-muted-foreground" /> Studio
                       </Link>
-                      <Link to="/admin" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-foreground hover:bg-secondary">
-                        <Shield className="h-4 w-4 text-muted-foreground" /> Admin Panel
-                      </Link>
+                      {canAccessAdmin && (
+                        <Link to="/admin" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-foreground hover:bg-secondary">
+                          <Shield className="h-4 w-4 text-muted-foreground" /> Admin Panel
+                        </Link>
+                      )}
 
                       {/* Analytics */}
                       <div className="mt-1 border-t border-border pt-1">

@@ -399,7 +399,7 @@ const AdminUsers = () => {
                     <span className="capitalize">{role}</span>
                   </div>
                   <span className="text-xs text-muted-foreground">
-                    {role === "admin" ? "Full access to everything" : role === "moderator" ? "Can moderate content & users" : "Standard user permissions"}
+                    {role === "admin" ? "Full access to everything" : role === "moderator" ? "Can moderate content & users" : role === "editor" ? "Can manage and review content" : "Standard user permissions"}
                   </span>
                 </button>
               ))}
