@@ -111,9 +111,19 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt, videoId, onTimeUpdate }:
     if (!v) return;
     if (v.ended) {
       v.currentTime = 0;
+      setEnded(false);
     }
     if (v.paused) { v.play().catch(() => {}); setPlaying(true); }
     else { v.pause(); setPlaying(false); }
+  }, []);
+
+  const handleReplay = useCallback(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    v.currentTime = 0;
+    setEnded(false);
+    v.play().catch(() => {});
+    setPlaying(true);
   }, []);
 
   const toggleMute = () => {
