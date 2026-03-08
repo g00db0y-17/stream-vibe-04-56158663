@@ -280,6 +280,9 @@ const Watch = () => {
     <Layout fullWidth>
       <div className="mx-auto max-w-[1800px] px-4 py-4 lg:flex lg:gap-6 lg:px-6">
         <div className="flex-1 min-w-0">
+          {/* Banner Ad Above Player */}
+          <BannerAd placement="video_above" className="mb-3" />
+
           {/* Video Player */}
           <VideoPlayer src={video.videoUrl || ""} poster={video.thumbnail} title={video.title} subtitleVtt={subtitleVtt} videoId={id} onTimeUpdate={(t, d) => { setCurrentVideoTime(t); setVideoDuration(d); }} />
 
