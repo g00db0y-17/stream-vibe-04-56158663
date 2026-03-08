@@ -175,6 +175,9 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
   const [subtitleCues, setSubtitleCues] = useState<SubtitleCue[]>([]);
   const [currentCueText, setCurrentCueText] = useState("");
 
+  // AI Dubbing
+  const [dubbedText, setDubbedText] = useState("");
+
   // Audio processing refs
   const audioCtxRef = useRef<AudioContext | null>(null);
   const compressorRef = useRef<DynamicsCompressorNode | null>(null);
