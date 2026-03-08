@@ -131,7 +131,7 @@ const Shorts = () => {
       </div>
 
       {/* Navigation arrows (desktop) */}
-      <div className="fixed right-4 top-1/2 -translate-y-1/2 z-40 hidden lg:flex flex-col gap-2">
+      <div className="fixed right-20 top-1/2 -translate-y-1/2 z-40 hidden lg:flex flex-col gap-2">
         <button
           onClick={() => scrollTo("up")}
           disabled={currentIndex === 0}
