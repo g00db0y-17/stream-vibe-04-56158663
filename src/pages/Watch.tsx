@@ -71,9 +71,20 @@ const Watch = () => {
   // Close more menu on outside click
   useEffect(() => {
     if (!showMoreMenu) return;
-    const handler = () => setShowMoreMenu(false);
-    document.addEventListener("click", handler);
-    return () => document.removeEventListener("click", handler);
+    const handler = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      if (!target.closest("[data-more-menu]")) {
+        setShowMoreMenu(false);
+      }
+    };
+    // Delay to avoid catching the same click that opened it
+    const timeout = setTimeout(() => {
+      document.addEventListener("click", handler);
+    }, 0);
+    return () => {
+      clearTimeout(timeout);
+      document.removeEventListener("click", handler);
+    };
   }, [showMoreMenu]);
 
   // Fetch video, reactions, comments
@@ -401,9 +412,9 @@ const Watch = () => {
                     <Rocket className="h-4 w-4" /> Boost
                   </button>
                 )}
-                <div className="relative">
+                <div className="relative" data-more-menu>
                   <button
-                    onClick={() => setShowMoreMenu(!showMoreMenu)}
+                    onClick={(e) => { e.stopPropagation(); setShowMoreMenu(!showMoreMenu); }}
                     className="flex items-center justify-center rounded-full bg-secondary p-2 text-secondary-foreground transition-colors hover:bg-muted"
                   >
                     <MoreHorizontal className="h-4 w-4" />
