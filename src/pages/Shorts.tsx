@@ -205,38 +205,45 @@ const ShortCard = ({ short, isActive }: { short: Short; isActive: boolean }) => 
     if (isLiking) return;
 
     setIsLiking(true);
+    const wasLiked = liked;
+    const prevCount = likeCount;
+
+    // Optimistic update
+    setLiked(!wasLiked);
+    setLikeCount(wasLiked ? Math.max(0, prevCount - 1) : prevCount + 1);
 
     try {
-      if (liked) {
-        // Optimistic
-        setLiked(false);
-        setLikeCount((prev) => Math.max(0, prev - 1));
+      if (wasLiked) {
+        const { error } = await supabase
+          .from("video_reactions")
+          .delete()
+          .eq("video_id", short.id)
+          .eq("user_id", user.id)
+          .eq("reaction", "like");
 
+        if (error) throw error;
+      } else {
+        // First delete any existing like, then insert fresh
         await supabase
           .from("video_reactions")
           .delete()
           .eq("video_id", short.id)
           .eq("user_id", user.id)
           .eq("reaction", "like");
-      } else {
-        // Optimistic
-        setLiked(true);
-        setLikeCount((prev) => prev + 1);
 
-        // Use upsert with unique constraint to guarantee single row
-        await supabase
+        const { error } = await supabase
           .from("video_reactions")
-          .upsert(
-            { video_id: short.id, user_id: user.id, reaction: "like" },
-            { onConflict: "video_id,user_id,reaction" }
-          );
+          .insert({ video_id: short.id, user_id: user.id, reaction: "like" });
+
+        if (error) throw error;
       }
     } catch {
-      // fallback
+      // Rollback on error
+      setLiked(wasLiked);
+      setLikeCount(prevCount);
+      toast.error("Like failed, try again");
     }
 
-    // Always re-sync from DB for accuracy
-    await loadReactionState();
     setIsLiking(false);
   };
 
