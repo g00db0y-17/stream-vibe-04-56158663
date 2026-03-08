@@ -371,6 +371,7 @@ const App = () => (
               <Route path="intelligence-systems" element={<AdminIntelligenceSystems />} />
               <Route path="banner-ads" element={<AdminBannerAds />} />
               <Route path="creator-ecosystem" element={<AdminCreatorEcosystem />} />
+              <Route path="player-manager" element={<AdminPlayerManager />} />
             </Route>
 
             <Route path="*" element={<NotFound />} />
