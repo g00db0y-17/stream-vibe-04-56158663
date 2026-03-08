@@ -155,6 +155,13 @@ import StudioWallet from "./pages/studio/StudioWallet";
 import AdminWithdrawals from "./pages/admin/AdminWithdrawals";
 import AdminEngagementSystems from "./pages/admin/AdminEngagementSystems";
 import PointsStore from "./pages/PointsStore";
+import StudioSubscriptions from "./pages/studio/StudioSubscriptions";
+import StudioLiveShop from "./pages/studio/StudioLiveShop";
+import Crowdfunding from "./pages/Crowdfunding";
+import VideoLicensing from "./pages/VideoLicensing";
+import CreatorChallenges from "./pages/CreatorChallenges";
+import AdminModerationQueue from "./pages/admin/AdminModerationQueue";
+import AdminAdvancedSystems from "./pages/admin/AdminAdvancedSystems";
 import { CurrencyProvider } from "./contexts/CurrencyContext";
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -187,6 +194,9 @@ const App = () => (
             <Route path="/membership" element={<FanMembership />} />
             <Route path="/search" element={<AdvancedSearch />} />
             <Route path="/points-store" element={<PointsStore />} />
+            <Route path="/crowdfunding" element={<Crowdfunding />} />
+            <Route path="/licensing" element={<VideoLicensing />} />
+            <Route path="/challenges" element={<CreatorChallenges />} />
 
             {/* Studio */}
             <Route path="/studio" element={<StudioLayout />}>
@@ -232,6 +242,8 @@ const App = () => (
               <Route path="clip-generator" element={<StudioClipGenerator />} />
               <Route path="viewer-loyalty" element={<StudioViewerLoyalty />} />
               <Route path="wallet" element={<StudioWallet />} />
+              <Route path="subscriptions" element={<StudioSubscriptions />} />
+              <Route path="live-shop" element={<StudioLiveShop />} />
             </Route>
 
             {/* Admin */}
@@ -314,6 +326,8 @@ const App = () => (
               <Route path="health-dashboard" element={<AdminHealthDashboard />} />
               <Route path="growth-features" element={<AdminGrowthFeatures />} />
               <Route path="engagement-systems" element={<AdminEngagementSystems />} />
+              <Route path="moderation-queue" element={<AdminModerationQueue />} />
+              <Route path="advanced-systems" element={<AdminAdvancedSystems />} />
             </Route>
 
             <Route path="*" element={<NotFound />} />
