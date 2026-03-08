@@ -242,6 +242,8 @@ const App = () => (
               <Route path="clip-generator" element={<StudioClipGenerator />} />
               <Route path="viewer-loyalty" element={<StudioViewerLoyalty />} />
               <Route path="wallet" element={<StudioWallet />} />
+              <Route path="subscriptions" element={<StudioSubscriptions />} />
+              <Route path="live-shop" element={<StudioLiveShop />} />
             </Route>
 
             {/* Admin */}
