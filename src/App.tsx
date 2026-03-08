@@ -258,6 +258,7 @@ const App = () => (
               <Route path="heatmap" element={<StudioHeatmap />} />
               <Route path="polls" element={<StudioPolls />} />
               <Route path="milestones" element={<StudioMilestones />} />
+              <Route path="ad-manager" element={<StudioAdManager />} />
             </Route>
 
             {/* Admin */}
