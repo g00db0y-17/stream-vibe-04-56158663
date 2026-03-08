@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
-import { supabase } from "@/integrations/supabase/client";
+import { useAdminAccess } from "@/hooks/useAdminAccess";
 
 interface NavItem {
   icon: any;
@@ -157,10 +157,9 @@ const adminLinks: NavItem[] = [
 
 const AdminLayout = () => {
   const { user, loading: authLoading } = useAuth();
+  const { canAccessAdmin, loading: accessLoading } = useAdminAccess(user?.id);
   const navigate = useNavigate();
   const location = useLocation();
-  const [isAdmin, setIsAdmin] = useState(false);
-  const [loading, setLoading] = useState(true);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [expanded, setExpanded] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
@@ -191,15 +190,14 @@ const AdminLayout = () => {
 
   useEffect(() => {
     if (authLoading) return;
-    if (!user) { navigate("/login"); return; }
-    const checkAdmin = async () => {
-      const { data } = await supabase.rpc("has_role", { _user_id: user.id, _role: "admin" });
-      if (data) setIsAdmin(true);
-      else navigate("/");
-      setLoading(false);
-    };
-    checkAdmin();
-  }, [user, authLoading, navigate]);
+    if (!user) {
+      navigate("/login");
+      return;
+    }
+    if (!accessLoading && !canAccessAdmin) {
+      navigate("/");
+    }
+  }, [user, authLoading, accessLoading, canAccessAdmin, navigate]);
 
   // Auto-expand parent if child is active
   useEffect(() => {
@@ -217,7 +215,7 @@ const AdminLayout = () => {
   const isActive = (href?: string) => href && location.pathname === href;
   const isChildActive = (item: NavItem) => item.children?.some((c) => location.pathname === c.href);
 
-  if (loading || authLoading) {
+  if (authLoading || accessLoading) {
     return (
       <div className="flex h-screen items-center justify-center bg-background">
         <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
@@ -225,7 +223,7 @@ const AdminLayout = () => {
     );
   }
 
-  if (!isAdmin) return null;
+  if (!canAccessAdmin) return null;
 
   return (
     <div className="flex h-screen bg-background">

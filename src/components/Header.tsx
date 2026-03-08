@@ -9,6 +9,7 @@ import GamificationWidget from "@/components/GamificationWidget";
 import DailyRewardWidget from "@/components/DailyRewardWidget";
 import CurrencySelector from "@/components/CurrencySelector";
 import { useAdvancedFeatures } from "@/hooks/useAdvancedFeatures";
+import { useAdminAccess } from "@/hooks/useAdminAccess";
 import { supabase } from "@/integrations/supabase/client";
 
 interface HeaderProps {
@@ -27,6 +28,7 @@ const Header = ({ onMenuToggle }: HeaderProps) => {
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
   const { features } = useAdvancedFeatures();
+  const { canAccessAdmin } = useAdminAccess(user?.id);
 
   const unreadCount = notifications.filter((n) => !n.is_read).length;
 
@@ -340,9 +342,11 @@ const Header = ({ onMenuToggle }: HeaderProps) => {
                       <Link to="/studio" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-foreground hover:bg-secondary">
                         <LayoutDashboard className="h-4 w-4 text-muted-foreground" /> Studio
                       </Link>
-                      <Link to="/admin" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-foreground hover:bg-secondary">
-                        <Shield className="h-4 w-4 text-muted-foreground" /> Admin Panel
-                      </Link>
+                      {canAccessAdmin && (
+                        <Link to="/admin" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-foreground hover:bg-secondary">
+                          <Shield className="h-4 w-4 text-muted-foreground" /> Admin Panel
+                        </Link>
+                      )}
 
                       {/* Analytics */}
                       <div className="mt-1 border-t border-border pt-1">

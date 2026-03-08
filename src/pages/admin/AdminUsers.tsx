@@ -124,6 +124,7 @@ const AdminUsers = () => {
       if (memberFilter === "verified") return u.is_verified;
       if (memberFilter === "admin") return roles[u.user_id] === "admin";
       if (memberFilter === "moderator") return roles[u.user_id] === "moderator";
+      if (memberFilter === "editor") return roles[u.user_id] === "editor";
       return true;
     })
     .sort((a, b) => {
@@ -194,6 +195,7 @@ const AdminUsers = () => {
               <option value="verified">Verified</option>
               <option value="admin">Admins</option>
               <option value="moderator">Moderators</option>
+              <option value="editor">Editors</option>
             </select>
             <select
               value={statusFilter}
@@ -318,7 +320,7 @@ const AdminUsers = () => {
                         <Trash2 className="h-3 w-3" />
                         Delete
                       </button>
-                      {(roles[u.user_id] === "admin" || roles[u.user_id] === "moderator" || u.is_verified) && (
+                      {(roles[u.user_id] === "admin" || roles[u.user_id] === "moderator" || roles[u.user_id] === "editor" || u.is_verified) && (
                         <button
                           onClick={() => setPermUser(u)}
                           className="flex items-center gap-1 rounded bg-accent/20 px-2.5 py-1 text-xs font-medium text-accent-foreground hover:bg-accent/30"
@@ -379,7 +381,7 @@ const AdminUsers = () => {
 
             <div className="space-y-2">
               <p className="text-sm font-medium text-foreground mb-2">Assign Role</p>
-              {(["user", "moderator", "admin"] as const).map((role) => (
+              {(["user", "editor", "moderator", "admin"] as const).map((role) => (
                 <button
                   key={role}
                   onClick={async () => {
@@ -397,7 +399,7 @@ const AdminUsers = () => {
                     <span className="capitalize">{role}</span>
                   </div>
                   <span className="text-xs text-muted-foreground">
-                    {role === "admin" ? "Full access to everything" : role === "moderator" ? "Can moderate content & users" : "Standard user permissions"}
+                    {role === "admin" ? "Full access to everything" : role === "moderator" ? "Can moderate content & users" : role === "editor" ? "Can manage and review content" : "Standard user permissions"}
                   </span>
                 </button>
               ))}

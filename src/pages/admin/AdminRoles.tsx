@@ -1,11 +1,12 @@
 import { useState, useEffect } from "react";
-import { User, Shield, ShieldCheck, Home, Users, Search, Save, Loader2, Crown } from "lucide-react";
+import { User, Shield, ShieldCheck, Home, Users, Search, Save, Loader2, Crown, PenTool } from "lucide-react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 const roleOptions = [
   { key: "user", label: "User", icon: User, color: "text-blue-400", bg: "bg-blue-500", description: "Basic user with standard access — can view, like, comment, upload videos." },
+  { key: "editor", label: "Editor", icon: PenTool, color: "text-cyan-400", bg: "bg-cyan-500", description: "Can edit and manage content, review submissions, and help keep content quality high." },
   { key: "moderator", label: "Moderator", icon: Shield, color: "text-yellow-400", bg: "bg-yellow-500", description: "Can moderate comments, ban users, review reports, manage content." },
   { key: "admin", label: "Admin", icon: ShieldCheck, color: "text-red-400", bg: "bg-red-500", description: "Full administrative access — manage users, settings, payments, analytics." },
 ];
@@ -20,6 +21,16 @@ const permissionsList: Record<string, { label: string; enabled: boolean }[]> = {
     { label: "Moderate content", enabled: false },
     { label: "Ban users", enabled: false },
     { label: "Admin dashboard", enabled: false },
+  ],
+  editor: [
+    { label: "View videos", enabled: true },
+    { label: "Like & comment", enabled: true },
+    { label: "Upload videos", enabled: true },
+    { label: "Edit and manage videos", enabled: true },
+    { label: "Review content quality", enabled: true },
+    { label: "Moderate comments", enabled: false },
+    { label: "Ban users", enabled: false },
+    { label: "Full admin access", enabled: false },
   ],
   moderator: [
     { label: "View videos", enabled: true },
@@ -119,8 +130,8 @@ const AdminRoles = () => {
         return copy;
       });
       toast.success("Role আপডেট হয়েছে!");
-    } catch {
-      toast.error("Role আপডেট করতে সমস্যা হয়েছে");
+    } catch (error: any) {
+      toast.error(error?.message || "Role আপডেট করতে সমস্যা হয়েছে");
     }
     setSavingUserId(null);
   };
@@ -155,7 +166,7 @@ const AdminRoles = () => {
           <h2 className="font-heading text-lg font-bold text-foreground mb-4">Role Overview</h2>
 
           {/* Role selector */}
-          <div className="grid grid-cols-3 gap-3 mb-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
             {roleOptions.map((role) => {
               const isActive = selectedRole === role.key;
               return (
