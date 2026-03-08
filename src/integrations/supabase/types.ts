@@ -779,6 +779,77 @@ export type Database = {
         }
         Relationships: []
       }
+      collab_messages: {
+        Row: {
+          collab_id: string
+          created_at: string
+          id: string
+          message: string
+          sender_id: string
+        }
+        Insert: {
+          collab_id: string
+          created_at?: string
+          id?: string
+          message: string
+          sender_id: string
+        }
+        Update: {
+          collab_id?: string
+          created_at?: string
+          id?: string
+          message?: string
+          sender_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "collab_messages_collab_id_fkey"
+            columns: ["collab_id"]
+            isOneToOne: false
+            referencedRelation: "collab_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      collab_requests: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          message: string | null
+          project_type: string
+          requester_id: string
+          status: string
+          target_id: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          message?: string | null
+          project_type?: string
+          requester_id: string
+          status?: string
+          target_id: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          message?: string | null
+          project_type?: string
+          requester_id?: string
+          status?: string
+          target_id?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       community_poll_votes: {
         Row: {
           created_at: string
@@ -1233,6 +1304,48 @@ export type Database = {
           milestone_type?: string
           milestone_value?: number
           user_id?: string
+        }
+        Relationships: []
+      }
+      creator_portfolios: {
+        Row: {
+          achievements: Json | null
+          bio: string | null
+          created_at: string
+          featured_video_ids: string[] | null
+          id: string
+          is_public: boolean
+          social_links: Json | null
+          tagline: string | null
+          updated_at: string
+          user_id: string
+          visitor_views: number
+        }
+        Insert: {
+          achievements?: Json | null
+          bio?: string | null
+          created_at?: string
+          featured_video_ids?: string[] | null
+          id?: string
+          is_public?: boolean
+          social_links?: Json | null
+          tagline?: string | null
+          updated_at?: string
+          user_id: string
+          visitor_views?: number
+        }
+        Update: {
+          achievements?: Json | null
+          bio?: string | null
+          created_at?: string
+          featured_video_ids?: string[] | null
+          id?: string
+          is_public?: boolean
+          social_links?: Json | null
+          tagline?: string | null
+          updated_at?: string
+          user_id?: string
+          visitor_views?: number
         }
         Relationships: []
       }
@@ -1929,6 +2042,98 @@ export type Database = {
           name?: string
           price?: number
           stock?: number | null
+        }
+        Relationships: []
+      }
+      live_stream_guests: {
+        Row: {
+          created_at: string
+          guest_id: string
+          id: string
+          invite_token: string
+          is_muted: boolean
+          joined_at: string | null
+          position: number
+          status: string
+          stream_id: string
+        }
+        Insert: {
+          created_at?: string
+          guest_id: string
+          id?: string
+          invite_token?: string
+          is_muted?: boolean
+          joined_at?: string | null
+          position?: number
+          status?: string
+          stream_id: string
+        }
+        Update: {
+          created_at?: string
+          guest_id?: string
+          id?: string
+          invite_token?: string
+          is_muted?: boolean
+          joined_at?: string | null
+          position?: number
+          status?: string
+          stream_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "live_stream_guests_stream_id_fkey"
+            columns: ["stream_id"]
+            isOneToOne: false
+            referencedRelation: "live_streams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      live_streams: {
+        Row: {
+          chat_enabled: boolean
+          created_at: string
+          description: string | null
+          ended_at: string | null
+          host_id: string
+          id: string
+          peak_viewers: number
+          scheduled_at: string | null
+          started_at: string | null
+          status: string
+          title: string
+          updated_at: string
+          viewer_count: number
+        }
+        Insert: {
+          chat_enabled?: boolean
+          created_at?: string
+          description?: string | null
+          ended_at?: string | null
+          host_id: string
+          id?: string
+          peak_viewers?: number
+          scheduled_at?: string | null
+          started_at?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+          viewer_count?: number
+        }
+        Update: {
+          chat_enabled?: boolean
+          created_at?: string
+          description?: string | null
+          ended_at?: string | null
+          host_id?: string
+          id?: string
+          peak_viewers?: number
+          scheduled_at?: string | null
+          started_at?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+          viewer_count?: number
         }
         Relationships: []
       }
@@ -3576,6 +3781,36 @@ export type Database = {
           user_id?: string
           video_url?: string
           views?: number
+        }
+        Relationships: []
+      }
+      viewer_locations: {
+        Row: {
+          country_code: string
+          country_name: string
+          id: string
+          recorded_at: string
+          stream_id: string | null
+          video_id: string | null
+          viewer_count: number
+        }
+        Insert: {
+          country_code?: string
+          country_name?: string
+          id?: string
+          recorded_at?: string
+          stream_id?: string | null
+          video_id?: string | null
+          viewer_count?: number
+        }
+        Update: {
+          country_code?: string
+          country_name?: string
+          id?: string
+          recorded_at?: string
+          stream_id?: string | null
+          video_id?: string | null
+          viewer_count?: number
         }
         Relationships: []
       }

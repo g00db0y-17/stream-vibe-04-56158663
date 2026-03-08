@@ -1,1 +1,4 @@
 project_id = "pdbaurqaywlwohaewylj"
+
+[functions.ai-chapters]
+verify_jwt = false

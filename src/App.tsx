@@ -177,6 +177,12 @@ import StudioInteractiveStory from "./pages/studio/StudioInteractiveStory";
 import TimeCapsule from "./pages/TimeCapsule";
 import AdminIntelligenceSystems from "./pages/admin/AdminIntelligenceSystems";
 import AdminBannerAds from "./pages/admin/AdminBannerAds";
+import StudioLiveStream from "./pages/studio/StudioLiveStream";
+import StudioPortfolio from "./pages/studio/StudioPortfolio";
+import StudioAIChapters from "./pages/studio/StudioAIChapters";
+import StudioAudienceMap from "./pages/studio/StudioAudienceMap";
+import StudioCollabMarketplace from "./pages/studio/StudioCollabMarketplace";
+import AdminCreatorEcosystem from "./pages/admin/AdminCreatorEcosystem";
 import { CurrencyProvider } from "./contexts/CurrencyContext";
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -269,6 +275,11 @@ const App = () => (
               <Route path="interest-map" element={<StudioInterestMap />} />
               <Route path="content-gap" element={<StudioContentGap />} />
               <Route path="interactive-story" element={<StudioInteractiveStory />} />
+              <Route path="live-stream" element={<StudioLiveStream />} />
+              <Route path="portfolio" element={<StudioPortfolio />} />
+              <Route path="ai-chapters" element={<StudioAIChapters />} />
+              <Route path="audience-map" element={<StudioAudienceMap />} />
+              <Route path="collab-marketplace" element={<StudioCollabMarketplace />} />
             </Route>
 
             {/* Admin */}
@@ -358,6 +369,7 @@ const App = () => (
               <Route path="ad-management" element={<AdminAdManagement />} />
               <Route path="intelligence-systems" element={<AdminIntelligenceSystems />} />
               <Route path="banner-ads" element={<AdminBannerAds />} />
+              <Route path="creator-ecosystem" element={<AdminCreatorEcosystem />} />
             </Route>
 
             <Route path="*" element={<NotFound />} />
