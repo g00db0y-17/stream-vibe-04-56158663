@@ -320,7 +320,7 @@ const AdminUsers = () => {
                         <Trash2 className="h-3 w-3" />
                         Delete
                       </button>
-                      {(roles[u.user_id] === "admin" || roles[u.user_id] === "moderator" || u.is_verified) && (
+                      {(roles[u.user_id] === "admin" || roles[u.user_id] === "moderator" || roles[u.user_id] === "editor" || u.is_verified) && (
                         <button
                           onClick={() => setPermUser(u)}
                           className="flex items-center gap-1 rounded bg-accent/20 px-2.5 py-1 text-xs font-medium text-accent-foreground hover:bg-accent/30"
