@@ -44,9 +44,9 @@ const DEFAULT_RATES: Record<string, number> = {
 };
 
 const CurrencyContext = createContext<CurrencyContextType>({
-  currency: CURRENCIES.USD,
+  currency: CURRENCIES.BDT,
   rates: DEFAULT_RATES,
-  country: "US",
+  country: "BD",
   loading: true,
   setCurrency: () => {},
   convert: (a) => a,
