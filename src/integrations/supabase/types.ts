@@ -1035,6 +1035,84 @@ export type Database = {
         }
         Relationships: []
       }
+      notification_settings: {
+        Row: {
+          comments: boolean
+          community: boolean
+          email_digest: boolean
+          id: string
+          likes: boolean
+          live_streams: boolean
+          new_videos: boolean
+          push_enabled: boolean
+          replies: boolean
+          subscribers: boolean
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          comments?: boolean
+          community?: boolean
+          email_digest?: boolean
+          id?: string
+          likes?: boolean
+          live_streams?: boolean
+          new_videos?: boolean
+          push_enabled?: boolean
+          replies?: boolean
+          subscribers?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          comments?: boolean
+          community?: boolean
+          email_digest?: boolean
+          id?: string
+          likes?: boolean
+          live_streams?: boolean
+          new_videos?: boolean
+          push_enabled?: boolean
+          replies?: boolean
+          subscribers?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      notifications: {
+        Row: {
+          created_at: string
+          id: string
+          is_read: boolean
+          message: string
+          related_id: string | null
+          title: string
+          type: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          message?: string
+          related_id?: string | null
+          title: string
+          type?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          message?: string
+          related_id?: string | null
+          title?: string
+          type?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       payments: {
         Row: {
           amount: number
