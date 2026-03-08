@@ -22,16 +22,17 @@ const permissionsList: Record<string, { label: string; enabled: boolean }[]> = {
     { label: "Ban users", enabled: false },
     { label: "Admin dashboard", enabled: false },
   ],
-  moderator: [
+  editor: [
     { label: "View videos", enabled: true },
     { label: "Like & comment", enabled: true },
     { label: "Upload videos", enabled: true },
-    { label: "Moderate comments", enabled: true },
-    { label: "Ban users", enabled: true },
-    { label: "Review reports", enabled: true },
-    { label: "Manage content", enabled: true },
+    { label: "Edit and manage videos", enabled: true },
+    { label: "Review content quality", enabled: true },
+    { label: "Moderate comments", enabled: false },
+    { label: "Ban users", enabled: false },
     { label: "Full admin access", enabled: false },
   ],
+  moderator: [
   admin: [
     { label: "Full platform access", enabled: true },
     { label: "Manage users & roles", enabled: true },
