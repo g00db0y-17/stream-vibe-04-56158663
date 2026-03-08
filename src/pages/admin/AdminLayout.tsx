@@ -4,7 +4,7 @@ import {
   LayoutDashboard, Users, Film, DollarSign, Shield, HeadphonesIcon, Menu, Settings,
   CreditCard, Globe, Video, Clapperboard, FileText, Grid3x3, Star, Palette,
   Wrench, BarChart3, FileStack, Map, Smartphone, Database, ChevronDown, ChevronRight,
-  X, Home, Bell, BadgeCheck, Brain, Zap, ShieldCheck, Music, Rocket, Search, Sparkles, Monitor, TrendingUp, Heart
+  X, Home, Bell, BadgeCheck, Brain, Zap, ShieldCheck, Music, Rocket, Search, Sparkles, Monitor, TrendingUp, Heart, Play
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
