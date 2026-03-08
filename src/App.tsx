@@ -194,6 +194,9 @@ const App = () => (
             <Route path="/membership" element={<FanMembership />} />
             <Route path="/search" element={<AdvancedSearch />} />
             <Route path="/points-store" element={<PointsStore />} />
+            <Route path="/crowdfunding" element={<Crowdfunding />} />
+            <Route path="/licensing" element={<VideoLicensing />} />
+            <Route path="/challenges" element={<CreatorChallenges />} />
 
             {/* Studio */}
             <Route path="/studio" element={<StudioLayout />}>
