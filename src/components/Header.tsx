@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Search, Menu, Upload, Bell, User, X, LogIn, LogOut, LayoutDashboard, Shield, Download, Mic, BarChart3, Eye, Users, History, Clock, ListVideo, HardDrive, DollarSign, Settings, CreditCard, TrendingUp, MessageSquare, Heart, Radio, UserCog, Pencil, Lock, Mail, Fingerprint, Smartphone, MonitorSmartphone, LogOut as LogOutAll, ChevronRight } from "lucide-react";
+import { useState, useEffect, useCallback } from "react";
+import { Search, Menu, Upload, Bell, User, X, LogIn, LogOut, LayoutDashboard, Shield, Download, Mic, BarChart3, Eye, Users, History, Clock, ListVideo, HardDrive, DollarSign, Settings, CreditCard, TrendingUp, MessageSquare, Heart, Radio, UserCog, Pencil, Lock, Mail, Fingerprint, Smartphone, MonitorSmartphone, LogOut as LogOutAll, ChevronRight, Video, Check } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
@@ -9,6 +9,7 @@ import GamificationWidget from "@/components/GamificationWidget";
 import DailyRewardWidget from "@/components/DailyRewardWidget";
 import CurrencySelector from "@/components/CurrencySelector";
 import { useAdvancedFeatures } from "@/hooks/useAdvancedFeatures";
+import { supabase } from "@/integrations/supabase/client";
 
 interface HeaderProps {
   onMenuToggle: () => void;
