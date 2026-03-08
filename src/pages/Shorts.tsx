@@ -163,6 +163,7 @@ const Shorts = () => {
 
 const ShortCard = ({ short, isActive }: { short: Short; isActive: boolean }) => {
   const { user, loading: authLoading } = useAuth();
+  const navigate = useNavigate();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
