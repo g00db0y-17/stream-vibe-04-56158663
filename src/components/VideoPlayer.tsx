@@ -967,6 +967,17 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
         </div>
       )}
 
+      {/* AI Dubbed text overlay */}
+      {dubbedText && (
+        <div className="absolute top-12 left-1/2 -translate-x-1/2 z-10 px-4 py-2 rounded-lg bg-primary/90 text-xs md:text-sm text-primary-foreground backdrop-blur-sm max-w-[90%] text-center pointer-events-none shadow-lg">
+          <div className="flex items-center gap-1.5 justify-center mb-1">
+            <Languages className="h-3 w-3" />
+            <span className="text-[10px] font-semibold uppercase opacity-80">AI Dubbed</span>
+          </div>
+          <p className="leading-relaxed">{dubbedText.length > 200 ? dubbedText.slice(0, 200) + "..." : dubbedText}</p>
+        </div>
+      )}
+
       {/* Controls overlay */}
       <div
         data-controls
