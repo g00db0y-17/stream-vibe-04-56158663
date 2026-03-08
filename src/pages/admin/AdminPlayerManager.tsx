@@ -63,9 +63,32 @@ const AdminPlayerManager = () => {
   useEffect(() => { fetchPlayers(); }, []);
 
   const activatePlayer = async (id: string) => {
-    // The DB trigger handles deactivating others
-    await supabase.from("player_configs").update({ is_active: true }).eq("id", id);
+    // First deactivate all players, then activate the selected one
+    const { error: deactivateError } = await supabase
+      .from("player_configs")
+      .update({ is_active: false } as any)
+      .neq("id", id);
+
+    if (deactivateError) {
+      toast.error("Failed to deactivate other players: " + deactivateError.message);
+      return;
+    }
+
+    const { error } = await supabase
+      .from("player_configs")
+      .update({ is_active: true } as any)
+      .eq("id", id);
+
+    if (error) {
+      toast.error("Failed to activate player: " + error.message);
+      return;
+    }
+
     toast.success("Player activated! All videos will now use this player.");
+    // Clear cached player config so VideoPlayer picks up the change
+    if (typeof window !== "undefined") {
+      (window as any).__playerConfigCache = null;
+    }
     fetchPlayers();
   };
 
