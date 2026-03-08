@@ -382,9 +382,7 @@ const ShortCard = ({ short, isActive }: { short: Short; isActive: boolean }) => 
       toast.error("Please login to remix");
       return;
     }
-    // Navigate to upload page with remix context
-    window.location.href = `/upload?remix=${short.id}&title=Remix: ${encodeURIComponent(short.title)}&source_url=${encodeURIComponent(short.video_url)}`;
-    toast.success("Opening remix editor...");
+    navigate(`/upload?remix=${short.id}&title=${encodeURIComponent("Remix: " + short.title)}&type=short`);
   };
 
   const handleReport = () => {
