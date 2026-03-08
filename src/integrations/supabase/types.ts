@@ -835,6 +835,83 @@ export type Database = {
         }
         Relationships: []
       }
+      job_applications: {
+        Row: {
+          applicant_id: string
+          cover_letter: string
+          created_at: string
+          id: string
+          job_id: string
+          status: string
+        }
+        Insert: {
+          applicant_id: string
+          cover_letter?: string
+          created_at?: string
+          id?: string
+          job_id: string
+          status?: string
+        }
+        Update: {
+          applicant_id?: string
+          cover_letter?: string
+          created_at?: string
+          id?: string
+          job_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_applications_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "job_postings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      job_postings: {
+        Row: {
+          applications_count: number
+          budget: string
+          created_at: string
+          description: string
+          id: string
+          job_type: string
+          skills: string[]
+          status: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          applications_count?: number
+          budget?: string
+          created_at?: string
+          description?: string
+          id?: string
+          job_type?: string
+          skills?: string[]
+          status?: string
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          applications_count?: number
+          budget?: string
+          created_at?: string
+          description?: string
+          id?: string
+          job_type?: string
+          skills?: string[]
+          status?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       module_completions: {
         Row: {
           completed_at: string
