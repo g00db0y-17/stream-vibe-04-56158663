@@ -164,6 +164,11 @@ import AdminModerationQueue from "./pages/admin/AdminModerationQueue";
 import AdminAdvancedSystems from "./pages/admin/AdminAdvancedSystems";
 import Trending from "./pages/Trending";
 import AdminTrendingSettings from "./pages/admin/AdminTrendingSettings";
+import StudioRevenueForecast from "./pages/studio/StudioRevenueForecast";
+import StudioHeatmap from "./pages/studio/StudioHeatmap";
+import StudioPolls from "./pages/studio/StudioPolls";
+import StudioMilestones from "./pages/studio/StudioMilestones";
+import AdminAdvancedEngagement from "./pages/admin/AdminAdvancedEngagement";
 import { CurrencyProvider } from "./contexts/CurrencyContext";
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -247,6 +252,10 @@ const App = () => (
               <Route path="wallet" element={<StudioWallet />} />
               <Route path="subscriptions" element={<StudioSubscriptions />} />
               <Route path="live-shop" element={<StudioLiveShop />} />
+              <Route path="revenue-forecast" element={<StudioRevenueForecast />} />
+              <Route path="heatmap" element={<StudioHeatmap />} />
+              <Route path="polls" element={<StudioPolls />} />
+              <Route path="milestones" element={<StudioMilestones />} />
             </Route>
 
             {/* Admin */}
@@ -332,6 +341,7 @@ const App = () => (
               <Route path="moderation-queue" element={<AdminModerationQueue />} />
               <Route path="advanced-systems" element={<AdminAdvancedSystems />} />
               <Route path="trending-settings" element={<AdminTrendingSettings />} />
+              <Route path="advanced-engagement" element={<AdminAdvancedEngagement />} />
             </Route>
 
             <Route path="*" element={<NotFound />} />
