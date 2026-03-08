@@ -28,6 +28,7 @@ const Header = ({ onMenuToggle }: HeaderProps) => {
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
   const { features } = useAdvancedFeatures();
+  const { canAccessAdmin } = useAdminAccess(user?.id);
 
   const unreadCount = notifications.filter((n) => !n.is_read).length;
 
