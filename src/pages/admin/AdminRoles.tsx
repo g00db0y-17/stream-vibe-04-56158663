@@ -1,11 +1,12 @@
 import { useState, useEffect } from "react";
-import { User, Shield, ShieldCheck, Home, Users, Search, Save, Loader2, Crown } from "lucide-react";
+import { User, Shield, ShieldCheck, Home, Users, Search, Save, Loader2, Crown, PenTool } from "lucide-react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 const roleOptions = [
   { key: "user", label: "User", icon: User, color: "text-blue-400", bg: "bg-blue-500", description: "Basic user with standard access — can view, like, comment, upload videos." },
+  { key: "editor", label: "Editor", icon: PenTool, color: "text-cyan-400", bg: "bg-cyan-500", description: "Can edit and manage content, review submissions, and help keep content quality high." },
   { key: "moderator", label: "Moderator", icon: Shield, color: "text-yellow-400", bg: "bg-yellow-500", description: "Can moderate comments, ban users, review reports, manage content." },
   { key: "admin", label: "Admin", icon: ShieldCheck, color: "text-red-400", bg: "bg-red-500", description: "Full administrative access — manage users, settings, payments, analytics." },
 ];

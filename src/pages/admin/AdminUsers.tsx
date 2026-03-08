@@ -124,6 +124,7 @@ const AdminUsers = () => {
       if (memberFilter === "verified") return u.is_verified;
       if (memberFilter === "admin") return roles[u.user_id] === "admin";
       if (memberFilter === "moderator") return roles[u.user_id] === "moderator";
+      if (memberFilter === "editor") return roles[u.user_id] === "editor";
       return true;
     })
     .sort((a, b) => {

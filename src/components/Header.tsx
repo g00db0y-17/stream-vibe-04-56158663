@@ -9,6 +9,7 @@ import GamificationWidget from "@/components/GamificationWidget";
 import DailyRewardWidget from "@/components/DailyRewardWidget";
 import CurrencySelector from "@/components/CurrencySelector";
 import { useAdvancedFeatures } from "@/hooks/useAdvancedFeatures";
+import { useAdminAccess } from "@/hooks/useAdminAccess";
 import { supabase } from "@/integrations/supabase/client";
 
 interface HeaderProps {
