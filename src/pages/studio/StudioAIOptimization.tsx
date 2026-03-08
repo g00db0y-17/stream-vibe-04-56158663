@@ -1,30 +1,36 @@
 import { useState } from "react";
 import { Sparkles, TrendingUp, Clock, Image, Users, Zap, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 const StudioAIOptimization = () => {
-  const { user } = useAuth();
   const [loading, setLoading] = useState(false);
   const [suggestions, setSuggestions] = useState<string | null>(null);
   const [selectedVideo, setSelectedVideo] = useState("");
 
   const handleAnalyze = async () => {
-    if (!selectedVideo) {
-      toast.error("Please select a video first");
+    if (!selectedVideo.trim()) {
+      toast.error("Please enter a video title first");
       return;
     }
     setLoading(true);
+    setSuggestions(null);
     try {
-      const { data, error } = await supabase.functions.invoke("ai-recommend", {
-        body: { query: `Analyze and give optimization suggestions for a video titled "${selectedVideo}". Provide: 1) SEO improvements 2) Best upload time 3) Thumbnail tips 4) Engagement strategies 5) Performance recommendations. Keep it concise.` }
+      const { data, error } = await supabase.functions.invoke("ai-content", {
+        body: {
+          type: "optimization",
+          prompt: `Analyze and give optimization suggestions for a video titled "${selectedVideo}". The creator wants to maximize views, engagement, and discoverability.`,
+        },
       });
       if (error) throw error;
-      setSuggestions(data?.recommendation || data?.text || "AI analysis completed. Try again for detailed results.");
-    } catch {
-      toast.error("AI analysis failed");
+      if (data?.error) {
+        toast.error(data.error);
+        return;
+      }
+      setSuggestions(data?.result || "No suggestions available. Try again.");
+    } catch (e: any) {
+      toast.error(e.message || "AI analysis failed");
     } finally {
       setLoading(false);
     }
@@ -58,12 +64,9 @@ const StudioAIOptimization = () => {
 
       <div className="rounded-xl border border-border bg-card p-6 space-y-4">
         <h2 className="text-lg font-bold text-foreground">Analyze a Video</h2>
-        <input
-          value={selectedVideo}
-          onChange={(e) => setSelectedVideo(e.target.value)}
+        <input value={selectedVideo} onChange={(e) => setSelectedVideo(e.target.value)}
           placeholder="Enter video title to analyze..."
-          className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground"
-        />
+          className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground" />
         <Button onClick={handleAnalyze} disabled={loading}>
           {loading ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Zap className="h-4 w-4 mr-1" />}
           {loading ? "Analyzing..." : "Get AI Suggestions"}
@@ -74,7 +77,7 @@ const StudioAIOptimization = () => {
             <h3 className="font-semibold text-foreground text-sm mb-2 flex items-center gap-1.5">
               <Sparkles className="h-4 w-4 text-primary" /> AI Recommendations
             </h3>
-            <div className="text-sm text-muted-foreground whitespace-pre-wrap">{suggestions}</div>
+            <div className="text-sm text-muted-foreground whitespace-pre-wrap prose prose-sm dark:prose-invert max-w-none">{suggestions}</div>
           </div>
         )}
       </div>
