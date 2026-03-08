@@ -1033,12 +1033,12 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
           <div
             ref={progressRef}
             onMouseDown={handleProgressMouseDown}
-            className="group/progress relative h-1 cursor-pointer rounded-full bg-muted-foreground/30 hover:h-1.5 transition-all mb-3"
+            className="group/progress relative h-1 cursor-pointer rounded-full bg-muted-foreground/30 hover:h-1.5 transition-[height] mb-3"
           >
-            <div className="absolute left-0 top-0 h-full rounded-full bg-muted-foreground/20" style={{ width: `${bufferedPct}%` }} />
-            <div className="absolute left-0 top-0 h-full rounded-full bg-primary" style={{ width: `${progressPct}%` }} />
+            <div className="absolute left-0 top-0 h-full rounded-full bg-muted-foreground/20 will-change-transform" style={{ width: `${bufferedPct}%` }} />
+            <div className="absolute left-0 top-0 h-full rounded-full bg-primary will-change-transform" style={{ transform: `scaleX(${progressPct / 100})`, transformOrigin: 'left', width: '100%' }} />
             <div
-              className="absolute top-1/2 -translate-y-1/2 h-3 w-3 rounded-full bg-primary shadow-sm opacity-0 group-hover/progress:opacity-100 transition-opacity"
+              className="absolute top-1/2 h-3 w-3 rounded-full bg-primary shadow-sm opacity-0 group-hover/progress:opacity-100 transition-opacity will-change-transform"
               style={{ left: `${progressPct}%`, transform: `translateX(-50%) translateY(-50%)` }}
             />
           </div>
