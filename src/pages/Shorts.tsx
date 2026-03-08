@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Header from "@/components/Header";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
@@ -44,6 +44,7 @@ const formatCount = (n: number): string => {
 };
 
 const Shorts = () => {
+  const navigate = useNavigate();
   const [shorts, setShorts] = useState<Short[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -162,6 +163,7 @@ const Shorts = () => {
 
 const ShortCard = ({ short, isActive }: { short: Short; isActive: boolean }) => {
   const { user, loading: authLoading } = useAuth();
+  const navigate = useNavigate();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
@@ -382,9 +384,7 @@ const ShortCard = ({ short, isActive }: { short: Short; isActive: boolean }) => 
       toast.error("Please login to remix");
       return;
     }
-    // Navigate to upload page with remix context
-    window.location.href = `/upload?remix=${short.id}&title=Remix: ${encodeURIComponent(short.title)}&source_url=${encodeURIComponent(short.video_url)}`;
-    toast.success("Opening remix editor...");
+    navigate(`/upload?remix=${short.id}&title=${encodeURIComponent("Remix: " + short.title)}&type=short`);
   };
 
   const handleReport = () => {
