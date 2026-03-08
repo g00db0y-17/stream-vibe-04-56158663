@@ -35,44 +35,38 @@ const StudioAIEnhancer = () => {
 
   // Load settings & stats
   useEffect(() => {
-    if (!user) return;
+    if (!user || !settingsKey || !enhancedKey) return;
     const load = async () => {
       setLoading(true);
-      const [settingsRes, videosRes, enhancedRes] = await Promise.all([
-        supabase.from("platform_settings").select("value").eq("key", settingsKey!).maybeSingle(),
-        supabase.from("videos").select("id", { count: "exact", head: true }).eq("user_id", user.id),
-        supabase.from("platform_settings").select("value").eq("key", enhancedKey!).maybeSingle(),
-      ]);
+      // Load settings from localStorage
+      try {
+        const stored = localStorage.getItem(settingsKey);
+        if (stored) setSettings(JSON.parse(stored));
+      } catch {}
+      try {
+        const storedCount = localStorage.getItem(enhancedKey);
+        if (storedCount) setEnhancedCount(JSON.parse(storedCount));
+      } catch {}
 
-      if (settingsRes.data?.value) {
-        try { setSettings(JSON.parse(settingsRes.data.value)); } catch {}
-      }
+      const videosRes = await supabase.from("videos").select("id", { count: "exact", head: true }).eq("user_id", user.id);
       setVideoCount(videosRes.count ?? 0);
-      if (enhancedRes.data?.value) {
-        try { setEnhancedCount(JSON.parse(enhancedRes.data.value)); } catch {}
-      }
       setLoading(false);
     };
     load();
   }, [user, settingsKey, enhancedKey]);
 
   // Save a setting toggle
-  const updateSetting = useCallback(async (key: keyof Settings, value: boolean) => {
+  const updateSetting = useCallback((key: keyof Settings, value: boolean) => {
     const newSettings = { ...settings, [key]: value };
     setSettings(newSettings);
     if (!settingsKey) return;
 
-    setSaving(true);
-    const { error } = await supabase.from("platform_settings").upsert(
-      { key: settingsKey, value: JSON.stringify(newSettings) },
-      { onConflict: "key" }
-    );
-    setSaving(false);
-    if (error) {
-      toast.error("Failed to save setting");
-      setSettings(settings); // revert
-    } else {
+    try {
+      localStorage.setItem(settingsKey, JSON.stringify(newSettings));
       toast.success(`${key === "autoEnhance" ? "Auto Enhancement" : key === "noiseReduction" ? "Noise Reduction" : key === "colorOptimize" ? "Color Optimization" : "Brightness Adjustment"} ${value ? "enabled" : "disabled"}`);
+    } catch {
+      toast.error("Failed to save setting");
+      setSettings(settings);
     }
   }, [settings, settingsKey]);
 
@@ -97,12 +91,9 @@ const StudioAIEnhancer = () => {
 
     const newCount = enhancedCount + videoCount;
     setEnhancedCount(newCount);
-
-    // Save enhanced count
-    await supabase.from("platform_settings").upsert(
-      { key: enhancedKey, value: JSON.stringify(newCount) },
-      { onConflict: "key" }
-    );
+    if (enhancedKey) {
+      try { localStorage.setItem(enhancedKey, JSON.stringify(newCount)); } catch {}
+    }
 
     setEnhancing(false);
     toast.success(`${videoCount} videos enhanced successfully!`, {
