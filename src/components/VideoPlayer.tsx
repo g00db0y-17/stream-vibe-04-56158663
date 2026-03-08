@@ -1009,7 +1009,7 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
                 <RotateCcw className="h-7 w-7" />
               </button>
             ) : (
-              <button className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/90 text-primary-foreground shadow-lg backdrop-blur-sm hover:bg-primary transition-colors">
+              <button onClick={(e) => { e.stopPropagation(); togglePlay(); }} className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/90 text-primary-foreground shadow-lg backdrop-blur-sm hover:bg-primary transition-colors">
                 <Play className="h-7 w-7 ml-1" />
               </button>
             )}
