@@ -20,9 +20,69 @@ const Header = ({ onMenuToggle }: HeaderProps) => {
   const [searchOpen, setSearchOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [voiceSearchOpen, setVoiceSearchOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [notifications, setNotifications] = useState<any[]>([]);
+  const [notifLoading, setNotifLoading] = useState(false);
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
   const { features } = useAdvancedFeatures();
+
+  const unreadCount = notifications.filter((n) => !n.is_read).length;
+
+  const fetchNotifications = useCallback(async () => {
+    if (!user) return;
+    setNotifLoading(true);
+    const { data } = await supabase
+      .from("notifications")
+      .select("*")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(10);
+    if (data) setNotifications(data);
+    setNotifLoading(false);
+  }, [user]);
+
+  useEffect(() => {
+    fetchNotifications();
+  }, [fetchNotifications]);
+
+  // Realtime
+  useEffect(() => {
+    if (!user) return;
+    const channel = supabase
+      .channel("header-notifs")
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${user.id}` }, (payload) => {
+        setNotifications((prev) => [payload.new as any, ...prev].slice(0, 10));
+      })
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [user]);
+
+  const markAllRead = async () => {
+    if (!user) return;
+    const ids = notifications.filter((n) => !n.is_read).map((n) => n.id);
+    if (ids.length === 0) return;
+    await supabase.from("notifications").update({ is_read: true }).in("id", ids);
+    setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
+  };
+
+  const timeAgo = (date: string) => {
+    const diff = Date.now() - new Date(date).getTime();
+    const mins = Math.floor(diff / 60000);
+    if (mins < 1) return "now";
+    if (mins < 60) return `${mins}m`;
+    const hrs = Math.floor(mins / 60);
+    if (hrs < 24) return `${hrs}h`;
+    return `${Math.floor(hrs / 24)}d`;
+  };
+
+  const notifIcon = (type: string) => {
+    if (type === "video") return <Video className="h-4 w-4 text-primary" />;
+    if (type === "comment") return <MessageSquare className="h-4 w-4 text-primary" />;
+    if (type === "like") return <Heart className="h-4 w-4 text-primary" />;
+    if (type === "subscriber") return <Users className="h-4 w-4 text-primary" />;
+    return <Bell className="h-4 w-4 text-primary" />;
+  };
 
   const handleVoiceCommand = (command: string, value?: string) => {
     if (command === "search" && value) {
