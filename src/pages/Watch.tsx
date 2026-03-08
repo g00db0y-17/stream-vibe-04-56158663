@@ -412,9 +412,9 @@ const Watch = () => {
                     <Rocket className="h-4 w-4" /> Boost
                   </button>
                 )}
-                <div className="relative">
+                <div className="relative" data-more-menu>
                   <button
-                    onClick={() => setShowMoreMenu(!showMoreMenu)}
+                    onClick={(e) => { e.stopPropagation(); setShowMoreMenu(!showMoreMenu); }}
                     className="flex items-center justify-center rounded-full bg-secondary p-2 text-secondary-foreground transition-colors hover:bg-muted"
                   >
                     <MoreHorizontal className="h-4 w-4" />
