@@ -3,7 +3,7 @@ import {
   Play, Pause, Volume2, VolumeX, Maximize, Minimize,
   Settings, PictureInPicture2, SkipBack, SkipForward, Monitor, Wifi,
   Moon, Mic, Timer, Captions, CaptionsOff, Gauge, ChevronRight, ChevronLeft,
-  X, Minimize2, AudioLines,
+  X, Minimize2, AudioLines, RotateCcw,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import VideoChapters from "@/components/VideoChapters";
@@ -70,6 +70,7 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt, videoId, onTimeUpdate }:
   const [buffered, setBuffered] = useState(0);
   const [theaterMode, setTheaterMode] = useState(false);
   const [miniPlayer, setMiniPlayer] = useState(false);
+  const [ended, setEnded] = useState(false);
   const [pipSupported] = useState(() => "pictureInPictureEnabled" in document);
 
   // Advanced features state
@@ -110,9 +111,19 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt, videoId, onTimeUpdate }:
     if (!v) return;
     if (v.ended) {
       v.currentTime = 0;
+      setEnded(false);
     }
     if (v.paused) { v.play().catch(() => {}); setPlaying(true); }
     else { v.pause(); setPlaying(false); }
+  }, []);
+
+  const handleReplay = useCallback(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    v.currentTime = 0;
+    setEnded(false);
+    v.play().catch(() => {});
+    setPlaying(true);
   }, []);
 
   const toggleMute = () => {
@@ -326,7 +337,7 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt, videoId, onTimeUpdate }:
     const onProgress = () => {
       if (v.buffered.length > 0) setBuffered(v.buffered.end(v.buffered.length - 1));
     };
-    const onEnded = () => setPlaying(false);
+    const onEnded = () => { setPlaying(false); setEnded(true); };
     const onPlay = () => setPlaying(true);
     const onPause = () => setPlaying(false);
 
@@ -612,9 +623,18 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt, videoId, onTimeUpdate }:
       >
         {!playing && !miniPlayer && (
           <div className="absolute inset-0 flex items-center justify-center">
-            <button className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/90 text-primary-foreground shadow-lg backdrop-blur-sm hover:bg-primary transition-colors">
-              <Play className="h-7 w-7 ml-1" />
-            </button>
+            {ended ? (
+              <button
+                onClick={(e) => { e.stopPropagation(); handleReplay(); }}
+                className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/90 text-primary-foreground shadow-lg backdrop-blur-sm hover:bg-primary transition-colors"
+              >
+                <RotateCcw className="h-7 w-7" />
+              </button>
+            ) : (
+              <button className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/90 text-primary-foreground shadow-lg backdrop-blur-sm hover:bg-primary transition-colors">
+                <Play className="h-7 w-7 ml-1" />
+              </button>
+            )}
           </div>
         )}
 
