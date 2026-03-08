@@ -177,6 +177,12 @@ import StudioInteractiveStory from "./pages/studio/StudioInteractiveStory";
 import TimeCapsule from "./pages/TimeCapsule";
 import AdminIntelligenceSystems from "./pages/admin/AdminIntelligenceSystems";
 import AdminBannerAds from "./pages/admin/AdminBannerAds";
+import StudioLiveStream from "./pages/studio/StudioLiveStream";
+import StudioPortfolio from "./pages/studio/StudioPortfolio";
+import StudioAIChapters from "./pages/studio/StudioAIChapters";
+import StudioAudienceMap from "./pages/studio/StudioAudienceMap";
+import StudioCollabMarketplace from "./pages/studio/StudioCollabMarketplace";
+import AdminCreatorEcosystem from "./pages/admin/AdminCreatorEcosystem";
 import { CurrencyProvider } from "./contexts/CurrencyContext";
 const App = () => (
   <QueryClientProvider client={queryClient}>
