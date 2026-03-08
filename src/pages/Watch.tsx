@@ -295,7 +295,7 @@ const Watch = () => {
           <BannerAd placement="video_above" className="mb-3" />
 
           {/* Video Player */}
-          <VideoPlayer src={video.videoUrl || ""} poster={video.thumbnail} title={video.title} subtitleVtt={subtitleVtt} videoId={id} onTimeUpdate={(t, d) => { setCurrentVideoTime(t); setVideoDuration(d); }} />
+          <VideoPlayer src={video.videoUrl || ""} poster={video.thumbnail} title={video.title} description={video.description} subtitleVtt={subtitleVtt} videoId={id} onTimeUpdate={(t, d) => { setCurrentVideoTime(t); setVideoDuration(d); }} />
 
           {/* Banner Ad Below Player */}
           <BannerAd placement="video_below" className="mt-3" />
