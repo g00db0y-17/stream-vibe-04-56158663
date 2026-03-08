@@ -41,6 +41,113 @@ export type Database = {
         }
         Relationships: []
       }
+      ad_performance: {
+        Row: {
+          ad_type: string
+          clicks: number
+          completions: number
+          created_at: string
+          creator_id: string
+          id: string
+          impressions: number
+          period_end: string
+          period_start: string
+          placement_id: string | null
+          revenue: number
+          video_id: string
+          viewer_dropoff_rate: number
+        }
+        Insert: {
+          ad_type?: string
+          clicks?: number
+          completions?: number
+          created_at?: string
+          creator_id: string
+          id?: string
+          impressions?: number
+          period_end?: string
+          period_start?: string
+          placement_id?: string | null
+          revenue?: number
+          video_id: string
+          viewer_dropoff_rate?: number
+        }
+        Update: {
+          ad_type?: string
+          clicks?: number
+          completions?: number
+          created_at?: string
+          creator_id?: string
+          id?: string
+          impressions?: number
+          period_end?: string
+          period_start?: string
+          placement_id?: string | null
+          revenue?: number
+          video_id?: string
+          viewer_dropoff_rate?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ad_performance_placement_id_fkey"
+            columns: ["placement_id"]
+            isOneToOne: false
+            referencedRelation: "ad_placements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ad_performance_video_id_fkey"
+            columns: ["video_id"]
+            isOneToOne: false
+            referencedRelation: "videos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ad_placements: {
+        Row: {
+          ad_type: string
+          confidence_score: number
+          created_at: string
+          id: string
+          is_active: boolean
+          position_seconds: number
+          reason: string
+          updated_at: string
+          video_id: string
+        }
+        Insert: {
+          ad_type?: string
+          confidence_score?: number
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          position_seconds?: number
+          reason?: string
+          updated_at?: string
+          video_id: string
+        }
+        Update: {
+          ad_type?: string
+          confidence_score?: number
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          position_seconds?: number
+          reason?: string
+          updated_at?: string
+          video_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ad_placements_video_id_fkey"
+            columns: ["video_id"]
+            isOneToOne: false
+            referencedRelation: "videos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       announcements: {
         Row: {
           created_at: string
@@ -743,6 +850,42 @@ export type Database = {
           status?: string
           thumbnail_url?: string | null
           title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      creator_ad_settings: {
+        Row: {
+          ads_enabled: boolean
+          allow_midroll: boolean
+          allow_postroll: boolean
+          allow_preroll: boolean
+          id: string
+          max_ads_per_video: number
+          min_interval_seconds: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          ads_enabled?: boolean
+          allow_midroll?: boolean
+          allow_postroll?: boolean
+          allow_preroll?: boolean
+          id?: string
+          max_ads_per_video?: number
+          min_interval_seconds?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          ads_enabled?: boolean
+          allow_midroll?: boolean
+          allow_postroll?: boolean
+          allow_preroll?: boolean
+          id?: string
+          max_ads_per_video?: number
+          min_interval_seconds?: number
           updated_at?: string
           user_id?: string
         }

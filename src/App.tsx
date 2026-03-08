@@ -169,6 +169,8 @@ import StudioHeatmap from "./pages/studio/StudioHeatmap";
 import StudioPolls from "./pages/studio/StudioPolls";
 import StudioMilestones from "./pages/studio/StudioMilestones";
 import AdminAdvancedEngagement from "./pages/admin/AdminAdvancedEngagement";
+import StudioAdManager from "./pages/studio/StudioAdManager";
+import AdminAdManagement from "./pages/admin/AdminAdManagement";
 import { CurrencyProvider } from "./contexts/CurrencyContext";
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -256,6 +258,7 @@ const App = () => (
               <Route path="heatmap" element={<StudioHeatmap />} />
               <Route path="polls" element={<StudioPolls />} />
               <Route path="milestones" element={<StudioMilestones />} />
+              <Route path="ad-manager" element={<StudioAdManager />} />
             </Route>
 
             {/* Admin */}
@@ -342,6 +345,7 @@ const App = () => (
               <Route path="advanced-systems" element={<AdminAdvancedSystems />} />
               <Route path="trending-settings" element={<AdminTrendingSettings />} />
               <Route path="advanced-engagement" element={<AdminAdvancedEngagement />} />
+              <Route path="ad-management" element={<AdminAdManagement />} />
             </Route>
 
             <Route path="*" element={<NotFound />} />
