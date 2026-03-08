@@ -1107,7 +1107,7 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt, videoId, onTimeUpdate }:
                 {/* Settings panel */}
                 {settingsPanel && (
                   <div onClick={(e) => e.stopPropagation()}
-                    className="absolute bottom-10 right-0 rounded-xl border border-border bg-card p-2 shadow-lg z-50 max-h-80 overflow-y-auto">
+                    className="absolute bottom-10 right-0 rounded-xl bg-card/95 backdrop-blur-md p-2 shadow-2xl z-50 max-h-[360px] overflow-y-auto scrollbar-none">
                     {renderSettingsContent()}
                   </div>
                 )}
