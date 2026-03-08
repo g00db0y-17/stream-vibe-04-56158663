@@ -154,7 +154,13 @@ import AdminGrowthFeatures from "./pages/admin/AdminGrowthFeatures";
 import StudioWallet from "./pages/studio/StudioWallet";
 import AdminWithdrawals from "./pages/admin/AdminWithdrawals";
 import AdminEngagementSystems from "./pages/admin/AdminEngagementSystems";
-import PointsStore from "./pages/PointsStore";
+import StudioSubscriptions from "./pages/studio/StudioSubscriptions";
+import StudioLiveShop from "./pages/studio/StudioLiveShop";
+import Crowdfunding from "./pages/Crowdfunding";
+import VideoLicensing from "./pages/VideoLicensing";
+import CreatorChallenges from "./pages/CreatorChallenges";
+import AdminModerationQueue from "./pages/admin/AdminModerationQueue";
+import AdminAdvancedSystems from "./pages/admin/AdminAdvancedSystems";
 import { CurrencyProvider } from "./contexts/CurrencyContext";
 const App = () => (
   <QueryClientProvider client={queryClient}>
