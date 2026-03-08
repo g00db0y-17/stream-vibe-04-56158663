@@ -690,6 +690,39 @@ export type Database = {
         }
         Relationships: []
       }
+      content_gaps: {
+        Row: {
+          category: string
+          existing_content_count: number
+          gap_score: number
+          id: string
+          is_trending: boolean
+          search_volume: number
+          topic: string
+          updated_at: string
+        }
+        Insert: {
+          category?: string
+          existing_content_count?: number
+          gap_score?: number
+          id?: string
+          is_trending?: boolean
+          search_volume?: number
+          topic: string
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          existing_content_count?: number
+          gap_score?: number
+          id?: string
+          is_trending?: boolean
+          search_volume?: number
+          topic?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       copyright_strikes: {
         Row: {
           appeal_status: string | null
@@ -1135,6 +1168,36 @@ export type Database = {
         }
         Relationships: []
       }
+      creator_trust_scores: {
+        Row: {
+          id: string
+          last_audit_at: string
+          total_flags: number
+          trust_score: number
+          updated_at: string
+          user_id: string
+          verified_engagement_rate: number
+        }
+        Insert: {
+          id?: string
+          last_audit_at?: string
+          total_flags?: number
+          trust_score?: number
+          updated_at?: string
+          user_id: string
+          verified_engagement_rate?: number
+        }
+        Update: {
+          id?: string
+          last_audit_at?: string
+          total_flags?: number
+          trust_score?: number
+          updated_at?: string
+          user_id?: string
+          verified_engagement_rate?: number
+        }
+        Relationships: []
+      }
       crowdfunding_campaigns: {
         Row: {
           backers_count: number | null
@@ -1245,6 +1308,45 @@ export type Database = {
           points_earned?: number
           streak_day?: number
           user_id?: string
+        }
+        Relationships: []
+      }
+      engagement_fraud_logs: {
+        Row: {
+          details: string | null
+          detected_at: string
+          fraud_type: string
+          id: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          severity: string
+          status: string
+          target_id: string
+          target_type: string
+        }
+        Insert: {
+          details?: string | null
+          detected_at?: string
+          fraud_type?: string
+          id?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          severity?: string
+          status?: string
+          target_id: string
+          target_type?: string
+        }
+        Update: {
+          details?: string | null
+          detected_at?: string
+          fraud_type?: string
+          id?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          severity?: string
+          status?: string
+          target_id?: string
+          target_type?: string
         }
         Relationships: []
       }
@@ -1373,6 +1475,81 @@ export type Database = {
           media_url?: string | null
           title?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      interactive_stories: {
+        Row: {
+          completions: number
+          created_at: string
+          creator_id: string
+          description: string | null
+          id: string
+          status: string
+          title: string
+          total_endings: number
+          total_paths: number
+          updated_at: string
+          views: number
+        }
+        Insert: {
+          completions?: number
+          created_at?: string
+          creator_id: string
+          description?: string | null
+          id?: string
+          status?: string
+          title: string
+          total_endings?: number
+          total_paths?: number
+          updated_at?: string
+          views?: number
+        }
+        Update: {
+          completions?: number
+          created_at?: string
+          creator_id?: string
+          description?: string | null
+          id?: string
+          status?: string
+          title?: string
+          total_endings?: number
+          total_paths?: number
+          updated_at?: string
+          views?: number
+        }
+        Relationships: []
+      }
+      interest_analytics: {
+        Row: {
+          avg_watch_time: number
+          category: string
+          country: string
+          id: string
+          period_date: string
+          unique_viewers: number
+          updated_at: string
+          view_count: number
+        }
+        Insert: {
+          avg_watch_time?: number
+          category?: string
+          country?: string
+          id?: string
+          period_date?: string
+          unique_viewers?: number
+          updated_at?: string
+          view_count?: number
+        }
+        Update: {
+          avg_watch_time?: number
+          category?: string
+          country?: string
+          id?: string
+          period_date?: string
+          unique_viewers?: number
+          updated_at?: string
+          view_count?: number
         }
         Relationships: []
       }
@@ -2491,6 +2668,96 @@ export type Database = {
           },
         ]
       }
+      story_choices: {
+        Row: {
+          from_node_id: string
+          id: string
+          label: string
+          position: number
+          to_node_id: string | null
+          votes: number
+        }
+        Insert: {
+          from_node_id: string
+          id?: string
+          label: string
+          position?: number
+          to_node_id?: string | null
+          votes?: number
+        }
+        Update: {
+          from_node_id?: string
+          id?: string
+          label?: string
+          position?: number
+          to_node_id?: string | null
+          votes?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "story_choices_from_node_id_fkey"
+            columns: ["from_node_id"]
+            isOneToOne: false
+            referencedRelation: "story_nodes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "story_choices_to_node_id_fkey"
+            columns: ["to_node_id"]
+            isOneToOne: false
+            referencedRelation: "story_nodes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      story_nodes: {
+        Row: {
+          created_at: string
+          id: string
+          is_ending: boolean
+          is_root: boolean
+          position: number
+          story_id: string
+          title: string
+          video_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_ending?: boolean
+          is_root?: boolean
+          position?: number
+          story_id: string
+          title: string
+          video_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_ending?: boolean
+          is_root?: boolean
+          position?: number
+          story_id?: string
+          title?: string
+          video_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "story_nodes_story_id_fkey"
+            columns: ["story_id"]
+            isOneToOne: false
+            referencedRelation: "interactive_stories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "story_nodes_video_id_fkey"
+            columns: ["video_id"]
+            isOneToOne: false
+            referencedRelation: "videos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       support_messages: {
         Row: {
           created_at: string
@@ -2561,6 +2828,53 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      time_capsules: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          is_public: boolean
+          status: string
+          title: string
+          unlock_date: string
+          unlocked_at: string | null
+          user_id: string
+          video_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_public?: boolean
+          status?: string
+          title: string
+          unlock_date: string
+          unlocked_at?: string | null
+          user_id: string
+          video_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_public?: boolean
+          status?: string
+          title?: string
+          unlock_date?: string
+          unlocked_at?: string | null
+          user_id?: string
+          video_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "time_capsules_video_id_fkey"
+            columns: ["video_id"]
+            isOneToOne: false
+            referencedRelation: "videos"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       trending_scores: {
         Row: {
