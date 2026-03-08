@@ -33,8 +33,6 @@ const LanguageDubbing = ({ enabled, videoTitle, videoDescription, onDubbedText }
   const [loading, setLoading] = useState(false);
   const [translatedCache, setTranslatedCache] = useState<Record<string, string>>({});
 
-  if (!enabled) return null;
-
   const handleSelect = useCallback(async (code: string) => {
     if (code === "original") {
       setSelected("original");
@@ -82,6 +80,8 @@ const LanguageDubbing = ({ enabled, videoTitle, videoDescription, onDubbedText }
     setLoading(false);
     setShowPanel(false);
   }, [videoTitle, videoDescription, translatedCache, onDubbedText]);
+
+  if (!enabled) return null;
 
   const current = LANGUAGES.find((l) => l.code === selected);
 
