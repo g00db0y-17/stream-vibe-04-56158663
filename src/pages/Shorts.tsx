@@ -177,6 +177,7 @@ const ShortCard = ({ short, isActive }: { short: Short; isActive: boolean }) => 
   const [commentCount, setCommentCount] = useState(0);
   const [loadingComments, setLoadingComments] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
+  const [showShareMenu, setShowShareMenu] = useState(false);
   const [progress, setProgress] = useState(0);
   const [showDesc, setShowDesc] = useState(false);
   const [subscribed, setSubscribed] = useState(false);
@@ -349,21 +350,14 @@ const ShortCard = ({ short, isActive }: { short: Short; isActive: boolean }) => 
     setIsLiking(false);
   };
 
-  const handleShare = async () => {
-    const shareUrl = `${window.location.origin}/shorts?v=${short.id}`;
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: short.title, text: short.description || short.title, url: shareUrl });
-        return;
-      }
-    } catch {
-      // share cancelled or failed, fall through to clipboard
-    }
+  const getShareUrl = () => `${window.location.origin}/shorts?v=${short.id}`;
+
+  const handleCopyLink = async () => {
+    const shareUrl = getShareUrl();
     try {
       await navigator.clipboard.writeText(shareUrl);
       toast.success("লিংক কপি হয়েছে!");
     } catch {
-      // Clipboard API blocked (e.g. iframe), use fallback
       const textarea = document.createElement("textarea");
       textarea.value = shareUrl;
       textarea.style.position = "fixed";
@@ -374,6 +368,19 @@ const ShortCard = ({ short, isActive }: { short: Short; isActive: boolean }) => 
       document.body.removeChild(textarea);
       toast.success("লিংক কপি হয়েছে!");
     }
+    setShowShareMenu(false);
+  };
+
+  const handleShareWhatsApp = () => {
+    const shareUrl = getShareUrl();
+    window.open(`https://wa.me/?text=${encodeURIComponent(short.title + " " + shareUrl)}`, "_blank");
+    setShowShareMenu(false);
+  };
+
+  const handleShareMessenger = () => {
+    const shareUrl = getShareUrl();
+    window.open(`https://www.facebook.com/dialog/send?link=${encodeURIComponent(shareUrl)}&app_id=0&redirect_uri=${encodeURIComponent(shareUrl)}`, "_blank");
+    setShowShareMenu(false);
   };
 
   const handleSubscribe = async () => {
@@ -599,12 +606,35 @@ const ShortCard = ({ short, isActive }: { short: Short; isActive: boolean }) => 
         </button>
 
         {/* Share */}
-        <button onClick={handleShare} className="flex flex-col items-center group">
-          <div className="rounded-full p-2.5 bg-black/30 group-hover:bg-black/50 backdrop-blur-sm transition-all">
-            <Share2 className="h-6 w-6 text-white" />
-          </div>
-          <span className="text-white text-[11px] font-medium mt-1">Share</span>
-        </button>
+        <div className="relative">
+          <button onClick={() => setShowShareMenu(p => !p)} className="flex flex-col items-center group">
+            <div className="rounded-full p-2.5 bg-black/30 group-hover:bg-black/50 backdrop-blur-sm transition-all">
+              <Share2 className="h-6 w-6 text-white" />
+            </div>
+            <span className="text-white text-[11px] font-medium mt-1">Share</span>
+          </button>
+
+          <AnimatePresence>
+            {showShareMenu && (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.9, x: 10 }}
+                animate={{ opacity: 1, scale: 1, x: 0 }}
+                exit={{ opacity: 0, scale: 0.9, x: 10 }}
+                className="absolute right-full mr-2 top-0 w-44 rounded-xl bg-card border border-border shadow-2xl overflow-hidden z-50"
+              >
+                <button onClick={handleShareWhatsApp} className="w-full flex items-center gap-3 px-4 py-3 text-sm text-foreground hover:bg-secondary transition-colors">
+                  <span className="text-lg">💬</span> WhatsApp
+                </button>
+                <button onClick={handleShareMessenger} className="w-full flex items-center gap-3 px-4 py-3 text-sm text-foreground hover:bg-secondary transition-colors">
+                  <span className="text-lg">📨</span> Messenger
+                </button>
+                <button onClick={handleCopyLink} className="w-full flex items-center gap-3 px-4 py-3 text-sm text-foreground hover:bg-secondary transition-colors">
+                  <span className="text-lg">🔗</span> লিংক কপি
+                </button>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
 
         {/* Remix */}
         <button onClick={handleRemix} className="flex flex-col items-center group">
