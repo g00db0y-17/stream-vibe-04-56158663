@@ -164,6 +164,11 @@ import AdminModerationQueue from "./pages/admin/AdminModerationQueue";
 import AdminAdvancedSystems from "./pages/admin/AdminAdvancedSystems";
 import Trending from "./pages/Trending";
 import AdminTrendingSettings from "./pages/admin/AdminTrendingSettings";
+import StudioRevenueForecast from "./pages/studio/StudioRevenueForecast";
+import StudioHeatmap from "./pages/studio/StudioHeatmap";
+import StudioPolls from "./pages/studio/StudioPolls";
+import StudioMilestones from "./pages/studio/StudioMilestones";
+import AdminAdvancedEngagement from "./pages/admin/AdminAdvancedEngagement";
 import { CurrencyProvider } from "./contexts/CurrencyContext";
 const App = () => (
   <QueryClientProvider client={queryClient}>
