@@ -357,6 +357,157 @@ export type Database = {
         }
         Relationships: []
       }
+      banner_ads: {
+        Row: {
+          advertiser_email: string | null
+          advertiser_name: string | null
+          banner_size: string
+          budget: number | null
+          campaign_name: string | null
+          click_url: string
+          clicks: number
+          created_at: string
+          created_by: string | null
+          description: string | null
+          end_date: string | null
+          html_content: string | null
+          id: string
+          image_url: string | null
+          impression_limit: number | null
+          impressions: number
+          is_active: boolean
+          placement: string
+          priority: number
+          start_date: string | null
+          status: string
+          title: string
+          updated_at: string
+          weight: number
+        }
+        Insert: {
+          advertiser_email?: string | null
+          advertiser_name?: string | null
+          banner_size?: string
+          budget?: number | null
+          campaign_name?: string | null
+          click_url?: string
+          clicks?: number
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          end_date?: string | null
+          html_content?: string | null
+          id?: string
+          image_url?: string | null
+          impression_limit?: number | null
+          impressions?: number
+          is_active?: boolean
+          placement?: string
+          priority?: number
+          start_date?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+          weight?: number
+        }
+        Update: {
+          advertiser_email?: string | null
+          advertiser_name?: string | null
+          banner_size?: string
+          budget?: number | null
+          campaign_name?: string | null
+          click_url?: string
+          clicks?: number
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          end_date?: string | null
+          html_content?: string | null
+          id?: string
+          image_url?: string | null
+          impression_limit?: number | null
+          impressions?: number
+          is_active?: boolean
+          placement?: string
+          priority?: number
+          start_date?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+          weight?: number
+        }
+        Relationships: []
+      }
+      banner_clicks: {
+        Row: {
+          banner_id: string
+          created_at: string
+          id: string
+          ip_address: string | null
+          page_url: string | null
+          user_id: string | null
+        }
+        Insert: {
+          banner_id: string
+          created_at?: string
+          id?: string
+          ip_address?: string | null
+          page_url?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          banner_id?: string
+          created_at?: string
+          id?: string
+          ip_address?: string | null
+          page_url?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "banner_clicks_banner_id_fkey"
+            columns: ["banner_id"]
+            isOneToOne: false
+            referencedRelation: "banner_ads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      banner_impressions: {
+        Row: {
+          banner_id: string
+          created_at: string
+          id: string
+          ip_address: string | null
+          page_url: string | null
+          user_id: string | null
+        }
+        Insert: {
+          banner_id: string
+          created_at?: string
+          id?: string
+          ip_address?: string | null
+          page_url?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          banner_id?: string
+          created_at?: string
+          id?: string
+          ip_address?: string | null
+          page_url?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "banner_impressions_banner_id_fkey"
+            columns: ["banner_id"]
+            isOneToOne: false
+            referencedRelation: "banner_ads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       boost_campaigns: {
         Row: {
           admin_note: string | null
