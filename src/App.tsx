@@ -275,6 +275,11 @@ const App = () => (
               <Route path="interest-map" element={<StudioInterestMap />} />
               <Route path="content-gap" element={<StudioContentGap />} />
               <Route path="interactive-story" element={<StudioInteractiveStory />} />
+              <Route path="live-stream" element={<StudioLiveStream />} />
+              <Route path="portfolio" element={<StudioPortfolio />} />
+              <Route path="ai-chapters" element={<StudioAIChapters />} />
+              <Route path="audience-map" element={<StudioAudienceMap />} />
+              <Route path="collab-marketplace" element={<StudioCollabMarketplace />} />
             </Route>
 
             {/* Admin */}
