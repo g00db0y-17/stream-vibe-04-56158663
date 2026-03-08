@@ -54,7 +54,14 @@ const Upload = () => {
     return null;
   }
 
+  const MAX_FILE_SIZE_MB = 500;
+  const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
+
   const handleVideoChange = async (file: File | null) => {
+    if (file && file.size > MAX_FILE_SIZE_BYTES) {
+      toast({ title: "File too large", description: `Maximum file size is ${MAX_FILE_SIZE_MB}MB. Your file is ${(file.size / 1024 / 1024).toFixed(0)}MB.`, variant: "destructive" });
+      return;
+    }
     setVideoFile(file);
     if (file) {
       const duration = await getVideoDuration(file);
@@ -206,7 +213,7 @@ const Upload = () => {
               <label className="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-border bg-secondary/50 p-8 transition-colors hover:border-primary/50 hover:bg-secondary">
                 <UploadIcon className="mb-2 h-10 w-10 text-muted-foreground" />
                 <span className="text-sm font-medium text-foreground">Click to upload video</span>
-                <span className="mt-1 text-xs text-muted-foreground">MP4, WebM, MOV supported</span>
+                <span className="mt-1 text-xs text-muted-foreground">MP4, WebM, MOV supported · Max 500MB</span>
                 <input
                   type="file"
                   accept="video/*"

@@ -6,7 +6,7 @@ const AdminShortSettings = () => {
   const [config, setConfig] = useState({
     maxDuration: "60",
     minDuration: "5",
-    maxFileSize: "100",
+    maxFileSize: "500",
     autoLoop: true,
     showLikes: true,
     showComments: true,
