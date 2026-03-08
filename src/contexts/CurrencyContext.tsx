@@ -44,9 +44,9 @@ const DEFAULT_RATES: Record<string, number> = {
 };
 
 const CurrencyContext = createContext<CurrencyContextType>({
-  currency: CURRENCIES.USD,
+  currency: CURRENCIES.BDT,
   rates: DEFAULT_RATES,
-  country: "US",
+  country: "BD",
   loading: true,
   setCurrency: () => {},
   convert: (a) => a,
@@ -57,9 +57,9 @@ const CurrencyContext = createContext<CurrencyContextType>({
 export const useCurrency = () => useContext(CurrencyContext);
 
 export const CurrencyProvider = ({ children }: { children: ReactNode }) => {
-  const [currency, setCurrencyState] = useState<CurrencyInfo>(CURRENCIES.USD);
+  const [currency, setCurrencyState] = useState<CurrencyInfo>(CURRENCIES.BDT);
   const [rates, setRates] = useState<Record<string, number>>(DEFAULT_RATES);
-  const [country, setCountry] = useState("US");
+  const [country, setCountry] = useState("BD");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {

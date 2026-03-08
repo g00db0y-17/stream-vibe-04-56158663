@@ -54,7 +54,7 @@ serve(async (req) => {
 
     if (action === "detect") {
       // Use IP-based geolocation via free API
-      let countryCode = "US";
+      let countryCode = "BD";
       try {
         const geoResp = await fetch("https://ipapi.co/json/", { 
           headers: { "User-Agent": "StreamVault/1.0" }

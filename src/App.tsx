@@ -154,6 +154,7 @@ import AdminGrowthFeatures from "./pages/admin/AdminGrowthFeatures";
 import StudioWallet from "./pages/studio/StudioWallet";
 import AdminWithdrawals from "./pages/admin/AdminWithdrawals";
 import AdminEngagementSystems from "./pages/admin/AdminEngagementSystems";
+import PointsStore from "./pages/PointsStore";
 import { CurrencyProvider } from "./contexts/CurrencyContext";
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -185,6 +186,7 @@ const App = () => (
             <Route path="/collaboration" element={<CollaborationStudio />} />
             <Route path="/membership" element={<FanMembership />} />
             <Route path="/search" element={<AdvancedSearch />} />
+            <Route path="/points-store" element={<PointsStore />} />
 
             {/* Studio */}
             <Route path="/studio" element={<StudioLayout />}>
