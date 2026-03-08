@@ -16,6 +16,7 @@ import { useAdvancedFeatures } from "@/hooks/useAdvancedFeatures";
 import VideoReactions from "@/components/VideoReactions";
 import TimelineComments from "@/components/TimelineComments";
 import BoostModal from "@/components/BoostModal";
+import BannerAd from "@/components/BannerAd";
 
 const formatTimeAgo = (dateStr: string) => {
   const diff = Date.now() - new Date(dateStr).getTime();
@@ -279,8 +280,14 @@ const Watch = () => {
     <Layout fullWidth>
       <div className="mx-auto max-w-[1800px] px-4 py-4 lg:flex lg:gap-6 lg:px-6">
         <div className="flex-1 min-w-0">
+          {/* Banner Ad Above Player */}
+          <BannerAd placement="video_above" className="mb-3" />
+
           {/* Video Player */}
           <VideoPlayer src={video.videoUrl || ""} poster={video.thumbnail} title={video.title} subtitleVtt={subtitleVtt} videoId={id} onTimeUpdate={(t, d) => { setCurrentVideoTime(t); setVideoDuration(d); }} />
+
+          {/* Banner Ad Below Player */}
+          <BannerAd placement="video_below" className="mt-3" />
 
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-4">
             <h1 className="font-heading text-lg font-bold text-foreground md:text-xl break-words">{video.title}</h1>
