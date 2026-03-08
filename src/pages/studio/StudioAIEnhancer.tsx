@@ -91,12 +91,9 @@ const StudioAIEnhancer = () => {
 
     const newCount = enhancedCount + videoCount;
     setEnhancedCount(newCount);
-
-    // Save enhanced count
-    await supabase.from("platform_settings").upsert(
-      { key: enhancedKey, value: JSON.stringify(newCount) },
-      { onConflict: "key" }
-    );
+    if (enhancedKey) {
+      try { localStorage.setItem(enhancedKey, JSON.stringify(newCount)); } catch {}
+    }
 
     setEnhancing(false);
     toast.success(`${videoCount} videos enhanced successfully!`, {
