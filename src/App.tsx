@@ -169,6 +169,8 @@ import StudioHeatmap from "./pages/studio/StudioHeatmap";
 import StudioPolls from "./pages/studio/StudioPolls";
 import StudioMilestones from "./pages/studio/StudioMilestones";
 import AdminAdvancedEngagement from "./pages/admin/AdminAdvancedEngagement";
+import StudioAdManager from "./pages/studio/StudioAdManager";
+import AdminAdManagement from "./pages/admin/AdminAdManagement";
 import { CurrencyProvider } from "./contexts/CurrencyContext";
 const App = () => (
   <QueryClientProvider client={queryClient}>
