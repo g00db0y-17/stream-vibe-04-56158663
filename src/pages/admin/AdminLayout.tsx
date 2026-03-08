@@ -157,11 +157,11 @@ const adminLinks: NavItem[] = [
 
 const AdminLayout = () => {
   const { user, loading: authLoading } = useAuth();
+  const { canAccessAdmin, loading: accessLoading } = useAdminAccess(user?.id);
   const navigate = useNavigate();
   const location = useLocation();
-  const [isAdmin, setIsAdmin] = useState(false);
-  const [loading, setLoading] = useState(true);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [expanded, setExpanded] = useState<string[]>([]);
   const [expanded, setExpanded] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
