@@ -10,7 +10,7 @@ interface SidebarProps {
 const mainLinks = [
   { icon: Home, label: "Home", href: "/" },
   { icon: Zap, label: "Shorts", href: "/shorts" },
-  { icon: Flame, label: "Trending", href: "/?category=Trending" },
+  { icon: Flame, label: "Trending", href: "/trending" },
   { icon: Clock, label: "Watch Later", href: "/watch-later" },
   { icon: ListVideo, label: "Playlists", href: "/playlists" },
   { icon: ThumbsUp, label: "Liked Videos", href: "/?category=All" },
