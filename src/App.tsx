@@ -154,6 +154,7 @@ import AdminGrowthFeatures from "./pages/admin/AdminGrowthFeatures";
 import StudioWallet from "./pages/studio/StudioWallet";
 import AdminWithdrawals from "./pages/admin/AdminWithdrawals";
 import AdminEngagementSystems from "./pages/admin/AdminEngagementSystems";
+import PointsStore from "./pages/PointsStore";
 import { CurrencyProvider } from "./contexts/CurrencyContext";
 const App = () => (
   <QueryClientProvider client={queryClient}>
