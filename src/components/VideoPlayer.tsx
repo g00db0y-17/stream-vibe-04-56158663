@@ -564,10 +564,12 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
     voiceFilterRef.current.gain.setValueAtTime(voiceBoost ? 10 : 0, ctx.currentTime);
   }, [voiceBoost]);
 
-  // ========== AMBIENT MODE ==========
+  // ========== AMBIENT MODE (throttled) ==========
   useEffect(() => {
     if (!ambientMode) {
       if (ambientFrameRef.current) cancelAnimationFrame(ambientFrameRef.current);
+      const el = containerRef.current;
+      if (el) el.style.boxShadow = "";
       return;
     }
     const v = videoRef.current;
@@ -575,19 +577,21 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
     if (!v || !canvas) return;
     const ctx2d = canvas.getContext("2d", { willReadFrequently: true });
     if (!ctx2d) return;
-    canvas.width = 16;
-    canvas.height = 9;
+    canvas.width = 8;
+    canvas.height = 5;
 
-    const sampleColors = () => {
-      if (v.paused || v.ended) {
+    let lastSample = 0;
+    const sampleColors = (timestamp: number) => {
+      if (v.paused || v.ended || timestamp - lastSample < 200) {
         ambientFrameRef.current = requestAnimationFrame(sampleColors);
         return;
       }
+      lastSample = timestamp;
       try {
-        ctx2d.drawImage(v, 0, 0, 16, 9);
-        const data = ctx2d.getImageData(0, 0, 16, 9).data;
+        ctx2d.drawImage(v, 0, 0, 8, 5);
+        const data = ctx2d.getImageData(0, 0, 8, 5).data;
         let r = 0, g = 0, b = 0;
-        const pixels = 16 * 9;
+        const pixels = 8 * 5;
         for (let i = 0; i < data.length; i += 4) {
           r += data[i]; g += data[i + 1]; b += data[i + 2];
         }
