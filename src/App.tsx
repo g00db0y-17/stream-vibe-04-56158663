@@ -252,6 +252,10 @@ const App = () => (
               <Route path="wallet" element={<StudioWallet />} />
               <Route path="subscriptions" element={<StudioSubscriptions />} />
               <Route path="live-shop" element={<StudioLiveShop />} />
+              <Route path="revenue-forecast" element={<StudioRevenueForecast />} />
+              <Route path="heatmap" element={<StudioHeatmap />} />
+              <Route path="polls" element={<StudioPolls />} />
+              <Route path="milestones" element={<StudioMilestones />} />
             </Route>
 
             {/* Admin */}
