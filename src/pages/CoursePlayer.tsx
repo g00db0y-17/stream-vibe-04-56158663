@@ -106,7 +106,7 @@ const CoursePlayer = () => {
 
     if (currentEnrollment) {
       const [{ data: completions }, { data: assigns }, { data: subs }, { data: qz }, { data: attempts }, { data: res }] = await Promise.all([
-        supabase.from("module_completions").select("module_id").eq("enrollment_id", enr.id),
+        supabase.from("module_completions").select("module_id").eq("enrollment_id", currentEnrollment.id),
         supabase.from("course_assignments").select("*").eq("course_id", id!).order("created_at"),
         supabase.from("assignment_submissions").select("*").eq("user_id", user!.id),
         supabase.from("course_quizzes").select("*").eq("course_id", id!).eq("is_active", true),
