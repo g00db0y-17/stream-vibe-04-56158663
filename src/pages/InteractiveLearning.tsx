@@ -754,11 +754,11 @@ const InteractiveLearning = () => {
         </div>
 
         {/* Tabs */}
-        <div className="mt-6 flex gap-2 border-b border-border">
-          <button onClick={() => setTab("browse")} className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${tab === "browse" ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}>
+        <div className="mt-6 flex gap-2 border-b border-border overflow-x-auto">
+          <button onClick={() => setTab("browse")} className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${tab === "browse" ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}>
             Browse Courses
           </button>
-          <button onClick={() => setTab("my-courses")} className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${tab === "my-courses" ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}>
+          <button onClick={() => setTab("my-courses")} className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${tab === "my-courses" ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}>
             My Courses
           </button>
         </div>
