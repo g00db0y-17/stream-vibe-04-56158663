@@ -1175,15 +1175,43 @@ const InteractiveLearning = () => {
                         placeholder="Description (optional)"
                         className="text-xs"
                       />
-                      <div className="flex items-center gap-2">
-                        <Video className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-                        <Input
-                          value={mod.video_url}
-                          onChange={(e) => updateModule(idx, "video_url", e.target.value)}
-                          placeholder="Video URL (YouTube, Vimeo, etc.)"
-                          className="text-xs"
-                        />
+                      <div className="flex items-center gap-2 mb-1">
+                        <button
+                          onClick={() => updateModuleType(idx, "link")}
+                          className={`text-xs px-2 py-1 rounded ${mod.video_type === "link" ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground"}`}
+                        >
+                          <LinkIcon className="h-3 w-3 inline mr-1" />Link
+                        </button>
+                        <button
+                          onClick={() => updateModuleType(idx, "upload")}
+                          className={`text-xs px-2 py-1 rounded ${mod.video_type === "upload" ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground"}`}
+                        >
+                          <Upload className="h-3 w-3 inline mr-1" />Upload
+                        </button>
                       </div>
+                      {mod.video_type === "link" ? (
+                        <div className="flex items-center gap-2">
+                          <Video className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+                          <Input
+                            value={mod.video_url}
+                            onChange={(e) => updateModule(idx, "video_url", e.target.value)}
+                            placeholder="Video URL (YouTube, Vimeo, etc.)"
+                            className="text-xs"
+                          />
+                        </div>
+                      ) : (
+                        <div className="flex items-center gap-2">
+                          <Upload className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+                          <input
+                            type="file"
+                            accept="video/*"
+                            onChange={(e) => updateModuleFile(idx, e.target.files?.[0] || null)}
+                            className="text-xs file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-xs file:bg-primary file:text-primary-foreground w-full"
+                          />
+                          {mod.video_file && <span className="text-xs text-muted-foreground shrink-0">✓ {mod.video_file.name.slice(0, 20)}</span>}
+                          {!mod.video_file && mod.video_url?.startsWith("storage://") && <span className="text-xs text-green-500 shrink-0">🔒 Uploaded</span>}
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>
