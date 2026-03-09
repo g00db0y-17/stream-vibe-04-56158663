@@ -82,7 +82,7 @@ const CourseDetail = () => {
       else toast.error("Enrollment failed");
     } else {
       toast.success("Enrolled successfully! 🎉");
-      navigate(`/courses/${course.id}/learn`);
+      navigate(`/learning/course/${course.id}/learn`);
     }
     setEnrolling(false);
   };
