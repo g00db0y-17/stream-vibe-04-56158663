@@ -706,23 +706,23 @@ const InteractiveLearning = () => {
     <Layout>
       <div className="mx-auto max-w-6xl px-4 py-6">
         {/* Header */}
-        <div className="flex items-center justify-between mb-6">
+        <div className="mb-6 space-y-3">
           <div className="flex items-center gap-3">
-            <Link to="/" className="rounded-full p-2 hover:bg-secondary">
+            <Link to="/" className="rounded-full p-2 hover:bg-secondary shrink-0">
               <ArrowLeft className="h-5 w-5 text-muted-foreground" />
             </Link>
-            <div>
-              <h1 className="flex items-center gap-2 text-2xl font-bold text-foreground">
-                <GraduationCap className="h-7 w-7 text-primary" /> Interactive Learning
+            <div className="min-w-0">
+              <h1 className="flex items-center gap-2 text-xl sm:text-2xl font-bold text-foreground">
+                <GraduationCap className="h-6 w-6 sm:h-7 sm:w-7 text-primary shrink-0" /> Interactive Learning
               </h1>
-              <p className="text-sm text-muted-foreground">Create, learn, and earn certificates</p>
+              <p className="text-xs sm:text-sm text-muted-foreground">Create, learn, and earn certificates</p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            <Link to="/my-learning" className="text-sm text-primary hover:underline font-medium">My Learning →</Link>
-            <Link to="/verify-certificate" className="text-sm text-muted-foreground hover:text-foreground">Verify Certificate</Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link to="/my-learning" className="text-sm text-primary hover:underline font-medium whitespace-nowrap">My Learning →</Link>
+            <Link to="/verify-certificate" className="text-sm text-muted-foreground hover:text-foreground whitespace-nowrap">Verify Certificate</Link>
             {user && (
-              <Button onClick={openCreateModal} className="gap-2 ml-2">
+              <Button onClick={openCreateModal} size="sm" className="gap-1.5 ml-auto">
                 <Plus className="h-4 w-4" /> Create Course
               </Button>
             )}
