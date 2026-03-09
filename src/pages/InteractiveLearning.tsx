@@ -372,7 +372,7 @@ const InteractiveLearning = () => {
     setFormTitle(""); setFormDesc(""); setFormCategory("General"); setFormIsFree(true);
     setFormPrice("0"); setFormThumbnail(null); setFormThumbnailPreview(null);
     setFormFacebookGroup("");
-    setFormModules([{ title: "", description: "", video_url: "" }]);
+    setFormModules([{ title: "", description: "", video_url: "", video_type: "link", video_file: null }]);
     setEditingCourse(null);
   };
 
