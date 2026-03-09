@@ -549,7 +549,9 @@ const InteractiveLearning = () => {
         user_id: user.id, title: formTitle, description: formDesc, category: formCategory,
         is_free: formIsFree, price: formIsFree ? 0 : Number(formPrice),
         thumbnail_url: thumbnailUrl, facebook_group_url: formFacebookGroup || null,
-      }).select().single();
+        enable_resources: formEnableResources, enable_assignments: formEnableAssignments,
+        enable_quizzes: formEnableQuizzes, enable_countdown: formEnableCountdown,
+      } as any).select().single();
       if (error || !newCourse) { toast.error("Failed to create course"); setSaving(false); return; }
 
       const moduleInserts = processedModules.map((m) => ({ course_id: newCourse.id, ...m }));
