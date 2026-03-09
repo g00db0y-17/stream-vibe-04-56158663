@@ -237,6 +237,9 @@ const CoursePlayer = () => {
     if (!activeModule || !enrollment) return;
     // Auto-complete on video end
     if (!completedModuleIds.includes(activeModule.id)) {
+      // For storage videos, watchPercent is tracked; for iframes, canMarkComplete is already true
+      setCanMarkComplete(true);
+      setWatchPercent(100);
       await markComplete(activeModule.id);
     }
     if (autoPlayNext) {
