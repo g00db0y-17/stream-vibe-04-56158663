@@ -93,6 +93,14 @@ const InteractiveLearning = () => {
   const [refundRequesting, setRefundRequesting] = useState(false);
   const [myRefundRequests, setMyRefundRequests] = useState<any[]>([]);
   const certRef = useRef<HTMLDivElement>(null);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  // Course messaging state
+  const [showCourseChat, setShowCourseChat] = useState(false);
+  const [courseMessages, setCourseMessages] = useState<any[]>([]);
+  const [newMessage, setNewMessage] = useState("");
+  const [sendingMessage, setSendingMessage] = useState(false);
+  const [loadingMessages, setLoadingMessages] = useState(false);
 
   // Create/Edit form state
   const [formTitle, setFormTitle] = useState("");
