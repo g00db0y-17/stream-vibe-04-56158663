@@ -189,7 +189,7 @@ const CoursePlayer = () => {
     <Layout>
       <div className="mx-auto max-w-7xl px-4 py-4">
         <div className="flex items-center gap-3 mb-4">
-          <Link to={`/courses/${id}`} className="rounded-full p-2 hover:bg-secondary"><ArrowLeft className="h-4 w-4" /></Link>
+          <Link to={`/learning/course/${id}`} className="rounded-full p-2 hover:bg-secondary"><ArrowLeft className="h-4 w-4" /></Link>
           <h1 className="text-lg font-bold text-foreground truncate">{course?.title}</h1>
           <div className="ml-auto flex items-center gap-2">
             <span className="text-sm text-muted-foreground">{progress}% complete</span>
