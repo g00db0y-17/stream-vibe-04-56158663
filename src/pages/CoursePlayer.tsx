@@ -281,6 +281,12 @@ const CoursePlayer = () => {
 
   const submitAssignment = async () => {
     if (!user || !showAssignment) return;
+    // Deadline enforcement
+    if (showAssignment.end_time && new Date(showAssignment.end_time) < new Date()) {
+      toast.error("Deadline has passed. Submission is closed.");
+      setShowAssignment(null);
+      return;
+    }
     setSubmitting(true);
     let fileUrl = null;
     if (submissionFile) {
