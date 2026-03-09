@@ -434,13 +434,28 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
   // ========== PLAYBACK CONTROLS ==========
   const togglePlay = useCallback(() => {
     const v = videoRef.current;
-    if (!v) return;
+    if (!v || !v.src) return;
     if (v.ended) {
       v.currentTime = 0;
       setEnded(false);
     }
-    if (v.paused) { v.play().catch(() => {}); setPlaying(true); }
-    else { v.pause(); setPlaying(false); }
+    if (v.paused) {
+      const playPromise = v.play();
+      if (playPromise !== undefined) {
+        playPromise.then(() => {
+          setPlaying(true);
+        }).catch((err) => {
+          console.warn("Play failed:", err.message);
+          // On user gesture failure, try muted autoplay
+          v.muted = true;
+          setMuted(true);
+          v.play().then(() => setPlaying(true)).catch(() => {});
+        });
+      }
+    } else {
+      v.pause();
+      setPlaying(false);
+    }
   }, []);
 
   const handleReplay = useCallback(() => {
@@ -448,8 +463,10 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
     if (!v) return;
     v.currentTime = 0;
     setEnded(false);
-    v.play().catch(() => {});
-    setPlaying(true);
+    const playPromise = v.play();
+    if (playPromise !== undefined) {
+      playPromise.then(() => setPlaying(true)).catch(() => {});
+    }
   }, []);
 
   const toggleMute = () => {
@@ -962,10 +979,6 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
       )}
       onMouseMove={showControlsTemporarily}
       onMouseLeave={() => { if (playing) setShowControls(false); }}
-      onClick={(e) => {
-        if ((e.target as HTMLElement).closest("[data-controls]")) return;
-        togglePlay();
-      }}
     >
       {/* Hidden canvas for ambient mode */}
       <canvas ref={canvasRef} className="hidden" />
@@ -976,7 +989,7 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
         autoPlay={settings.autoplay !== false}
         muted={settings.muted_autoplay !== false}
         playsInline
-        className="h-full w-full object-contain"
+        className="h-full w-full object-contain pointer-events-none"
         crossOrigin="anonymous"
       >
         {showSubtitles && subtitleVtt && subtitleLang !== "off" && (
@@ -1034,6 +1047,7 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
       <div
         onClick={(e) => {
           if ((e.target as HTMLElement).closest("[data-controls]")) return;
+          if ((e.target as HTMLElement).closest("button")) return;
           e.stopPropagation();
           togglePlay();
         }}
@@ -1042,20 +1056,23 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
           showControls || !playing ? "opacity-100" : "opacity-0 pointer-events-none"
         )}
       >
-        {!playing && !miniPlayer && (
-          <div className="absolute inset-0 flex items-center justify-center">
+        {!miniPlayer && (
+          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
             {ended ? (
               <button
                 onClick={(e) => { e.stopPropagation(); handleReplay(); }}
-                className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/90 text-primary-foreground shadow-lg backdrop-blur-sm hover:bg-primary transition-colors"
+                className="pointer-events-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary/90 text-primary-foreground shadow-lg backdrop-blur-sm hover:bg-primary transition-all duration-200 hover:scale-110 active:scale-95"
               >
                 <RotateCcw className="h-7 w-7" />
               </button>
-            ) : (
-              <button onClick={(e) => { e.stopPropagation(); togglePlay(); }} className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/90 text-primary-foreground shadow-lg backdrop-blur-sm hover:bg-primary transition-colors">
+            ) : !playing ? (
+              <button
+                onClick={(e) => { e.stopPropagation(); togglePlay(); }}
+                className="pointer-events-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary/90 text-primary-foreground shadow-lg backdrop-blur-sm hover:bg-primary transition-all duration-200 hover:scale-110 active:scale-95 animate-in fade-in zoom-in-75 duration-200"
+              >
                 <Play className="h-7 w-7 ml-1" />
               </button>
-            )}
+            ) : null}
           </div>
         )}
 
