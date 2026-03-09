@@ -157,6 +157,7 @@ const InteractiveLearning = () => {
   const [courseScreenshotPreview, setCourseScreenshotPreview] = useState<string | null>(null);
   const [coursePayProcessing, setCoursePayProcessing] = useState(false);
   const [platformInfo, setPlatformInfo] = useState<Record<string, string>>(DEFAULT_PLATFORM_INFO);
+  const [manageCourse, setManageCourse] = useState<Course | null>(null);
 
   useEffect(() => {
     fetchCourses();
