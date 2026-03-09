@@ -1027,6 +1027,41 @@ export type Database = {
           },
         ]
       }
+      course_live_sessions: {
+        Row: {
+          course_id: string
+          created_at: string
+          id: string
+          meeting_link: string
+          session_time: string
+          title: string
+        }
+        Insert: {
+          course_id: string
+          created_at?: string
+          id?: string
+          meeting_link: string
+          session_time: string
+          title: string
+        }
+        Update: {
+          course_id?: string
+          created_at?: string
+          id?: string
+          meeting_link?: string
+          session_time?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "course_live_sessions_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       course_modules: {
         Row: {
           course_id: string
@@ -1068,11 +1103,50 @@ export type Database = {
           },
         ]
       }
+      course_refund_requests: {
+        Row: {
+          created_at: string
+          enrollment_id: string
+          id: string
+          reason: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          enrollment_id: string
+          id?: string
+          reason: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          enrollment_id?: string
+          id?: string
+          reason?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "course_refund_requests_enrollment_id_fkey"
+            columns: ["enrollment_id"]
+            isOneToOne: true
+            referencedRelation: "course_enrollments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       courses: {
         Row: {
           category: string
           created_at: string
           description: string | null
+          facebook_group_url: string | null
           id: string
           is_free: boolean
           price: number
@@ -1086,6 +1160,7 @@ export type Database = {
           category?: string
           created_at?: string
           description?: string | null
+          facebook_group_url?: string | null
           id?: string
           is_free?: boolean
           price?: number
@@ -1099,6 +1174,7 @@ export type Database = {
           category?: string
           created_at?: string
           description?: string | null
+          facebook_group_url?: string | null
           id?: string
           is_free?: boolean
           price?: number
