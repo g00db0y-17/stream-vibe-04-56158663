@@ -1553,6 +1553,7 @@ export type Database = {
           description: string | null
           id: string
           is_active: boolean | null
+          module_id: string | null
           pass_mark: number | null
           time_limit_minutes: number | null
           title: string
@@ -1564,6 +1565,7 @@ export type Database = {
           description?: string | null
           id?: string
           is_active?: boolean | null
+          module_id?: string | null
           pass_mark?: number | null
           time_limit_minutes?: number | null
           title: string
@@ -1575,6 +1577,7 @@ export type Database = {
           description?: string | null
           id?: string
           is_active?: boolean | null
+          module_id?: string | null
           pass_mark?: number | null
           time_limit_minutes?: number | null
           title?: string
@@ -1586,6 +1589,13 @@ export type Database = {
             columns: ["course_id"]
             isOneToOne: false
             referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "course_quizzes_module_id_fkey"
+            columns: ["module_id"]
+            isOneToOne: false
+            referencedRelation: "course_modules"
             referencedColumns: ["id"]
           },
         ]

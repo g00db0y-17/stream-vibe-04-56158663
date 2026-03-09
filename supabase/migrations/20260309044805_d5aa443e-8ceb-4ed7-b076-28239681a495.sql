@@ -1,0 +1,1 @@
+ALTER TABLE public.course_quizzes ADD COLUMN IF NOT EXISTS module_id uuid REFERENCES public.course_modules(id) ON DELETE SET NULL;
