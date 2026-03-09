@@ -17,7 +17,6 @@ const mainLinks = [
   { icon: Brain, label: "Mood Feed", href: "/mood-feed" },
   { icon: ShoppingBag, label: "Points Store", href: "/points-store" },
   { icon: ShoppingCart, label: "Marketplace", href: "/marketplace" },
-  { icon: GraduationCap, label: "Courses", href: "/courses" },
   { icon: GraduationCap, label: "Learning", href: "/learning" },
   { icon: Users, label: "Collaborate", href: "/collaboration" },
   { icon: Crown, label: "Membership", href: "/membership" },
