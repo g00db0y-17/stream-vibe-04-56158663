@@ -1142,21 +1142,21 @@ const InteractiveLearning = () => {
                   <Button onClick={openCreateModal} variant="outline" className="mt-3 gap-2"><Plus className="h-4 w-4" /> Create Your First Course</Button>
                 </div>
               ) : (
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid gap-4 sm:grid-cols-2">
                   {myCourses.map((c) => (
-                    <div key={c.id} className="rounded-xl border border-border bg-card p-4 flex items-center gap-3">
+                    <div key={c.id} className="group rounded-2xl border border-border/60 bg-card p-4 flex items-center gap-4 transition-all duration-300 hover:shadow-lg hover:shadow-primary/5 hover:border-primary/30">
                       {c.thumbnail_url ? (
-                        <img src={c.thumbnail_url} alt="" className="h-16 w-24 rounded-lg object-cover shrink-0" />
+                        <img src={c.thumbnail_url} alt={c.title} className="h-20 w-28 rounded-xl object-cover shrink-0 transition-transform duration-300 group-hover:scale-105" />
                       ) : (
-                        <div className="h-16 w-24 rounded-lg bg-secondary flex items-center justify-center shrink-0"><GraduationCap className="h-6 w-6 text-muted-foreground/30" /></div>
+                        <div className="h-20 w-28 rounded-xl bg-gradient-to-br from-secondary to-muted flex items-center justify-center shrink-0"><GraduationCap className="h-7 w-7 text-muted-foreground/30" /></div>
                       )}
                       <div className="flex-1 min-w-0">
-                        <p className="font-medium text-foreground truncate">{c.title}</p>
-                        <p className="text-xs text-muted-foreground">{c.module_count} modules • {c.is_free ? "Free" : `$${c.price}`}</p>
+                        <p className="font-semibold text-foreground truncate group-hover:text-primary transition-colors">{c.title}</p>
+                        <p className="text-xs text-muted-foreground mt-0.5">{c.module_count} modules • {c.is_free ? "Free" : `$${c.price}`}</p>
                       </div>
                       <div className="flex gap-1">
-                        <button onClick={() => openEditModal(c)} className="p-2 rounded-full hover:bg-secondary"><Edit className="h-4 w-4 text-muted-foreground" /></button>
-                        <button onClick={() => handleDeleteCourse(c.id)} className="p-2 rounded-full hover:bg-destructive/10"><Trash2 className="h-4 w-4 text-destructive" /></button>
+                        <button onClick={() => openEditModal(c)} className="p-2.5 rounded-xl hover:bg-secondary transition-colors duration-200"><Edit className="h-4 w-4 text-muted-foreground" /></button>
+                        <button onClick={() => handleDeleteCourse(c.id)} className="p-2.5 rounded-xl hover:bg-destructive/10 transition-colors duration-200"><Trash2 className="h-4 w-4 text-destructive" /></button>
                       </div>
                     </div>
                   ))}
