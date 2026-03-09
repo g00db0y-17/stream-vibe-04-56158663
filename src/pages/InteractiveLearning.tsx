@@ -704,25 +704,25 @@ const InteractiveLearning = () => {
 
   return (
     <Layout>
-      <div className="mx-auto max-w-6xl px-4 py-6">
+      <div className="mx-auto max-w-6xl px-3 sm:px-4 py-4 sm:py-6 overflow-x-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between mb-6">
+        <div className="mb-6 space-y-3">
           <div className="flex items-center gap-3">
-            <Link to="/" className="rounded-full p-2 hover:bg-secondary">
+            <Link to="/" className="rounded-full p-2 hover:bg-secondary shrink-0">
               <ArrowLeft className="h-5 w-5 text-muted-foreground" />
             </Link>
-            <div>
-              <h1 className="flex items-center gap-2 text-2xl font-bold text-foreground">
-                <GraduationCap className="h-7 w-7 text-primary" /> Interactive Learning
+            <div className="min-w-0">
+              <h1 className="flex items-center gap-2 text-xl sm:text-2xl font-bold text-foreground">
+                <GraduationCap className="h-6 w-6 sm:h-7 sm:w-7 text-primary shrink-0" /> Interactive Learning
               </h1>
-              <p className="text-sm text-muted-foreground">Create, learn, and earn certificates</p>
+              <p className="text-xs sm:text-sm text-muted-foreground">Create, learn, and earn certificates</p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            <Link to="/my-learning" className="text-sm text-primary hover:underline font-medium">My Learning →</Link>
-            <Link to="/verify-certificate" className="text-sm text-muted-foreground hover:text-foreground">Verify Certificate</Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link to="/my-learning" className="text-sm text-primary hover:underline font-medium whitespace-nowrap">My Learning →</Link>
+            <Link to="/verify-certificate" className="text-sm text-muted-foreground hover:text-foreground whitespace-nowrap">Verify Certificate</Link>
             {user && (
-              <Button onClick={openCreateModal} className="gap-2 ml-2">
+              <Button onClick={openCreateModal} size="sm" className="gap-1.5 ml-auto">
                 <Plus className="h-4 w-4" /> Create Course
               </Button>
             )}
@@ -754,11 +754,11 @@ const InteractiveLearning = () => {
         </div>
 
         {/* Tabs */}
-        <div className="mt-6 flex gap-2 border-b border-border">
-          <button onClick={() => setTab("browse")} className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${tab === "browse" ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}>
+        <div className="mt-6 flex gap-2 border-b border-border overflow-x-auto">
+          <button onClick={() => setTab("browse")} className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${tab === "browse" ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}>
             Browse Courses
           </button>
-          <button onClick={() => setTab("my-courses")} className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${tab === "my-courses" ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}>
+          <button onClick={() => setTab("my-courses")} className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${tab === "my-courses" ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}>
             My Courses
           </button>
         </div>
@@ -806,10 +806,10 @@ const InteractiveLearning = () => {
             {!activeModuleVideo?.video_url && activeCourse.thumbnail_url && (
               <img src={activeCourse.thumbnail_url} alt={activeCourse.title} className="w-full h-48 object-cover" />
             )}
-            <div className="p-5">
-              <div className="flex items-start justify-between">
-                <div>
-                  <h2 className="text-xl font-bold text-foreground">{activeCourse.title}</h2>
+            <div className="p-4 sm:p-5">
+              <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                <div className="min-w-0">
+                  <h2 className="text-lg sm:text-xl font-bold text-foreground break-words">{activeCourse.title}</h2>
                   <p className="text-sm text-muted-foreground mt-1">{activeCourse.description}</p>
                   <div className="flex items-center gap-3 mt-2 flex-wrap">
                     <span className="text-xs text-muted-foreground">by {activeCourse.creator_name}</span>
