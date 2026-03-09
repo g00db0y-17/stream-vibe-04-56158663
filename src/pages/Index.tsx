@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import BannerAd from "@/components/BannerAd";
-import { useSearchParams } from "react-router-dom";
-import { Flame, Sparkles, Loader2, Play } from "lucide-react";
+import { useSearchParams, Link } from "react-router-dom";
+import { Flame, Sparkles, Loader2, Play, Info, BookmarkPlus, Eye, Clock, ChevronLeft, ChevronRight, Volume2, VolumeX } from "lucide-react";
 import Layout from "@/components/Layout";
 import VideoCard from "@/components/VideoCard";
 import CategoryPills from "@/components/CategoryPills";
@@ -9,6 +9,7 @@ import { categories, type Video } from "@/data/mockVideos";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useAIRecommendations, useAISearch } from "@/hooks/useAIFeatures";
+import { motion, AnimatePresence } from "framer-motion";
 
 const PAGE_SIZE = 16;
 
@@ -56,7 +57,10 @@ const Index = () => {
   const [hasMore, setHasMore] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [profileMap, setProfileMap] = useState<Record<string, any>>({});
+  const [heroIndex, setHeroIndex] = useState(0);
+  const [heroMuted, setHeroMuted] = useState(true);
   const observerRef = useRef<IntersectionObserver | null>(null);
+  const heroIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const { user } = useAuth();
   const { recommendedIds, loading: recsLoading, enabled: recsEnabled } = useAIRecommendations(user?.id);
   const { search: aiSearch, enabled: searchEnabled } = useAISearch();
@@ -64,6 +68,20 @@ const Index = () => {
   useEffect(() => {
     setSelectedCategory(categoryParam);
   }, [categoryParam]);
+
+  // Hero carousel auto-rotation
+  useEffect(() => {
+    if (trendingVideos.length > 1 && !searchQuery && selectedCategory === "All") {
+      heroIntervalRef.current = setInterval(() => {
+        setHeroIndex((prev) => (prev + 1) % Math.min(trendingVideos.length, 3));
+      }, 6000);
+    }
+    return () => {
+      if (heroIntervalRef.current) {
+        clearInterval(heroIntervalRef.current);
+      }
+    };
+  }, [trendingVideos.length, searchQuery, selectedCategory]);
 
   // Initial fetch
   useEffect(() => {
@@ -182,12 +200,172 @@ const Index = () => {
 
   const showTrending = !searchQuery && selectedCategory === "All" && trendingVideos.length > 0;
   const showRecommended = !searchQuery && selectedCategory === "All" && recommendedVideos.length > 0 && recsEnabled;
+  const showHero = !searchQuery && selectedCategory === "All" && trendingVideos.length > 0;
+  
+  const heroVideos = trendingVideos.slice(0, 3);
 
   return (
     <Layout>
       <div className="px-4 py-4 md:px-6">
         {/* Homepage Top Banner Ad */}
         <BannerAd placement="homepage_top" className="mb-4" />
+
+        {/* Hero Section - Featured Videos */}
+        {showHero && (
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            className="relative mb-8 rounded-3xl overflow-hidden group"
+          >
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={heroIndex}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.5 }}
+                className="relative"
+              >
+                <div className="aspect-[21/9] md:aspect-[2.4/1] relative overflow-hidden">
+                  {/* Background Image */}
+                  <div 
+                    className="absolute inset-0 bg-cover bg-center transition-all duration-1000 group-hover:scale-105"
+                    style={{
+                      backgroundImage: `url(${heroVideos[heroIndex]?.thumbnail || '/placeholder.svg'})`,
+                    }}
+                  />
+                  
+                  {/* Gradient Overlays */}
+                  <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20" />
+                  
+                  {/* Content */}
+                  <div className="absolute inset-0 flex items-center">
+                    <div className="px-8 md:px-12 lg:px-16 max-w-4xl">
+                      <motion.div
+                        initial={{ opacity: 0, x: -50 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ duration: 0.6, delay: 0.2 }}
+                      >
+                        {/* Category Badge */}
+                        <div className="flex items-center gap-3 mb-4">
+                          <span className="px-3 py-1 bg-primary/90 backdrop-blur-sm text-primary-foreground text-xs font-bold rounded-full">
+                            TRENDING #{heroIndex + 1}
+                          </span>
+                          <div className="flex items-center gap-2 text-white/80 text-sm">
+                            <Eye className="h-4 w-4" />
+                            <span>{heroVideos[heroIndex]?.views}</span>
+                            <span className="mx-1">•</span>
+                            <Clock className="h-4 w-4" />
+                            <span>{heroVideos[heroIndex]?.duration}</span>
+                          </div>
+                        </div>
+                        
+                        {/* Title */}
+                        <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-4 leading-tight">
+                          {heroVideos[heroIndex]?.title}
+                        </h1>
+                        
+                        {/* Description */}
+                        <p className="text-white/90 text-base md:text-lg mb-6 max-w-2xl line-clamp-3">
+                          {heroVideos[heroIndex]?.description || `Experience the trending video that everyone's talking about. Join ${heroVideos[heroIndex]?.views} viewers who have already watched this amazing content.`}
+                        </p>
+                        
+                        {/* Channel Info */}
+                        <div className="flex items-center gap-3 mb-6">
+                          <img 
+                            src={heroVideos[heroIndex]?.channelAvatar || '/placeholder.svg'} 
+                            alt={heroVideos[heroIndex]?.channel}
+                            className="h-10 w-10 rounded-full ring-2 ring-white/30"
+                          />
+                          <div>
+                            <p className="text-white font-semibold">{heroVideos[heroIndex]?.channel}</p>
+                            <p className="text-white/60 text-sm">{heroVideos[heroIndex]?.uploadedAt}</p>
+                          </div>
+                        </div>
+                        
+                        {/* Action Buttons */}
+                        <div className="flex items-center gap-4">
+                          <Link to={`/watch/${heroVideos[heroIndex]?.id}`}>
+                            <motion.button
+                              whileHover={{ scale: 1.05 }}
+                              whileTap={{ scale: 0.95 }}
+                              className="group/btn flex items-center gap-3 bg-white text-black px-8 py-4 rounded-xl font-bold text-lg hover:bg-white/90 transition-all shadow-lg"
+                            >
+                              <Play className="h-6 w-6 fill-current group-hover/btn:scale-110 transition-transform" />
+                              Watch Now
+                            </motion.button>
+                          </Link>
+                          
+                          <motion.button
+                            whileHover={{ scale: 1.05 }}
+                            whileTap={{ scale: 0.95 }}
+                            className="flex items-center gap-3 bg-white/20 backdrop-blur-sm text-white px-6 py-4 rounded-xl font-semibold hover:bg-white/30 transition-all border border-white/30"
+                          >
+                            <Info className="h-5 w-5" />
+                            More Info
+                          </motion.button>
+                          
+                          <motion.button
+                            whileHover={{ scale: 1.05 }}
+                            whileTap={{ scale: 0.95 }}
+                            onClick={() => setHeroMuted(!heroMuted)}
+                            className="p-4 bg-black/40 backdrop-blur-sm text-white rounded-xl hover:bg-black/60 transition-all border border-white/20"
+                          >
+                            {heroMuted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
+                          </motion.button>
+                        </div>
+                      </motion.div>
+                    </div>
+                  </div>
+                  
+                  {/* Navigation Controls */}
+                  {heroVideos.length > 1 && (
+                    <div className="absolute inset-y-0 left-4 flex items-center">
+                      <motion.button
+                        whileHover={{ scale: 1.1 }}
+                        whileTap={{ scale: 0.9 }}
+                        onClick={() => setHeroIndex((prev) => prev === 0 ? heroVideos.length - 1 : prev - 1)}
+                        className="p-3 bg-black/40 backdrop-blur-sm text-white rounded-full hover:bg-black/60 transition-all opacity-0 group-hover:opacity-100"
+                      >
+                        <ChevronLeft className="h-6 w-6" />
+                      </motion.button>
+                    </div>
+                  )}
+                  
+                  {heroVideos.length > 1 && (
+                    <div className="absolute inset-y-0 right-4 flex items-center">
+                      <motion.button
+                        whileHover={{ scale: 1.1 }}
+                        whileTap={{ scale: 0.9 }}
+                        onClick={() => setHeroIndex((prev) => (prev + 1) % heroVideos.length)}
+                        className="p-3 bg-black/40 backdrop-blur-sm text-white rounded-full hover:bg-black/60 transition-all opacity-0 group-hover:opacity-100"
+                      >
+                        <ChevronRight className="h-6 w-6" />
+                      </motion.button>
+                    </div>
+                  )}
+                  
+                  {/* Progress Indicators */}
+                  {heroVideos.length > 1 && (
+                    <div className="absolute bottom-6 left-8 md:left-12 lg:left-16 flex gap-2">
+                      {heroVideos.map((_, i) => (
+                        <button
+                          key={i}
+                          onClick={() => setHeroIndex(i)}
+                          className={`h-2 rounded-full transition-all ${
+                            i === heroIndex ? 'w-8 bg-white' : 'w-2 bg-white/40 hover:bg-white/60'
+                          }`}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </motion.div>
+        )}
 
         <div className="mb-6">
           <CategoryPills categories={categories} selected={selectedCategory} onSelect={setSelectedCategory} />
