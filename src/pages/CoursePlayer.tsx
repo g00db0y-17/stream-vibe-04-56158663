@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { ArrowLeft, CheckCircle, Play, Lock, BookOpen, FileText, Brain, Award, Clock, Loader2, SkipForward, Download, FolderOpen, Timer, AlertTriangle } from "lucide-react";
+import { ArrowLeft, CheckCircle, Play, Lock, BookOpen, FileText, Brain, Award, Clock, Loader2, SkipForward, Download, FolderOpen, Timer, AlertTriangle, Users } from "lucide-react";
 import Layout from "@/components/Layout";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -41,8 +41,11 @@ const CoursePlayer = () => {
   const [loading, setLoading] = useState(true);
   const [autoPlayNext, setAutoPlayNext] = useState(true);
   const [isOwner, setIsOwner] = useState(false);
+  const [watchPercent, setWatchPercent] = useState(0);
+  const [canMarkComplete, setCanMarkComplete] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const retryCountRef = useRef(0);
+  const maxWatchedRef = useRef(0);
 
   // Course settings
   const enableResources = course?.enable_resources !== false;
@@ -54,6 +57,13 @@ const CoursePlayer = () => {
     if (id && user) loadAll();
   }, [id, user]);
 
+  // Reset watch progress when active module changes
+  useEffect(() => {
+    setWatchPercent(0);
+    setCanMarkComplete(false);
+    maxWatchedRef.current = 0;
+  }, [activeModule?.id]);
+
   const loadAll = async () => {
     setLoading(true);
     const [{ data: courseData }, { data: mods }, { data: enr }] = await Promise.all([
@@ -64,7 +74,6 @@ const CoursePlayer = () => {
 
     if (!courseData) { navigate(`/learning`); return; }
 
-    // Check access expiration
     if (courseData.access_expires_at && new Date(courseData.access_expires_at) < new Date()) {
       toast.error("Course access has expired.");
       navigate(`/learning/course/${id}`);
@@ -134,11 +143,8 @@ const CoursePlayer = () => {
     return mods[0];
   };
 
-  // Check if a lesson is fully completed (module marked done + assignment submitted if exists + quiz passed if exists)
   const isLessonFullyCompleted = (moduleId: string, completed: string[], assigns: any[], subs: any[], qzs: any[], attempts: any[]): boolean => {
     if (!completed.includes(moduleId)) return false;
-
-    // Check if module has assignments that need submission
     if (enableAssignments) {
       const moduleAssignments = assigns.filter((a: any) => a.module_id === moduleId);
       for (const a of moduleAssignments) {
@@ -146,8 +152,6 @@ const CoursePlayer = () => {
         if (!sub) return false;
       }
     }
-
-    // Check if module has quizzes that need passing
     if (enableQuizzes) {
       const moduleQuizzes = qzs.filter((q: any) => q.module_id === moduleId);
       for (const q of moduleQuizzes) {
@@ -155,7 +159,6 @@ const CoursePlayer = () => {
         if (!attempt) return false;
       }
     }
-
     return true;
   };
 
@@ -204,8 +207,33 @@ const CoursePlayer = () => {
     }
   };
 
+  // Track video time updates to calculate watch percentage
+  const handleTimeUpdate = () => {
+    const video = videoRef.current;
+    if (!video || !video.duration || isNaN(video.duration)) return;
+    
+    // Track maximum watched position (prevent skipping ahead to cheat)
+    if (video.currentTime > maxWatchedRef.current) {
+      maxWatchedRef.current = video.currentTime;
+    }
+    
+    const percent = Math.round((maxWatchedRef.current / video.duration) * 100);
+    setWatchPercent(percent);
+    
+    // Enable mark complete at 70%
+    if (percent >= 70 && !canMarkComplete) {
+      setCanMarkComplete(true);
+    }
+    
+    // Auto-mark complete at 90%
+    if (percent >= 90 && activeModule && enrollment && !completedModuleIds.includes(activeModule.id)) {
+      setCanMarkComplete(true);
+    }
+  };
+
   const handleVideoEnded = async () => {
     if (!activeModule || !enrollment) return;
+    // Auto-complete on video end
     if (!completedModuleIds.includes(activeModule.id)) {
       await markComplete(activeModule.id);
     }
@@ -221,10 +249,17 @@ const CoursePlayer = () => {
   const markComplete = async (moduleId: string) => {
     if (!enrollment) return;
     if (completedModuleIds.includes(moduleId)) return;
+    
+    // Security: require at least 70% watch (skip check for owner)
+    if (!isOwner && watchPercent < 70) {
+      toast.error(`You need to watch at least 70% of the video. Current: ${watchPercent}%`);
+      return;
+    }
+    
     await supabase.from("module_completions").insert({ enrollment_id: enrollment.id, module_id: moduleId });
     const newCompleted = [...completedModuleIds, moduleId];
     setCompletedModuleIds(newCompleted);
-    toast.success("Lesson completed! ✓");
+    toast.success("Lesson completed successfully! ✓");
     if (newCompleted.length === modules.length && modules.length > 0) {
       await supabase.from("course_enrollments").update({ is_completed: true, completed_at: new Date().toISOString() }).eq("id", enrollment.id);
       setEnrollment({ ...enrollment, is_completed: true });
@@ -232,15 +267,10 @@ const CoursePlayer = () => {
     }
   };
 
-  const toggleComplete = async (moduleId: string) => {
-    if (!enrollment) return;
-    const done = completedModuleIds.includes(moduleId);
-    if (done) {
-      await supabase.from("module_completions").delete().eq("enrollment_id", enrollment.id).eq("module_id", moduleId);
-      setCompletedModuleIds((prev) => prev.filter((id) => id !== moduleId));
-    } else {
-      await markComplete(moduleId);
-    }
+  const handleMarkCompleteClick = () => {
+    if (!activeModule) return;
+    if (completedModuleIds.includes(activeModule.id)) return;
+    markComplete(activeModule.id);
   };
 
   const submitAssignment = async () => {
@@ -326,19 +356,23 @@ const CoursePlayer = () => {
   const progress = modules.length > 0 ? Math.round((completedModuleIds.length / modules.length) * 100) : 0;
   const allCompleted = modules.length > 0 && completedModuleIds.length === modules.length;
 
-  // Get lesson-specific data
   const activeModuleAssignments = activeModule ? assignments.filter(a => a.module_id === activeModule.id) : [];
   const activeModuleQuizzes = activeModule ? quizzes.filter(q => (q as any).module_id === activeModule.id) : [];
   const activeModuleResources = activeModule ? resources.filter(r => r.module_id === activeModule.id) : [];
   const courseResources = resources.filter(r => !r.module_id);
 
-  // Build available tabs
   const availableTabs: { key: string; label: string; icon: any }[] = [
     { key: "lessons", label: "Lessons", icon: BookOpen },
   ];
   if (enableResources && resources.length > 0) availableTabs.push({ key: "resources", label: "Resources", icon: FolderOpen });
   if (enableAssignments && assignments.length > 0) availableTabs.push({ key: "assignments", label: "Assignments", icon: FileText });
   if (enableQuizzes && quizzes.length > 0) availableTabs.push({ key: "quizzes", label: "Quizzes", icon: Brain });
+
+  const isCurrentModuleCompleted = activeModule ? completedModuleIds.includes(activeModule.id) : false;
+  const currentIndex = activeModule ? modules.findIndex(m => m.id === activeModule.id) : -1;
+  const hasNextLesson = currentIndex >= 0 && currentIndex < modules.length - 1;
+  const nextModule = hasNextLesson ? modules[currentIndex + 1] : null;
+  const nextModuleUnlocked = nextModule ? isModuleUnlocked(nextModule, currentIndex + 1) : false;
 
   if (loading) return (
     <Layout>
@@ -357,7 +391,15 @@ const CoursePlayer = () => {
           <Link to={`/learning/course/${id}`} className="rounded-full p-2 hover:bg-secondary transition-colors shrink-0">
             <ArrowLeft className="h-4 w-4" />
           </Link>
-          <h1 className="text-base sm:text-lg font-bold text-foreground truncate">{course?.title}</h1>
+          <div className="flex-1 min-w-0">
+            <h1 className="text-base sm:text-lg font-bold text-foreground truncate">{course?.title}</h1>
+            {course?.enrolled_count != null && (
+              <p className="text-xs text-muted-foreground flex items-center gap-1">
+                <Users className="h-3 w-3" />
+                {(course.enrolled_count || 0).toLocaleString()} students enrolled
+              </p>
+            )}
+          </div>
           <div className="ml-auto flex items-center gap-2 sm:gap-3 shrink-0">
             <span className="text-xs sm:text-sm text-muted-foreground">{progress}%</span>
             {allCompleted && enrollment && (
@@ -403,7 +445,17 @@ const CoursePlayer = () => {
                           <Button variant="outline" size="sm" onClick={() => activeModule && fetchSignedUrl(activeModule)}>Try again</Button>
                         </div>
                       ) : signedUrl ? (
-                        <video ref={videoRef} key={signedUrl} src={signedUrl} className="w-full h-full object-contain" controls autoPlay controlsList="nodownload" onContextMenu={(e) => e.preventDefault()} onEnded={handleVideoEnded}
+                        <video
+                          ref={videoRef}
+                          key={signedUrl}
+                          src={signedUrl}
+                          className="w-full h-full object-contain"
+                          controls
+                          autoPlay
+                          controlsList="nodownload"
+                          onContextMenu={(e) => e.preventDefault()}
+                          onEnded={handleVideoEnded}
+                          onTimeUpdate={handleTimeUpdate}
                           onError={() => { if (retryCountRef.current < 2) fetchSignedUrl(activeModule, retryCountRef.current + 1); else { setVideoError(true); setLoadingVideo(false); } }}
                         />
                       ) : (
@@ -425,25 +477,54 @@ const CoursePlayer = () => {
               </div>
             </div>
 
+            {/* Mark as Complete Button - Below Video */}
+            {activeModule && enrollment && (
+              <div className="mt-3 flex flex-col sm:flex-row items-start sm:items-center gap-3 p-4 rounded-xl border border-border bg-card">
+                {isCurrentModuleCompleted ? (
+                  <div className="flex items-center gap-2 flex-1">
+                    <Badge className="bg-emerald-500/10 text-emerald-500 border-emerald-500/20 gap-1.5 py-1.5 px-3">
+                      <CheckCircle className="h-4 w-4" /> Completed ✓
+                    </Badge>
+                    {hasNextLesson && !autoPlayNext && nextModuleUnlocked && (
+                      <Button size="sm" variant="default" className="gap-1.5 ml-auto" onClick={() => nextModule && playModule(nextModule, currentIndex + 1)}>
+                        <SkipForward className="h-4 w-4" /> Start Next Lesson
+                      </Button>
+                    )}
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-3 flex-1 w-full">
+                    <Button
+                      size="sm"
+                      className="gap-1.5"
+                      disabled={!canMarkComplete && !isOwner}
+                      onClick={handleMarkCompleteClick}
+                    >
+                      <CheckCircle className="h-4 w-4" />
+                      {canMarkComplete || isOwner ? "Mark as Complete" : `Watch ${70 - watchPercent > 0 ? 70 - watchPercent : 0}% more`}
+                    </Button>
+                    {!isOwner && (
+                      <div className="flex items-center gap-2 flex-1">
+                        <div className="flex-1 h-1.5 bg-secondary rounded-full overflow-hidden">
+                          <div
+                            className={`h-full rounded-full transition-all duration-300 ${watchPercent >= 70 ? 'bg-emerald-500' : watchPercent >= 50 ? 'bg-amber-500' : 'bg-primary'}`}
+                            style={{ width: `${Math.min(watchPercent, 100)}%` }}
+                          />
+                        </div>
+                        <span className="text-xs text-muted-foreground whitespace-nowrap">{watchPercent}% watched</span>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* Lesson Info & Controls */}
             {activeModule && (
-              <div className="mt-4 p-4 sm:p-5 rounded-2xl border border-border bg-card shadow-sm space-y-3">
+              <div className="mt-3 p-4 sm:p-5 rounded-2xl border border-border bg-card shadow-sm space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                   <div className="flex-1 min-w-0">
                     <h2 className="font-bold text-lg text-foreground">{activeModule.title}</h2>
                     {activeModule.description && <p className="text-sm text-muted-foreground mt-1">{activeModule.description}</p>}
-                  </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    {enrollment && !completedModuleIds.includes(activeModule.id) && (
-                      <Button size="sm" variant="outline" className="gap-1.5" onClick={() => toggleComplete(activeModule.id)}>
-                        <CheckCircle className="h-4 w-4" /> Mark Complete
-                      </Button>
-                    )}
-                    {enrollment && completedModuleIds.includes(activeModule.id) && (
-                      <Badge className="bg-emerald-500/10 text-emerald-500 border-emerald-500/20">
-                        <CheckCircle className="h-3 w-3 mr-1" /> Completed
-                      </Badge>
-                    )}
                   </div>
                 </div>
 
