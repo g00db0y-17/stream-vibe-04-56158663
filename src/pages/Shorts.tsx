@@ -512,6 +512,7 @@ const ShortCard = ({ short, isActive }: { short: Short; isActive: boolean }) => 
       ref={cardRef}
       className="relative h-screen w-full snap-start flex items-center justify-center bg-black"
     >
+      <ReportModal open={reportOpen} onOpenChange={setReportOpen} videoId={short.id} videoOwnerId={short.user_id} />
       <video
         ref={videoRef}
         src={short.video_url}

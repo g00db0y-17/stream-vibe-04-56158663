@@ -480,20 +480,14 @@ const Watch = () => {
               </div>
             </div>
 
-            {/* Copyright report */}
-            {showReport && (
-              <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} className="mt-3 rounded-xl border border-destructive/50 bg-destructive/10 p-4">
-                <div className="flex items-center gap-2">
-                  <Shield className="h-5 w-5 text-destructive" />
-                  <h3 className="text-sm font-bold text-foreground">Report Copyright Violation</h3>
-                </div>
-                <p className="mt-1 text-xs text-muted-foreground">3 confirmed copyright strikes will result in a channel ban.</p>
-                <textarea value={reportReason} onChange={(e) => setReportReason(e.target.value)} placeholder="Describe the copyright violation..." className="mt-3 w-full rounded-lg border border-border bg-secondary p-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary" rows={3} maxLength={1000} />
-                <div className="mt-2 flex gap-2">
-                  <button onClick={handleCopyrightReport} className="rounded-full bg-destructive px-4 py-1.5 text-sm font-medium text-destructive-foreground hover:opacity-90">Submit Report</button>
-                  <button onClick={() => { setShowReport(false); setReportReason(""); }} className="rounded-full bg-secondary px-4 py-1.5 text-sm font-medium text-foreground hover:bg-muted">Cancel</button>
-                </div>
-              </motion.div>
+            {/* Report / Copyright modal */}
+            {id && (
+              <ReportModal
+                open={reportOpen}
+                onOpenChange={setReportOpen}
+                videoId={id}
+                videoOwnerId={videoOwnerId}
+              />
             )}
 
             {/* Description */}
