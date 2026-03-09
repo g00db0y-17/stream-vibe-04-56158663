@@ -380,7 +380,7 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
     hls.on(Hls.Events.LEVEL_SWITCHED, onLevelSwitch);
 
     setSettingsPanel(null);
-  }, [hlsQualities]);
+  }, [hlsQualities, availableFallbackQualities]);
 
   // Audio track switching
   const changeAudioTrack = useCallback((trackId: number) => {
