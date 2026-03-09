@@ -136,6 +136,7 @@ const InteractiveLearning = () => {
   const [formEnableAssignments, setFormEnableAssignments] = useState(true);
   const [formEnableQuizzes, setFormEnableQuizzes] = useState(true);
   const [formEnableCountdown, setFormEnableCountdown] = useState(true);
+  const [saving, setSaving] = useState(false);
 
 
   // Live session form
