@@ -1182,6 +1182,9 @@ const InteractiveLearning = () => {
                         <p className="text-xs text-muted-foreground mt-0.5">{c.module_count} modules • {c.is_free ? "Free" : `$${c.price}`}</p>
                       </div>
                       <div className="flex gap-1">
+                        <button onClick={() => setManageCourse(c)} className="p-2.5 rounded-xl hover:bg-primary/10 transition-colors duration-200" title="Manage Resources/Quizzes">
+                          <Settings className="h-4 w-4 text-primary" />
+                        </button>
                         <button onClick={() => openEditModal(c)} className="p-2.5 rounded-xl hover:bg-secondary transition-colors duration-200"><Edit className="h-4 w-4 text-muted-foreground" /></button>
                         <button onClick={() => handleDeleteCourse(c.id)} className="p-2.5 rounded-xl hover:bg-destructive/10 transition-colors duration-200"><Trash2 className="h-4 w-4 text-destructive" /></button>
                       </div>
