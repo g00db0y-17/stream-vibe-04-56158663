@@ -1157,7 +1157,7 @@ const InteractiveLearning = () => {
               ) : (
                 <div className="grid gap-3 sm:grid-cols-2">
                   {completedCourses.map((c) => (
-                    <div key={c.id} onClick={() => setShowCertificate(c)} className="rounded-xl border border-primary/30 bg-gradient-to-br from-primary/5 to-primary/10 p-5 text-center cursor-pointer hover:shadow-md transition-all">
+                    <div key={c.id} onClick={() => openCertificateModal(c)} className="rounded-xl border border-primary/30 bg-gradient-to-br from-primary/5 to-primary/10 p-5 text-center cursor-pointer hover:shadow-md transition-all">
                       <Award className="mx-auto h-10 w-10 text-primary" />
                       <p className="mt-2 font-bold text-foreground">{c.title}</p>
                       <p className="text-xs text-muted-foreground">Certificate of Completion</p>
