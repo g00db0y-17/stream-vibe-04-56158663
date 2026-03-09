@@ -49,24 +49,39 @@ const CoursePlayer = () => {
       supabase.from("course_enrollments").select("*").eq("course_id", id!).eq("user_id", user!.id).maybeSingle(),
     ]);
 
-    if (!courseData || !enr) { navigate(`/learning/course/${id}`); return; }
+    if (!courseData) { navigate(`/learning`); return; }
+    
+    // Allow course owner OR enrolled user to access
+    const isOwner = courseData.user_id === user!.id;
+    if (!enr && !isOwner) { navigate(`/learning/course/${id}`); return; }
+    
     setCourse(courseData);
     setModules(mods || []);
     setEnrollment(enr);
 
-    const [{ data: completions }, { data: assigns }, { data: subs }, { data: qz }, { data: attempts }] = await Promise.all([
-      supabase.from("module_completions").select("module_id").eq("enrollment_id", enr.id),
-      supabase.from("course_assignments").select("*").eq("course_id", id!).order("created_at"),
-      supabase.from("assignment_submissions").select("*").eq("user_id", user!.id),
-      supabase.from("course_quizzes").select("*").eq("course_id", id!).eq("is_active", true),
-      supabase.from("quiz_attempts").select("*").eq("user_id", user!.id),
-    ]);
-
-    setCompletedModuleIds(completions?.map((c) => c.module_id) || []);
-    setAssignments(assigns || []);
-    setSubmissions(subs || []);
-    setQuizzes(qz || []);
-    setQuizAttempts(attempts || []);
+    // Only fetch completions if enrolled
+    if (enr) {
+      const [{ data: completions }, { data: assigns }, { data: subs }, { data: qz }, { data: attempts }] = await Promise.all([
+        supabase.from("module_completions").select("module_id").eq("enrollment_id", enr.id),
+        supabase.from("course_assignments").select("*").eq("course_id", id!).order("created_at"),
+        supabase.from("assignment_submissions").select("*").eq("user_id", user!.id),
+        supabase.from("course_quizzes").select("*").eq("course_id", id!).eq("is_active", true),
+        supabase.from("quiz_attempts").select("*").eq("user_id", user!.id),
+      ]);
+      setCompletedModuleIds(completions?.map((c) => c.module_id) || []);
+      setAssignments(assigns || []);
+      setSubmissions(subs || []);
+      setQuizzes(qz || []);
+      setQuizAttempts(attempts || []);
+    } else {
+      // Owner viewing - still load assignments/quizzes
+      const [{ data: assigns }, { data: qz }] = await Promise.all([
+        supabase.from("course_assignments").select("*").eq("course_id", id!).order("created_at"),
+        supabase.from("course_quizzes").select("*").eq("course_id", id!).eq("is_active", true),
+      ]);
+      setAssignments(assigns || []);
+      setQuizzes(qz || []);
+    }
 
     if (mods && mods.length > 0) setActiveModule(mods[0]);
     setLoading(false);
