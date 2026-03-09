@@ -81,54 +81,39 @@ const CoursePlayer = () => {
 
     let completedIds: string[] = [];
 
-    // Parallel fetch based on enabled features
-    const fetches: Promise<any>[] = [];
-    const fetchKeys: string[] = [];
-
     if (enr) {
-      fetches.push(supabase.from("module_completions").select("module_id").eq("enrollment_id", enr.id));
-      fetchKeys.push("completions");
+      const [{ data: completions }, { data: assigns }, { data: subs }, { data: qz }, { data: attempts }, { data: res }] = await Promise.all([
+        supabase.from("module_completions").select("module_id").eq("enrollment_id", enr.id),
+        supabase.from("course_assignments").select("*").eq("course_id", id!).order("created_at"),
+        supabase.from("assignment_submissions").select("*").eq("user_id", user!.id),
+        supabase.from("course_quizzes").select("*").eq("course_id", id!).eq("is_active", true),
+        supabase.from("quiz_attempts").select("*").eq("user_id", user!.id),
+        supabase.from("course_resources").select("*").eq("course_id", id!).order("created_at"),
+      ]);
+      completedIds = completions?.map((c) => c.module_id) || [];
+      setCompletedModuleIds(completedIds);
+      setAssignments(assigns || []);
+      setSubmissions(subs || []);
+      setQuizzes(qz || []);
+      setQuizAttempts(attempts || []);
+      setResources(res || []);
+    } else {
+      const [{ data: assigns }, { data: qz }, { data: res }] = await Promise.all([
+        supabase.from("course_assignments").select("*").eq("course_id", id!).order("created_at"),
+        supabase.from("course_quizzes").select("*").eq("course_id", id!).eq("is_active", true),
+        supabase.from("course_resources").select("*").eq("course_id", id!).order("created_at"),
+      ]);
+      setAssignments(assigns || []);
+      setQuizzes(qz || []);
+      setResources(res || []);
     }
-
-    if (courseData.enable_assignments !== false) {
-      fetches.push(supabase.from("course_assignments").select("*").eq("course_id", id!).order("created_at"));
-      fetchKeys.push("assignments");
-      if (enr) {
-        fetches.push(supabase.from("assignment_submissions").select("*").eq("user_id", user!.id));
-        fetchKeys.push("submissions");
-      }
-    }
-
-    if (courseData.enable_quizzes !== false) {
-      fetches.push(supabase.from("course_quizzes").select("*").eq("course_id", id!).eq("is_active", true));
-      fetchKeys.push("quizzes");
-      if (enr) {
-        fetches.push(supabase.from("quiz_attempts").select("*").eq("user_id", user!.id));
-        fetchKeys.push("attempts");
-      }
-    }
-
-    if (courseData.enable_resources !== false) {
-      fetches.push(supabase.from("course_resources").select("*").eq("course_id", id!).order("created_at"));
-      fetchKeys.push("resources");
-    }
-
-    const results = await Promise.all(fetches);
-    const resultMap: Record<string, any[]> = {};
-    fetchKeys.forEach((key, i) => {
-      resultMap[key] = results[i]?.data || [];
-    });
-
-    completedIds = resultMap["completions"]?.map((c: any) => c.module_id) || [];
-    setCompletedModuleIds(completedIds);
-    setAssignments(resultMap["assignments"] || []);
-    setSubmissions(resultMap["submissions"] || []);
-    setQuizzes(resultMap["quizzes"] || []);
-    setQuizAttempts(resultMap["attempts"] || []);
-    setResources(resultMap["resources"] || []);
 
     if (mods && mods.length > 0) {
-      const firstUnlocked = findResumeModule(mods, completedIds, ownerCheck, resultMap["assignments"] || [], resultMap["submissions"] || [], resultMap["quizzes"] || [], resultMap["attempts"] || []);
+      const assigns = enableAssignments ? (assignments || []) : [];
+      const subs = submissions || [];
+      const qzs = enableQuizzes ? (quizzes || []) : [];
+      const atts = quizAttempts || [];
+      const firstUnlocked = findResumeModule(mods, completedIds, ownerCheck, assigns, subs, qzs, atts);
       setActiveModule(firstUnlocked);
       if (firstUnlocked.video_url?.startsWith("storage://")) {
         fetchSignedUrl(firstUnlocked);
