@@ -979,10 +979,6 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
       )}
       onMouseMove={showControlsTemporarily}
       onMouseLeave={() => { if (playing) setShowControls(false); }}
-      onClick={(e) => {
-        if ((e.target as HTMLElement).closest("[data-controls]")) return;
-        togglePlay();
-      }}
     >
       {/* Hidden canvas for ambient mode */}
       <canvas ref={canvasRef} className="hidden" />
