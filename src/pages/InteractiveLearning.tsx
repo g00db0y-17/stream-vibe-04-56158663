@@ -1348,7 +1348,30 @@ const InteractiveLearning = () => {
                 <Input value={formFacebookGroup} onChange={(e) => setFormFacebookGroup(e.target.value)} placeholder="https://facebook.com/groups/..." className="mt-1" />
               </div>
 
-              {/* Pricing */}
+              {/* Course Settings */}
+              <div className="rounded-lg border border-border p-3 space-y-2.5">
+                <label className="text-sm font-medium text-foreground">Course Settings</label>
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="flex items-center justify-between gap-2 rounded-lg bg-secondary/30 p-2.5">
+                    <span className="text-xs text-foreground">Resources</span>
+                    <Switch checked={formEnableResources} onCheckedChange={setFormEnableResources} />
+                  </div>
+                  <div className="flex items-center justify-between gap-2 rounded-lg bg-secondary/30 p-2.5">
+                    <span className="text-xs text-foreground">Assignments</span>
+                    <Switch checked={formEnableAssignments} onCheckedChange={setFormEnableAssignments} />
+                  </div>
+                  <div className="flex items-center justify-between gap-2 rounded-lg bg-secondary/30 p-2.5">
+                    <span className="text-xs text-foreground">Quizzes</span>
+                    <Switch checked={formEnableQuizzes} onCheckedChange={setFormEnableQuizzes} />
+                  </div>
+                  <div className="flex items-center justify-between gap-2 rounded-lg bg-secondary/30 p-2.5">
+                    <span className="text-xs text-foreground">Countdown</span>
+                    <Switch checked={formEnableCountdown} onCheckedChange={setFormEnableCountdown} />
+                  </div>
+                </div>
+              </div>
+
+
               <div className="flex items-center gap-4">
                 <div className="flex items-center gap-2">
                   <Switch checked={formIsFree} onCheckedChange={setFormIsFree} />
