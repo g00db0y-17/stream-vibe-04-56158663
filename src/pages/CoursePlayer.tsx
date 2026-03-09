@@ -511,7 +511,7 @@ const CoursePlayer = () => {
             </div>
 
             {/* Mark as Complete Button - Below Video */}
-            {activeModule && enrollment && (
+            {activeModule && (enrollment || isOwner) && (
               <div className="mt-3 flex flex-col sm:flex-row items-start sm:items-center gap-3 p-4 rounded-xl border border-border bg-card">
                 {isCurrentModuleCompleted ? (
                   <div className="flex items-center gap-2 flex-1">
