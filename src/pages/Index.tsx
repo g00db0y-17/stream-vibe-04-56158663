@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import BannerAd from "@/components/BannerAd";
-import { useSearchParams } from "react-router-dom";
-import { Flame, Sparkles, Loader2, Play } from "lucide-react";
+import { useSearchParams, Link } from "react-router-dom";
+import { Flame, Sparkles, Loader2, Play, Info, BookmarkPlus, Eye, Clock, ChevronLeft, ChevronRight, Volume2, VolumeX } from "lucide-react";
 import Layout from "@/components/Layout";
 import VideoCard from "@/components/VideoCard";
 import CategoryPills from "@/components/CategoryPills";
@@ -9,6 +9,7 @@ import { categories, type Video } from "@/data/mockVideos";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useAIRecommendations, useAISearch } from "@/hooks/useAIFeatures";
+import { motion, AnimatePresence } from "framer-motion";
 
 const PAGE_SIZE = 16;
 
