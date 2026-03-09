@@ -1214,29 +1214,34 @@ const InteractiveLearning = () => {
                   <p className="text-muted-foreground text-sm">You haven't enrolled in any courses yet</p>
                 </div>
               ) : (
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid gap-4 sm:grid-cols-2">
                   {myEnrolledCourses.map((c) => {
                     const enrollment = enrollments.find((e) => e.course_id === c.id);
                     return (
                       <Link
                         key={c.id}
                         to={`/learning/course/${c.id}`}
-                        className="rounded-xl border border-border bg-card p-4 flex items-center gap-3 hover:shadow-sm transition-all"
+                        className="group rounded-2xl border border-border/60 bg-card p-4 flex items-center gap-4 transition-all duration-300 hover:shadow-lg hover:shadow-primary/5 hover:-translate-y-0.5 hover:border-primary/30"
                       >
                         {c.thumbnail_url ? (
-                          <img src={c.thumbnail_url} alt={c.title} className="h-16 w-24 rounded-lg object-cover shrink-0" />
+                          <img src={c.thumbnail_url} alt={c.title} className="h-20 w-28 rounded-xl object-cover shrink-0 transition-transform duration-300 group-hover:scale-105" />
                         ) : (
-                          <div className="h-16 w-24 rounded-lg bg-secondary flex items-center justify-center shrink-0"><GraduationCap className="h-6 w-6 text-muted-foreground/30" /></div>
+                          <div className="h-20 w-28 rounded-xl bg-gradient-to-br from-secondary to-muted flex items-center justify-center shrink-0"><GraduationCap className="h-7 w-7 text-muted-foreground/30" /></div>
                         )}
                         <div className="flex-1 min-w-0">
-                          <p className="font-medium text-foreground truncate">{c.title}</p>
-                          <p className="text-xs text-muted-foreground">{c.creator_name}</p>
+                          <p className="font-semibold text-foreground truncate group-hover:text-primary transition-colors">{c.title}</p>
+                          <p className="text-xs text-muted-foreground mt-0.5">{c.creator_name}</p>
                           {enrollment?.is_completed ? (
-                            <span className="text-xs text-primary font-medium">✅ Completed</span>
+                            <span className="inline-flex items-center gap-1 mt-1.5 text-xs text-emerald-500 font-medium">
+                              <CheckCircle className="h-3.5 w-3.5" /> Completed
+                            </span>
                           ) : (
-                            <span className="text-xs text-primary font-medium">▶ Continue Learning</span>
+                            <span className="inline-flex items-center gap-1 mt-1.5 text-xs text-primary font-medium">
+                              <Play className="h-3.5 w-3.5" /> Continue Learning
+                            </span>
                           )}
                         </div>
+                        <ChevronRight className="h-5 w-5 text-muted-foreground shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
                       </Link>
                     );
                   })}
