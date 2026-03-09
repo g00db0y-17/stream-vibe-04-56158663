@@ -178,6 +178,7 @@ const ShortCard = ({ short, isActive }: { short: Short; isActive: boolean }) => 
   const [commentCount, setCommentCount] = useState(0);
   const [loadingComments, setLoadingComments] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
   const [showShareMenu, setShowShareMenu] = useState(false);
   const [progress, setProgress] = useState(0);
   const [showDesc, setShowDesc] = useState(false);
