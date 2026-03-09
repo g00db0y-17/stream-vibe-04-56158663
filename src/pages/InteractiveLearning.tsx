@@ -391,8 +391,8 @@ const InteractiveLearning = () => {
     const { data: mods } = await supabase.from("course_modules").select("*").eq("course_id", course.id).order("position");
     setFormModules(
       mods && mods.length > 0
-        ? mods.map((m: any) => ({ title: m.title, description: m.description || "", video_url: m.video_url || "" }))
-        : [{ title: "", description: "", video_url: "" }]
+        ? mods.map((m: any) => ({ title: m.title, description: m.description || "", video_url: m.video_url || "", video_type: (m.video_url && m.video_url.startsWith("storage://")) ? "upload" as const : "link" as const, video_file: null }))
+        : [{ title: "", description: "", video_url: "", video_type: "link" as const, video_file: null }]
     );
     setShowCreateModal(true);
   };
