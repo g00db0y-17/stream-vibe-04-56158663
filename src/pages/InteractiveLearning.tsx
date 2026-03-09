@@ -89,6 +89,8 @@ const InteractiveLearning = () => {
   const [tab, setTab] = useState<"browse" | "my-courses">("browse");
   const [liveSessions, setLiveSessions] = useState<LiveSession[]>([]);
   const [activeModuleVideo, setActiveModuleVideo] = useState<CourseModule | null>(null);
+  const [activeVideoSignedUrl, setActiveVideoSignedUrl] = useState<string | null>(null);
+  const [loadingSignedUrl, setLoadingSignedUrl] = useState(false);
   const [userDisplayName, setUserDisplayName] = useState<string>("");
   const [refundRequesting, setRefundRequesting] = useState(false);
   const [myRefundRequests, setMyRefundRequests] = useState<any[]>([]);
