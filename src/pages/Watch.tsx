@@ -52,8 +52,7 @@ const Watch = () => {
   const [dislikeCount, setDislikeCount] = useState(0);
   const [comment, setComment] = useState("");
   const [comments, setComments] = useState<DBComment[]>([]);
-  const [showReport, setShowReport] = useState(false);
-  const [reportReason, setReportReason] = useState("");
+  const [reportOpen, setReportOpen] = useState(false);
   const [relatedVideos, setRelatedVideos] = useState<Video[]>([]);
   const [subscriberCount, setSubscriberCount] = useState(0);
   const [isSubscribed, setIsSubscribed] = useState(false);
