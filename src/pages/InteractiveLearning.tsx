@@ -1176,18 +1176,26 @@ const InteractiveLearning = () => {
                   {myEnrolledCourses.map((c) => {
                     const enrollment = enrollments.find((e) => e.course_id === c.id);
                     return (
-                      <div key={c.id} onClick={() => openCourse(c)} className="rounded-xl border border-border bg-card p-4 flex items-center gap-3 cursor-pointer hover:shadow-sm transition-all">
+                      <Link
+                        key={c.id}
+                        to={`/learning/course/${c.id}`}
+                        className="rounded-xl border border-border bg-card p-4 flex items-center gap-3 hover:shadow-sm transition-all"
+                      >
                         {c.thumbnail_url ? (
-                          <img src={c.thumbnail_url} alt="" className="h-16 w-24 rounded-lg object-cover shrink-0" />
+                          <img src={c.thumbnail_url} alt={c.title} className="h-16 w-24 rounded-lg object-cover shrink-0" />
                         ) : (
                           <div className="h-16 w-24 rounded-lg bg-secondary flex items-center justify-center shrink-0"><GraduationCap className="h-6 w-6 text-muted-foreground/30" /></div>
                         )}
                         <div className="flex-1 min-w-0">
                           <p className="font-medium text-foreground truncate">{c.title}</p>
                           <p className="text-xs text-muted-foreground">{c.creator_name}</p>
-                          {enrollment?.is_completed && <span className="text-xs text-primary font-medium">✅ Completed</span>}
+                          {enrollment?.is_completed ? (
+                            <span className="text-xs text-primary font-medium">✅ Completed</span>
+                          ) : (
+                            <span className="text-xs text-primary font-medium">▶ Continue Learning</span>
+                          )}
                         </div>
-                      </div>
+                      </Link>
                     );
                   })}
                 </div>
