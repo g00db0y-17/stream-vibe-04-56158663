@@ -1739,9 +1739,14 @@ export type Database = {
       }
       courses: {
         Row: {
+          access_expires_at: string | null
           category: string
           created_at: string
           description: string | null
+          enable_assignments: boolean
+          enable_countdown: boolean
+          enable_quizzes: boolean
+          enable_resources: boolean
           enrolled_count: number | null
           enrollment_limit: number | null
           facebook_group_url: string | null
@@ -1755,9 +1760,14 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          access_expires_at?: string | null
           category?: string
           created_at?: string
           description?: string | null
+          enable_assignments?: boolean
+          enable_countdown?: boolean
+          enable_quizzes?: boolean
+          enable_resources?: boolean
           enrolled_count?: number | null
           enrollment_limit?: number | null
           facebook_group_url?: string | null
@@ -1771,9 +1781,14 @@ export type Database = {
           user_id: string
         }
         Update: {
+          access_expires_at?: string | null
           category?: string
           created_at?: string
           description?: string | null
+          enable_assignments?: boolean
+          enable_countdown?: boolean
+          enable_quizzes?: boolean
+          enable_resources?: boolean
           enrolled_count?: number | null
           enrollment_limit?: number | null
           facebook_group_url?: string | null

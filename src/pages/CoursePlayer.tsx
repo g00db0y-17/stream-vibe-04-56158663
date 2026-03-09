@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { ArrowLeft, CheckCircle, Play, Lock, BookOpen, FileText, Brain, Award, Upload, LinkIcon, Clock, Send, ChevronDown, ChevronRight, Loader2, SkipForward } from "lucide-react";
+import { ArrowLeft, CheckCircle, Play, Lock, BookOpen, FileText, Brain, Award, Clock, Loader2, SkipForward, Download, FolderOpen, Timer, AlertTriangle } from "lucide-react";
 import Layout from "@/components/Layout";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -29,12 +29,13 @@ const CoursePlayer = () => {
   const [submissions, setSubmissions] = useState<any[]>([]);
   const [quizzes, setQuizzes] = useState<any[]>([]);
   const [quizAttempts, setQuizAttempts] = useState<any[]>([]);
+  const [resources, setResources] = useState<any[]>([]);
   const [showAssignment, setShowAssignment] = useState<any>(null);
   const [submissionText, setSubmissionText] = useState("");
   const [submissionLink, setSubmissionLink] = useState("");
   const [submissionFile, setSubmissionFile] = useState<File | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [activeTab, setActiveTab] = useState<"lessons" | "assignments" | "quizzes">("lessons");
+  const [activeTab, setActiveTab] = useState<string>("lessons");
   const [showCertModal, setShowCertModal] = useState(false);
   const [certData, setCertData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -42,6 +43,12 @@ const CoursePlayer = () => {
   const [isOwner, setIsOwner] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const retryCountRef = useRef(0);
+
+  // Course settings
+  const enableResources = course?.enable_resources !== false;
+  const enableAssignments = course?.enable_assignments !== false;
+  const enableQuizzes = course?.enable_quizzes !== false;
+  const enableCountdown = course?.enable_countdown !== false;
 
   useEffect(() => {
     if (id && user) loadAll();
@@ -57,6 +64,13 @@ const CoursePlayer = () => {
 
     if (!courseData) { navigate(`/learning`); return; }
 
+    // Check access expiration
+    if (courseData.access_expires_at && new Date(courseData.access_expires_at) < new Date()) {
+      toast.error("Course access has expired.");
+      navigate(`/learning/course/${id}`);
+      return;
+    }
+
     const ownerCheck = courseData.user_id === user!.id;
     setIsOwner(ownerCheck);
     if (!enr && !ownerCheck) { navigate(`/learning/course/${id}`); return; }
@@ -68,12 +82,13 @@ const CoursePlayer = () => {
     let completedIds: string[] = [];
 
     if (enr) {
-      const [{ data: completions }, { data: assigns }, { data: subs }, { data: qz }, { data: attempts }] = await Promise.all([
+      const [{ data: completions }, { data: assigns }, { data: subs }, { data: qz }, { data: attempts }, { data: res }] = await Promise.all([
         supabase.from("module_completions").select("module_id").eq("enrollment_id", enr.id),
         supabase.from("course_assignments").select("*").eq("course_id", id!).order("created_at"),
         supabase.from("assignment_submissions").select("*").eq("user_id", user!.id),
         supabase.from("course_quizzes").select("*").eq("course_id", id!).eq("is_active", true),
         supabase.from("quiz_attempts").select("*").eq("user_id", user!.id),
+        supabase.from("course_resources").select("*").eq("course_id", id!).order("created_at"),
       ]);
       completedIds = completions?.map((c) => c.module_id) || [];
       setCompletedModuleIds(completedIds);
@@ -81,19 +96,24 @@ const CoursePlayer = () => {
       setSubmissions(subs || []);
       setQuizzes(qz || []);
       setQuizAttempts(attempts || []);
+      setResources(res || []);
     } else {
-      const [{ data: assigns }, { data: qz }] = await Promise.all([
+      const [{ data: assigns }, { data: qz }, { data: res }] = await Promise.all([
         supabase.from("course_assignments").select("*").eq("course_id", id!).order("created_at"),
         supabase.from("course_quizzes").select("*").eq("course_id", id!).eq("is_active", true),
+        supabase.from("course_resources").select("*").eq("course_id", id!).order("created_at"),
       ]);
       setAssignments(assigns || []);
       setQuizzes(qz || []);
+      setResources(res || []);
     }
 
-    // Find the first unlocked, uncompleted module to auto-select
     if (mods && mods.length > 0) {
-      const firstUnlocked = findResumeModule(mods, completedIds, ownerCheck);
-      // Use fetchSignedUrl directly instead of going through playModule to avoid stale state
+      const assigns = enableAssignments ? (assignments || []) : [];
+      const subs = submissions || [];
+      const qzs = enableQuizzes ? (quizzes || []) : [];
+      const atts = quizAttempts || [];
+      const firstUnlocked = findResumeModule(mods, completedIds, ownerCheck, assigns, subs, qzs, atts);
       setActiveModule(firstUnlocked);
       if (firstUnlocked.video_url?.startsWith("storage://")) {
         fetchSignedUrl(firstUnlocked);
@@ -102,29 +122,50 @@ const CoursePlayer = () => {
     setLoading(false);
   };
 
-  // Determine which module to resume from
-  const findResumeModule = (mods: any[], completed: string[], owner: boolean): any => {
+  const findResumeModule = (mods: any[], completed: string[], owner: boolean, assigns: any[], subs: any[], qzs: any[], attempts: any[]): any => {
     if (owner) return mods[0];
-    // Find first uncompleted module that is unlocked
     for (let i = 0; i < mods.length; i++) {
       if (!completed.includes(mods[i].id)) {
-        // Check if it's unlocked (first module or previous is completed)
-        if (i === 0 || completed.includes(mods[i - 1].id)) {
+        if (i === 0 || isLessonFullyCompleted(mods[i - 1].id, completed, assigns, subs, qzs, attempts)) {
           return mods[i];
         }
       }
     }
-    // All completed or fallback to first
     return mods[0];
+  };
+
+  // Check if a lesson is fully completed (module marked done + assignment submitted if exists + quiz passed if exists)
+  const isLessonFullyCompleted = (moduleId: string, completed: string[], assigns: any[], subs: any[], qzs: any[], attempts: any[]): boolean => {
+    if (!completed.includes(moduleId)) return false;
+
+    // Check if module has assignments that need submission
+    if (enableAssignments) {
+      const moduleAssignments = assigns.filter((a: any) => a.module_id === moduleId);
+      for (const a of moduleAssignments) {
+        const sub = subs.find((s: any) => s.assignment_id === a.id);
+        if (!sub) return false;
+      }
+    }
+
+    // Check if module has quizzes that need passing
+    if (enableQuizzes) {
+      const moduleQuizzes = qzs.filter((q: any) => q.module_id === moduleId);
+      for (const q of moduleQuizzes) {
+        const attempt = attempts.find((a: any) => a.quiz_id === q.id && a.passed);
+        if (!attempt) return false;
+      }
+    }
+
+    return true;
   };
 
   const isModuleUnlocked = useCallback((mod: any, index: number): boolean => {
     if (isOwner) return true;
     if (index === 0) return true;
-    // Previous module must be completed
     const prevMod = modules[index - 1];
-    return prevMod ? completedModuleIds.includes(prevMod.id) : true;
-  }, [isOwner, modules, completedModuleIds]);
+    if (!prevMod) return true;
+    return isLessonFullyCompleted(prevMod.id, completedModuleIds, assignments, submissions, quizzes, quizAttempts);
+  }, [isOwner, modules, completedModuleIds, assignments, submissions, quizzes, quizAttempts, enableAssignments, enableQuizzes]);
 
   const fetchSignedUrl = async (mod: any, retry = 0) => {
     setLoadingVideo(true);
@@ -139,35 +180,25 @@ const CoursePlayer = () => {
         setSignedUrl(res.data.url);
         setVideoError(false);
       } else {
-        // Auto-retry once
-        if (retry < 1) {
-          await fetchSignedUrl(mod, retry + 1);
-          return;
-        }
+        if (retry < 1) { await fetchSignedUrl(mod, retry + 1); return; }
         setVideoError(true);
       }
     } catch {
-      if (retry < 1) {
-        await fetchSignedUrl(mod, retry + 1);
-        return;
-      }
+      if (retry < 1) { await fetchSignedUrl(mod, retry + 1); return; }
       setVideoError(true);
     }
     setLoadingVideo(false);
   };
 
   const playModule = async (mod: any, index?: number) => {
-    // Check if locked
     const modIndex = index ?? modules.findIndex(m => m.id === mod.id);
     if (!isModuleUnlocked(mod, modIndex)) {
-      toast.error("Complete the previous lesson first to unlock this one.");
+      toast.error("Complete the previous lesson requirements first.");
       return;
     }
-
     setActiveModule(mod);
     setSignedUrl(null);
     setVideoError(false);
-
     if (mod.video_url?.startsWith("storage://")) {
       await fetchSignedUrl(mod);
     }
@@ -175,18 +206,13 @@ const CoursePlayer = () => {
 
   const handleVideoEnded = async () => {
     if (!activeModule || !enrollment) return;
-
-    // Auto-mark as complete when video ends
     if (!completedModuleIds.includes(activeModule.id)) {
       await markComplete(activeModule.id);
     }
-
-    // Auto-play next lesson
     if (autoPlayNext) {
       const currentIndex = modules.findIndex(m => m.id === activeModule.id);
       if (currentIndex < modules.length - 1) {
         const nextMod = modules[currentIndex + 1];
-        // The next module should now be unlocked since we just completed current
         setTimeout(() => playModule(nextMod, currentIndex + 1), 1000);
       }
     }
@@ -194,11 +220,11 @@ const CoursePlayer = () => {
 
   const markComplete = async (moduleId: string) => {
     if (!enrollment) return;
+    if (completedModuleIds.includes(moduleId)) return;
     await supabase.from("module_completions").insert({ enrollment_id: enrollment.id, module_id: moduleId });
     const newCompleted = [...completedModuleIds, moduleId];
     setCompletedModuleIds(newCompleted);
     toast.success("Lesson completed! ✓");
-
     if (newCompleted.length === modules.length && modules.length > 0) {
       await supabase.from("course_enrollments").update({ is_completed: true, completed_at: new Date().toISOString() }).eq("id", enrollment.id);
       setEnrollment({ ...enrollment, is_completed: true });
@@ -222,8 +248,14 @@ const CoursePlayer = () => {
     setSubmitting(true);
     let fileUrl = null;
     if (submissionFile) {
-      const ext = submissionFile.name.split(".").pop();
-      const path = `${user.id}/${Date.now()}.${ext}`;
+      const allowedTypes = [".pdf", ".docx", ".zip", ".doc"];
+      const ext = "." + (submissionFile.name.split(".").pop()?.toLowerCase() || "");
+      if (!allowedTypes.includes(ext)) {
+        toast.error("Only PDF, DOCX, ZIP files are allowed.");
+        setSubmitting(false);
+        return;
+      }
+      const path = `${user.id}/${Date.now()}${ext}`;
       const { error } = await supabase.storage.from("assignment-files").upload(path, submissionFile);
       if (!error) {
         const { data } = supabase.storage.from("assignment-files").getPublicUrl(path);
@@ -254,7 +286,7 @@ const CoursePlayer = () => {
   const viewCertificate = async () => {
     if (!id) return;
     const { data, error } = await supabase.rpc("ensure_course_certificate", { _course_id: id });
-    if (error) { toast.error("Failed to load certificate"); return; }
+    if (error) { toast.error(error.message || "Failed to load certificate"); return; }
     setCertData(data);
     setShowCertModal(true);
   };
@@ -294,6 +326,20 @@ const CoursePlayer = () => {
   const progress = modules.length > 0 ? Math.round((completedModuleIds.length / modules.length) * 100) : 0;
   const allCompleted = modules.length > 0 && completedModuleIds.length === modules.length;
 
+  // Get lesson-specific data
+  const activeModuleAssignments = activeModule ? assignments.filter(a => a.module_id === activeModule.id) : [];
+  const activeModuleQuizzes = activeModule ? quizzes.filter(q => (q as any).module_id === activeModule.id) : [];
+  const activeModuleResources = activeModule ? resources.filter(r => r.module_id === activeModule.id) : [];
+  const courseResources = resources.filter(r => !r.module_id);
+
+  // Build available tabs
+  const availableTabs: { key: string; label: string; icon: any }[] = [
+    { key: "lessons", label: "Lessons", icon: BookOpen },
+  ];
+  if (enableResources && resources.length > 0) availableTabs.push({ key: "resources", label: "Resources", icon: FolderOpen });
+  if (enableAssignments && assignments.length > 0) availableTabs.push({ key: "assignments", label: "Assignments", icon: FileText });
+  if (enableQuizzes && quizzes.length > 0) availableTabs.push({ key: "quizzes", label: "Quizzes", icon: Brain });
+
   if (loading) return (
     <Layout>
       <div className="flex flex-col items-center justify-center min-h-[60vh] gap-3">
@@ -305,22 +351,29 @@ const CoursePlayer = () => {
 
   return (
     <Layout>
-      <div className="mx-auto max-w-7xl px-4 py-4">
+      <div className="mx-auto max-w-7xl px-3 sm:px-4 py-4">
         {/* Header */}
         <div className="flex items-center gap-3 mb-4">
-          <Link to={`/learning/course/${id}`} className="rounded-full p-2 hover:bg-secondary transition-colors">
+          <Link to={`/learning/course/${id}`} className="rounded-full p-2 hover:bg-secondary transition-colors shrink-0">
             <ArrowLeft className="h-4 w-4" />
           </Link>
-          <h1 className="text-lg font-bold text-foreground truncate">{course?.title}</h1>
-          <div className="ml-auto flex items-center gap-3">
-            <span className="text-sm text-muted-foreground hidden sm:inline">{progress}%</span>
+          <h1 className="text-base sm:text-lg font-bold text-foreground truncate">{course?.title}</h1>
+          <div className="ml-auto flex items-center gap-2 sm:gap-3 shrink-0">
+            <span className="text-xs sm:text-sm text-muted-foreground">{progress}%</span>
             {allCompleted && enrollment && (
-              <Button size="sm" className="gap-1.5 bg-gradient-to-r from-amber-500 to-amber-600 text-white hover:from-amber-600 hover:to-amber-700" onClick={viewCertificate}>
-                <Award className="h-4 w-4" /> Get Certificate
+              <Button size="sm" className="gap-1.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white" onClick={viewCertificate}>
+                <Award className="h-4 w-4" /> <span className="hidden sm:inline">Get Certificate</span>
               </Button>
             )}
           </div>
         </div>
+
+        {/* Access Expiry Countdown */}
+        {enableCountdown && course?.access_expires_at && (
+          <div className="mb-3">
+            <CountdownBanner label="Course access expires in" targetDate={course.access_expires_at} variant="warning" />
+          </div>
+        )}
 
         {/* Progress Bar */}
         <div className="relative mb-4">
@@ -340,47 +393,18 @@ const CoursePlayer = () => {
                     activeModule.video_url.startsWith("storage://") ? (
                       loadingVideo ? (
                         <div className="flex flex-col items-center justify-center h-full gap-3 text-muted-foreground">
-                          <div className="relative">
-                            <div className="h-12 w-12 rounded-full border-4 border-primary/20" />
-                            <Loader2 className="h-12 w-12 animate-spin text-primary absolute inset-0" />
-                          </div>
+                          <Loader2 className="h-12 w-12 animate-spin text-primary" />
                           <span className="text-sm">Loading video...</span>
                         </div>
                       ) : videoError ? (
                         <div className="flex flex-col items-center justify-center h-full gap-3 text-destructive">
-                          <div className="h-16 w-16 rounded-full bg-destructive/10 flex items-center justify-center">
-                            <BookOpen className="h-8 w-8" />
-                          </div>
+                          <AlertTriangle className="h-10 w-10" />
                           <span className="text-sm font-medium">Failed to load video</span>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => activeModule && fetchSignedUrl(activeModule)}
-                            className="text-xs"
-                          >
-                            Try again
-                          </Button>
+                          <Button variant="outline" size="sm" onClick={() => activeModule && fetchSignedUrl(activeModule)}>Try again</Button>
                         </div>
                       ) : signedUrl ? (
-                        <video
-                          ref={videoRef}
-                          key={signedUrl}
-                          src={signedUrl}
-                          className="w-full h-full object-contain"
-                          controls
-                          autoPlay
-                          controlsList="nodownload"
-                          onContextMenu={(e) => e.preventDefault()}
-                          onEnded={handleVideoEnded}
-                          onError={() => {
-                            // Auto-retry once on playback error
-                            if (retryCountRef.current < 2) {
-                              fetchSignedUrl(activeModule, retryCountRef.current + 1);
-                            } else {
-                              setVideoError(true);
-                              setLoadingVideo(false);
-                            }
-                          }}
+                        <video ref={videoRef} key={signedUrl} src={signedUrl} className="w-full h-full object-contain" controls autoPlay controlsList="nodownload" onContextMenu={(e) => e.preventDefault()} onEnded={handleVideoEnded}
+                          onError={() => { if (retryCountRef.current < 2) fetchSignedUrl(activeModule, retryCountRef.current + 1); else { setVideoError(true); setLoadingVideo(false); } }}
                         />
                       ) : (
                         <div className="flex flex-col items-center justify-center h-full gap-3 text-muted-foreground">
@@ -389,18 +413,11 @@ const CoursePlayer = () => {
                         </div>
                       )
                     ) : (
-                      <iframe
-                        src={activeModule.video_url.replace("watch?v=", "embed/").replace("youtu.be/", "youtube.com/embed/")}
-                        className="w-full h-full"
-                        allowFullScreen
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      />
+                      <iframe src={activeModule.video_url.replace("watch?v=", "embed/").replace("youtu.be/", "youtube.com/embed/")} className="w-full h-full" allowFullScreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" />
                     )
                   ) : (
                     <div className="flex flex-col items-center justify-center h-full text-muted-foreground gap-3">
-                      <div className="h-20 w-20 rounded-full bg-secondary/50 flex items-center justify-center">
-                        <BookOpen className="h-10 w-10" />
-                      </div>
+                      <BookOpen className="h-12 w-12" />
                       <p className="text-sm">Select a lesson to start</p>
                     </div>
                   )}
@@ -410,13 +427,13 @@ const CoursePlayer = () => {
 
             {/* Lesson Info & Controls */}
             {activeModule && (
-              <div className="mt-4 p-5 rounded-2xl border border-border bg-card shadow-sm">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex-1">
+              <div className="mt-4 p-4 sm:p-5 rounded-2xl border border-border bg-card shadow-sm space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                  <div className="flex-1 min-w-0">
                     <h2 className="font-bold text-lg text-foreground">{activeModule.title}</h2>
-                    {activeModule.description && <p className="text-sm text-muted-foreground mt-2">{activeModule.description}</p>}
+                    {activeModule.description && <p className="text-sm text-muted-foreground mt-1">{activeModule.description}</p>}
                   </div>
-                  <div className="flex items-center gap-3 shrink-0">
+                  <div className="flex items-center gap-2 shrink-0">
                     {enrollment && !completedModuleIds.includes(activeModule.id) && (
                       <Button size="sm" variant="outline" className="gap-1.5" onClick={() => toggleComplete(activeModule.id)}>
                         <CheckCircle className="h-4 w-4" /> Mark Complete
@@ -429,8 +446,97 @@ const CoursePlayer = () => {
                     )}
                   </div>
                 </div>
+
+                {/* Lesson-level resources */}
+                {enableResources && activeModuleResources.length > 0 && (
+                  <div className="border-t border-border pt-3">
+                    <h3 className="text-xs font-semibold text-muted-foreground uppercase mb-2 flex items-center gap-1.5">
+                      <FolderOpen className="h-3.5 w-3.5" /> Lesson Resources
+                    </h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {activeModuleResources.map((r: any) => (
+                        <a key={r.id} href={r.resource_url} target="_blank" rel="noopener noreferrer"
+                          className="flex items-center gap-2 rounded-lg border border-border p-2.5 hover:bg-secondary/50 transition-colors">
+                          <Download className="h-4 w-4 text-primary shrink-0" />
+                          <div className="flex-1 min-w-0">
+                            <p className="text-xs font-medium text-foreground truncate">{r.name}</p>
+                            {r.resource_type && <p className="text-[10px] text-muted-foreground uppercase">{r.resource_type}</p>}
+                          </div>
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Lesson-level assignments status */}
+                {enableAssignments && activeModuleAssignments.length > 0 && (
+                  <div className="border-t border-border pt-3">
+                    <h3 className="text-xs font-semibold text-muted-foreground uppercase mb-2 flex items-center gap-1.5">
+                      <FileText className="h-3.5 w-3.5" /> Lesson Assignments
+                    </h3>
+                    {activeModuleAssignments.map((a: any) => {
+                      const sub = submissions.find(s => s.assignment_id === a.id);
+                      const deadline = a.end_time ? new Date(a.end_time) : null;
+                      const isPast = deadline && deadline < new Date();
+                      return (
+                        <div key={a.id} className="flex items-center justify-between rounded-lg border border-border p-2.5 mb-1.5">
+                          <div className="flex-1 min-w-0">
+                            <p className="text-xs font-medium text-foreground">{a.title}</p>
+                            {enableCountdown && deadline && !isPast && <CountdownInline targetDate={deadline.toISOString()} />}
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0">
+                            {sub ? (
+                              <Badge variant={sub.status === "graded" ? "default" : "secondary"} className="text-xs">
+                                {sub.status === "graded" ? `${sub.marks_obtained}/${a.total_marks}` : "Submitted"}
+                              </Badge>
+                            ) : !isPast ? (
+                              <Button size="sm" variant="outline" className="text-xs h-7" onClick={() => setShowAssignment(a)}>Submit</Button>
+                            ) : (
+                              <Badge variant="outline" className="text-xs">Missed</Badge>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {/* Lesson-level quizzes status */}
+                {enableQuizzes && activeModuleQuizzes.length > 0 && (
+                  <div className="border-t border-border pt-3">
+                    <h3 className="text-xs font-semibold text-muted-foreground uppercase mb-2 flex items-center gap-1.5">
+                      <Brain className="h-3.5 w-3.5" /> Lesson Quizzes
+                    </h3>
+                    {activeModuleQuizzes.map((q: any) => {
+                      const attempt = quizAttempts.find(a => a.quiz_id === q.id);
+                      return (
+                        <div key={q.id} className="flex items-center justify-between rounded-lg border border-border p-2.5 mb-1.5">
+                          <div className="flex-1 min-w-0">
+                            <p className="text-xs font-medium text-foreground">{q.title}</p>
+                            {enableCountdown && q.time_limit_minutes && <p className="text-[10px] text-muted-foreground"><Timer className="h-3 w-3 inline mr-0.5" />{q.time_limit_minutes} min limit</p>}
+                          </div>
+                          {attempt ? (
+                            <Badge variant={attempt.passed ? "default" : "destructive"} className="text-xs">
+                              {attempt.passed ? `Passed (${attempt.percentage}%)` : `Failed (${attempt.percentage}%)`}
+                            </Badge>
+                          ) : (
+                            <Link to={`/learning/course/${id}/quiz/${q.id}`}>
+                              <Button size="sm" variant="outline" className="text-xs h-7 gap-1"><Brain className="h-3 w-3" /> Start</Button>
+                            </Link>
+                          )}
+                          {attempt && !attempt.passed && (
+                            <Link to={`/learning/course/${id}/quiz/${q.id}`} className="ml-1">
+                              <Button size="sm" variant="ghost" className="text-xs h-7">Retry</Button>
+                            </Link>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
                 {/* Auto-play toggle */}
-                <div className="flex items-center gap-2 mt-3 pt-3 border-t border-border">
+                <div className="flex items-center gap-2 pt-2 border-t border-border">
                   <SkipForward className="h-3.5 w-3.5 text-muted-foreground" />
                   <span className="text-xs text-muted-foreground">Auto-play next lesson</span>
                   <Switch checked={autoPlayNext} onCheckedChange={setAutoPlayNext} className="ml-auto" />
@@ -441,11 +547,11 @@ const CoursePlayer = () => {
 
           {/* Sidebar */}
           <div className="rounded-xl border border-border bg-card overflow-hidden">
-            <div className="flex border-b border-border">
-              {(["lessons", "assignments", "quizzes"] as const).map((t) => (
-                <button key={t} onClick={() => setActiveTab(t)}
-                  className={`flex-1 px-3 py-2.5 text-xs font-medium capitalize transition-colors ${activeTab === t ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>
-                  {t}
+            <div className="flex border-b border-border overflow-x-auto">
+              {availableTabs.map((t) => (
+                <button key={t.key} onClick={() => setActiveTab(t.key)}
+                  className={`flex-1 px-2 sm:px-3 py-2.5 text-[10px] sm:text-xs font-medium capitalize transition-colors whitespace-nowrap ${activeTab === t.key ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+                  {t.label}
                 </button>
               ))}
             </div>
@@ -457,50 +563,76 @@ const CoursePlayer = () => {
                     const done = completedModuleIds.includes(mod.id);
                     const isActive = activeModule?.id === mod.id;
                     const unlocked = isModuleUnlocked(mod, i);
+                    const hasAssignment = enableAssignments && assignments.some(a => a.module_id === mod.id);
+                    const hasQuiz = enableQuizzes && quizzes.some((q: any) => q.module_id === mod.id);
+                    const hasResource = enableResources && resources.some(r => r.module_id === mod.id);
 
                     return (
-                      <div
-                        key={mod.id}
-                        className={`flex items-center gap-2 rounded-lg p-2.5 transition-all ${
-                          isActive
-                            ? "bg-primary/10 border border-primary/30 shadow-sm"
-                            : unlocked
-                              ? "hover:bg-secondary cursor-pointer"
-                              : "opacity-50 cursor-not-allowed"
-                        }`}
-                        onClick={() => unlocked && playModule(mod, i)}
-                      >
+                      <div key={mod.id}
+                        className={`flex items-center gap-2 rounded-lg p-2.5 transition-all ${isActive ? "bg-primary/10 border border-primary/30 shadow-sm" : unlocked ? "hover:bg-secondary cursor-pointer" : "opacity-50 cursor-not-allowed"}`}
+                        onClick={() => unlocked && playModule(mod, i)}>
                         <div className="shrink-0">
-                          {done ? (
-                            <CheckCircle className="h-4 w-4 text-emerald-500" />
-                          ) : !unlocked ? (
-                            <Lock className="h-4 w-4 text-muted-foreground" />
-                          ) : isActive ? (
-                            <div className="h-4 w-4 rounded-full border-2 border-primary bg-primary/20 flex items-center justify-center">
-                              <div className="h-1.5 w-1.5 rounded-full bg-primary" />
-                            </div>
-                          ) : (
-                            <Play className="h-4 w-4 text-muted-foreground" />
-                          )}
+                          {done ? <CheckCircle className="h-4 w-4 text-emerald-500" />
+                            : !unlocked ? <Lock className="h-4 w-4 text-muted-foreground" />
+                            : isActive ? <div className="h-4 w-4 rounded-full border-2 border-primary bg-primary/20 flex items-center justify-center"><div className="h-1.5 w-1.5 rounded-full bg-primary" /></div>
+                            : <Play className="h-4 w-4 text-muted-foreground" />}
                         </div>
                         <div className="flex-1 min-w-0">
                           <p className={`text-xs truncate ${done ? "text-emerald-500" : isActive ? "text-primary font-medium" : "text-foreground"}`}>
                             {i + 1}. {mod.title}
                           </p>
-                          {mod.duration && <p className="text-[10px] text-muted-foreground">{mod.duration}</p>}
+                          <div className="flex items-center gap-1.5 mt-0.5">
+                            {mod.duration && <span className="text-[10px] text-muted-foreground">{mod.duration}</span>}
+                            {hasAssignment && <FileText className="h-2.5 w-2.5 text-muted-foreground" />}
+                            {hasQuiz && <Brain className="h-2.5 w-2.5 text-muted-foreground" />}
+                            {hasResource && <FolderOpen className="h-2.5 w-2.5 text-muted-foreground" />}
+                          </div>
                         </div>
-                        {enrollment && unlocked && !done && (
-                          <button
-                            onClick={(e) => { e.stopPropagation(); toggleComplete(mod.id); }}
-                            className="shrink-0 opacity-0 group-hover:opacity-100 hover:text-primary"
-                            title="Mark as complete"
-                          >
-                            <CheckCircle className="h-3.5 w-3.5 text-muted-foreground hover:text-primary" />
-                          </button>
-                        )}
                       </div>
                     );
                   })}
+                </div>
+              )}
+
+              {activeTab === "resources" && (
+                <div className="p-2 space-y-1">
+                  {courseResources.length > 0 && (
+                    <div className="mb-2">
+                      <p className="text-[10px] font-semibold text-muted-foreground uppercase px-2 mb-1">Course Resources</p>
+                      {courseResources.map((r: any) => (
+                        <a key={r.id} href={r.resource_url} target="_blank" rel="noopener noreferrer"
+                          className="flex items-center gap-2 rounded-lg border border-border p-2.5 mb-1 hover:bg-secondary/50 transition-colors">
+                          <Download className="h-4 w-4 text-primary shrink-0" />
+                          <div className="flex-1 min-w-0">
+                            <p className="text-xs font-medium text-foreground truncate">{r.name}</p>
+                            {r.resource_type && <p className="text-[10px] text-muted-foreground uppercase">{r.resource_type}</p>}
+                          </div>
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                  {resources.filter(r => r.module_id).length > 0 && (
+                    <div>
+                      <p className="text-[10px] font-semibold text-muted-foreground uppercase px-2 mb-1">Lesson Resources</p>
+                      {modules.map(mod => {
+                        const modResources = resources.filter(r => r.module_id === mod.id);
+                        if (modResources.length === 0) return null;
+                        return (
+                          <div key={mod.id} className="mb-2">
+                            <p className="text-[10px] text-muted-foreground px-2">{mod.title}</p>
+                            {modResources.map((r: any) => (
+                              <a key={r.id} href={r.resource_url} target="_blank" rel="noopener noreferrer"
+                                className="flex items-center gap-2 rounded-lg border border-border p-2 mb-0.5 hover:bg-secondary/50 transition-colors">
+                                <Download className="h-3.5 w-3.5 text-primary shrink-0" />
+                                <p className="text-xs text-foreground truncate flex-1">{r.name}</p>
+                              </a>
+                            ))}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                  {resources.length === 0 && <p className="text-xs text-muted-foreground p-4 text-center">No resources</p>}
                 </div>
               )}
 
@@ -512,11 +644,13 @@ const CoursePlayer = () => {
                     const sub = submissions.find((s) => s.assignment_id === a.id);
                     const deadline = a.end_time ? new Date(a.end_time) : null;
                     const isPast = deadline && deadline < new Date();
+                    const relatedMod = modules.find(m => m.id === a.module_id);
                     return (
                       <div key={a.id} className="rounded-lg border border-border p-3">
                         <p className="text-sm font-medium text-foreground">{a.title}</p>
+                        {relatedMod && <p className="text-[10px] text-muted-foreground">📖 {relatedMod.title}</p>}
                         {a.description && <p className="text-xs text-muted-foreground mt-0.5">{a.description}</p>}
-                        {deadline && <AssignmentCountdown deadline={deadline.toISOString()} />}
+                        {enableCountdown && deadline && <AssignmentCountdown deadline={deadline.toISOString()} />}
                         <div className="flex items-center gap-2 mt-2">
                           <Badge variant={sub?.status === "graded" ? "default" : sub ? "secondary" : "outline"} className="text-xs">
                             {sub?.status === "graded" ? `${sub.marks_obtained}/${a.total_marks}` : sub ? "Submitted" : isPast ? "Missed" : "Pending"}
@@ -538,10 +672,12 @@ const CoursePlayer = () => {
                     <p className="text-xs text-muted-foreground p-4 text-center">No quizzes</p>
                   ) : quizzes.map((q) => {
                     const attempt = quizAttempts.find((a) => a.quiz_id === q.id);
+                    const relatedMod = modules.find(m => m.id === (q as any).module_id);
                     return (
                       <div key={q.id} className="rounded-lg border border-border p-3">
                         <p className="text-sm font-medium text-foreground">{q.title}</p>
-                        {q.time_limit_minutes && <p className="text-xs text-muted-foreground">{q.time_limit_minutes} min limit</p>}
+                        {relatedMod && <p className="text-[10px] text-muted-foreground">📖 {relatedMod.title}</p>}
+                        {enableCountdown && q.time_limit_minutes && <p className="text-xs text-muted-foreground"><Timer className="h-3 w-3 inline mr-0.5" />{q.time_limit_minutes} min limit</p>}
                         <div className="flex items-center gap-2 mt-2">
                           {attempt ? (
                             <Badge variant={attempt.passed ? "default" : "destructive"} className="text-xs">
@@ -583,8 +719,8 @@ const CoursePlayer = () => {
               <Input value={submissionLink} onChange={(e) => setSubmissionLink(e.target.value)} placeholder="https://..." className="mt-1" />
             </div>
             <div>
-              <label className="text-sm font-medium text-foreground">Upload File (optional)</label>
-              <Input type="file" onChange={(e) => setSubmissionFile(e.target.files?.[0] || null)} className="mt-1" />
+              <label className="text-sm font-medium text-foreground">Upload File (PDF, DOCX, ZIP)</label>
+              <Input type="file" accept=".pdf,.docx,.doc,.zip" onChange={(e) => setSubmissionFile(e.target.files?.[0] || null)} className="mt-1" />
             </div>
             <Button className="w-full" onClick={submitAssignment} disabled={submitting}>
               {submitting ? "Submitting..." : "Submit Assignment"}
@@ -613,6 +749,55 @@ const CoursePlayer = () => {
       </Dialog>
     </Layout>
   );
+};
+
+// Countdown components
+const CountdownBanner = ({ label, targetDate, variant = "info" }: { label: string; targetDate: string; variant?: "info" | "warning" }) => {
+  const [timeLeft, setTimeLeft] = useState("");
+
+  useEffect(() => {
+    const update = () => {
+      const diff = new Date(targetDate).getTime() - Date.now();
+      if (diff <= 0) { setTimeLeft("Expired"); return; }
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      setTimeLeft(d > 0 ? `${d}d ${h}h ${m}m` : `${h}h ${m}m ${s}s`);
+    };
+    update();
+    const timer = setInterval(update, 1000);
+    return () => clearInterval(timer);
+  }, [targetDate]);
+
+  if (!timeLeft || timeLeft === "Expired") return null;
+
+  return (
+    <div className={`flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium ${variant === "warning" ? "bg-amber-500/10 text-amber-600 border border-amber-500/20" : "bg-primary/10 text-primary border border-primary/20"}`}>
+      <Timer className="h-3.5 w-3.5" />
+      <span>{label}: {timeLeft}</span>
+    </div>
+  );
+};
+
+const CountdownInline = ({ targetDate }: { targetDate: string }) => {
+  const [timeLeft, setTimeLeft] = useState("");
+
+  useEffect(() => {
+    const update = () => {
+      const diff = new Date(targetDate).getTime() - Date.now();
+      if (diff <= 0) { setTimeLeft("Deadline passed"); return; }
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      setTimeLeft(d > 0 ? `Due in ${d}d ${h}h` : `Due in ${h}h ${m}m`);
+    };
+    update();
+    const timer = setInterval(update, 60000);
+    return () => clearInterval(timer);
+  }, [targetDate]);
+
+  return <p className="text-[10px] text-amber-500 flex items-center gap-0.5"><Clock className="h-2.5 w-2.5" /> {timeLeft}</p>;
 };
 
 const AssignmentCountdown = ({ deadline }: { deadline: string }) => {

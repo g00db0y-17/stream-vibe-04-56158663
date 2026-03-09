@@ -132,7 +132,12 @@ const InteractiveLearning = () => {
   const [formModules, setFormModules] = useState<{ title: string; description: string; video_url: string; video_type: "link" | "upload"; video_file: File | null }[]>([
     { title: "", description: "", video_url: "", video_type: "link", video_file: null },
   ]);
+  const [formEnableResources, setFormEnableResources] = useState(true);
+  const [formEnableAssignments, setFormEnableAssignments] = useState(true);
+  const [formEnableQuizzes, setFormEnableQuizzes] = useState(true);
+  const [formEnableCountdown, setFormEnableCountdown] = useState(true);
   const [saving, setSaving] = useState(false);
+
 
   // Live session form
   const [showAddSession, setShowAddSession] = useState(false);
@@ -444,6 +449,8 @@ const InteractiveLearning = () => {
     setFormTitle(""); setFormDesc(""); setFormCategory("General"); setFormIsFree(true);
     setFormPrice("0"); setFormThumbnail(null); setFormThumbnailPreview(null);
     setFormFacebookGroup("");
+    setFormEnableResources(true); setFormEnableAssignments(true);
+    setFormEnableQuizzes(true); setFormEnableCountdown(true);
     setFormModules([{ title: "", description: "", video_url: "", video_type: "link", video_file: null }]);
     setEditingCourse(null);
   };
@@ -459,6 +466,10 @@ const InteractiveLearning = () => {
     setFormPrice(String(course.price));
     setFormThumbnailPreview(course.thumbnail_url);
     setFormFacebookGroup(course.facebook_group_url || "");
+    setFormEnableResources((course as any).enable_resources !== false);
+    setFormEnableAssignments((course as any).enable_assignments !== false);
+    setFormEnableQuizzes((course as any).enable_quizzes !== false);
+    setFormEnableCountdown((course as any).enable_countdown !== false);
 
     const { data: mods } = await supabase.from("course_modules").select("*").eq("course_id", course.id).order("position");
     setFormModules(
@@ -525,7 +536,9 @@ const InteractiveLearning = () => {
         title: formTitle, description: formDesc, category: formCategory,
         is_free: formIsFree, price: formIsFree ? 0 : Number(formPrice),
         thumbnail_url: thumbnailUrl, facebook_group_url: formFacebookGroup || null,
-      }).eq("id", editingCourse.id);
+        enable_resources: formEnableResources, enable_assignments: formEnableAssignments,
+        enable_quizzes: formEnableQuizzes, enable_countdown: formEnableCountdown,
+      } as any).eq("id", editingCourse.id);
 
       await supabase.from("course_modules").delete().eq("course_id", editingCourse.id);
       const moduleInserts = processedModules.map((m) => ({ course_id: editingCourse.id, ...m }));
@@ -536,7 +549,9 @@ const InteractiveLearning = () => {
         user_id: user.id, title: formTitle, description: formDesc, category: formCategory,
         is_free: formIsFree, price: formIsFree ? 0 : Number(formPrice),
         thumbnail_url: thumbnailUrl, facebook_group_url: formFacebookGroup || null,
-      }).select().single();
+        enable_resources: formEnableResources, enable_assignments: formEnableAssignments,
+        enable_quizzes: formEnableQuizzes, enable_countdown: formEnableCountdown,
+      } as any).select().single();
       if (error || !newCourse) { toast.error("Failed to create course"); setSaving(false); return; }
 
       const moduleInserts = processedModules.map((m) => ({ course_id: newCourse.id, ...m }));
@@ -1333,7 +1348,30 @@ const InteractiveLearning = () => {
                 <Input value={formFacebookGroup} onChange={(e) => setFormFacebookGroup(e.target.value)} placeholder="https://facebook.com/groups/..." className="mt-1" />
               </div>
 
-              {/* Pricing */}
+              {/* Course Settings */}
+              <div className="rounded-lg border border-border p-3 space-y-2.5">
+                <label className="text-sm font-medium text-foreground">Course Settings</label>
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="flex items-center justify-between gap-2 rounded-lg bg-secondary/30 p-2.5">
+                    <span className="text-xs text-foreground">Resources</span>
+                    <Switch checked={formEnableResources} onCheckedChange={setFormEnableResources} />
+                  </div>
+                  <div className="flex items-center justify-between gap-2 rounded-lg bg-secondary/30 p-2.5">
+                    <span className="text-xs text-foreground">Assignments</span>
+                    <Switch checked={formEnableAssignments} onCheckedChange={setFormEnableAssignments} />
+                  </div>
+                  <div className="flex items-center justify-between gap-2 rounded-lg bg-secondary/30 p-2.5">
+                    <span className="text-xs text-foreground">Quizzes</span>
+                    <Switch checked={formEnableQuizzes} onCheckedChange={setFormEnableQuizzes} />
+                  </div>
+                  <div className="flex items-center justify-between gap-2 rounded-lg bg-secondary/30 p-2.5">
+                    <span className="text-xs text-foreground">Countdown</span>
+                    <Switch checked={formEnableCountdown} onCheckedChange={setFormEnableCountdown} />
+                  </div>
+                </div>
+              </div>
+
+
               <div className="flex items-center gap-4">
                 <div className="flex items-center gap-2">
                   <Switch checked={formIsFree} onCheckedChange={setFormIsFree} />
