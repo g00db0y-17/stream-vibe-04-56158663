@@ -536,7 +536,9 @@ const InteractiveLearning = () => {
         title: formTitle, description: formDesc, category: formCategory,
         is_free: formIsFree, price: formIsFree ? 0 : Number(formPrice),
         thumbnail_url: thumbnailUrl, facebook_group_url: formFacebookGroup || null,
-      }).eq("id", editingCourse.id);
+        enable_resources: formEnableResources, enable_assignments: formEnableAssignments,
+        enable_quizzes: formEnableQuizzes, enable_countdown: formEnableCountdown,
+      } as any).eq("id", editingCourse.id);
 
       await supabase.from("course_modules").delete().eq("course_id", editingCourse.id);
       const moduleInserts = processedModules.map((m) => ({ course_id: editingCourse.id, ...m }));
