@@ -60,8 +60,10 @@ const CoursePlayer = () => {
   // Reset watch progress when active module changes
   useEffect(() => {
     setWatchPercent(0);
-    setCanMarkComplete(false);
     maxWatchedRef.current = 0;
+    // For iframe/YouTube videos, we can't track progress, so enable mark complete immediately
+    const isIframe = activeModule?.video_url && !activeModule.video_url.startsWith("storage://");
+    setCanMarkComplete(!!isIframe);
   }, [activeModule?.id]);
 
   const loadAll = async () => {
