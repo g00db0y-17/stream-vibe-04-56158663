@@ -111,6 +111,12 @@ import AdminCreatorFeatures from "./pages/admin/AdminCreatorFeatures";
 import MoodFeed from "./pages/MoodFeed";
 import Marketplace from "./pages/Marketplace";
 import InteractiveLearning from "./pages/InteractiveLearning";
+import Courses from "./pages/Courses";
+import CourseDetail from "./pages/CourseDetail";
+import CoursePlayer from "./pages/CoursePlayer";
+import CourseQuiz from "./pages/CourseQuiz";
+import VerifyCertificate from "./pages/VerifyCertificate";
+import MyLearning from "./pages/MyLearning";
 import CollaborationStudio from "./pages/CollaborationStudio";
 import FanMembership from "./pages/FanMembership";
 import StudioIdeas from "./pages/studio/StudioIdeas";
@@ -213,6 +219,12 @@ const App = () => (
             <Route path="/mood-feed" element={<MoodFeed />} />
             <Route path="/marketplace" element={<Marketplace />} />
             <Route path="/learning" element={<InteractiveLearning />} />
+            <Route path="/courses" element={<Courses />} />
+            <Route path="/courses/:id" element={<CourseDetail />} />
+            <Route path="/courses/:id/learn" element={<CoursePlayer />} />
+            <Route path="/courses/:id/quiz/:quizId" element={<CourseQuiz />} />
+            <Route path="/verify-certificate" element={<VerifyCertificate />} />
+            <Route path="/my-learning" element={<MyLearning />} />
             <Route path="/collaboration" element={<CollaborationStudio />} />
             <Route path="/membership" element={<FanMembership />} />
             <Route path="/search" element={<AdvancedSearch />} />
