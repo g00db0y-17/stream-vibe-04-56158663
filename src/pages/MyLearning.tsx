@@ -138,7 +138,7 @@ const MyLearning = () => {
               <div className="text-center py-12">
                 <BookOpen className="mx-auto h-10 w-10 text-muted-foreground mb-3" />
                 <p className="text-muted-foreground">No courses enrolled yet</p>
-                <Link to="/courses"><Button className="mt-3">Browse Courses</Button></Link>
+                <Link to="/learning"><Button className="mt-3">Browse Courses</Button></Link>
               </div>
             ) : enrollments.map((e) => {
               const course = courses[e.course_id];
