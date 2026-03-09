@@ -57,7 +57,10 @@ const Index = () => {
   const [hasMore, setHasMore] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [profileMap, setProfileMap] = useState<Record<string, any>>({});
+  const [heroIndex, setHeroIndex] = useState(0);
+  const [heroMuted, setHeroMuted] = useState(true);
   const observerRef = useRef<IntersectionObserver | null>(null);
+  const heroIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const { user } = useAuth();
   const { recommendedIds, loading: recsLoading, enabled: recsEnabled } = useAIRecommendations(user?.id);
   const { search: aiSearch, enabled: searchEnabled } = useAISearch();
