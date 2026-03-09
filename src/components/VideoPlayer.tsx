@@ -786,13 +786,13 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
                 </button>
               ))
             ) : (
-              FALLBACK_QUALITIES.map((q) => (
-                <button key={q} onClick={() => { setFallbackQuality(q); setSettingsPanel(null); }}
+              availableFallbackQualities.map((q, i) => (
+                <button key={q.label} onClick={() => { setFallbackQuality(q.label); setSettingsPanel(null); }}
                   className={cn("flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-sm",
-                    q === fallbackQuality ? "bg-primary/20 text-primary font-medium" : "text-foreground hover:bg-secondary"
+                    q.label === fallbackQuality ? "bg-primary/20 text-primary font-medium" : "text-foreground hover:bg-secondary"
                   )}>
-                  <span>{q}</span>
-                  {q === fallbackQuality && <span className="text-primary">✓</span>}
+                  <span>{q.label}</span>
+                  {q.label === fallbackQuality && <span className="text-primary">✓</span>}
                 </button>
               ))
             )}
