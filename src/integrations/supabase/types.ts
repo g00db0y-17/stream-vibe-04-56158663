@@ -701,6 +701,74 @@ export type Database = {
           },
         ]
       }
+      bundle_courses: {
+        Row: {
+          bundle_id: string
+          course_id: string
+          created_at: string | null
+          id: string
+        }
+        Insert: {
+          bundle_id: string
+          course_id: string
+          created_at?: string | null
+          id?: string
+        }
+        Update: {
+          bundle_id?: string
+          course_id?: string
+          created_at?: string | null
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bundle_courses_bundle_id_fkey"
+            columns: ["bundle_id"]
+            isOneToOne: false
+            referencedRelation: "course_bundles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bundle_courses_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bundle_purchases: {
+        Row: {
+          amount_paid: number
+          bundle_id: string
+          id: string
+          purchased_at: string | null
+          user_id: string
+        }
+        Insert: {
+          amount_paid?: number
+          bundle_id: string
+          id?: string
+          purchased_at?: string | null
+          user_id: string
+        }
+        Update: {
+          amount_paid?: number
+          bundle_id?: string
+          id?: string
+          purchased_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bundle_purchases_bundle_id_fkey"
+            columns: ["bundle_id"]
+            isOneToOne: false
+            referencedRelation: "course_bundles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       certificates: {
         Row: {
           certificate_code: string
@@ -1089,6 +1157,47 @@ export type Database = {
           },
         ]
       }
+      course_announcements: {
+        Row: {
+          content: string
+          course_id: string
+          created_at: string | null
+          id: string
+          instructor_id: string
+          is_pinned: boolean | null
+          title: string
+          updated_at: string | null
+        }
+        Insert: {
+          content: string
+          course_id: string
+          created_at?: string | null
+          id?: string
+          instructor_id: string
+          is_pinned?: boolean | null
+          title: string
+          updated_at?: string | null
+        }
+        Update: {
+          content?: string
+          course_id?: string
+          created_at?: string | null
+          id?: string
+          instructor_id?: string
+          is_pinned?: boolean | null
+          title?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "course_announcements_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       course_assignments: {
         Row: {
           course_id: string
@@ -1143,6 +1252,45 @@ export type Database = {
           },
         ]
       }
+      course_bundles: {
+        Row: {
+          bundle_price: number
+          created_at: string | null
+          created_by: string
+          description: string | null
+          id: string
+          is_active: boolean | null
+          original_price: number
+          thumbnail_url: string | null
+          title: string
+          updated_at: string | null
+        }
+        Insert: {
+          bundle_price?: number
+          created_at?: string | null
+          created_by: string
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          original_price?: number
+          thumbnail_url?: string | null
+          title: string
+          updated_at?: string | null
+        }
+        Update: {
+          bundle_price?: number
+          created_at?: string | null
+          created_by?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          original_price?: number
+          thumbnail_url?: string | null
+          title?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       course_coupons: {
         Row: {
           code: string
@@ -1154,6 +1302,8 @@ export type Database = {
           is_active: boolean | null
           max_uses: number | null
           used_count: number | null
+          valid_from: string | null
+          valid_until: string | null
         }
         Insert: {
           code: string
@@ -1165,6 +1315,8 @@ export type Database = {
           is_active?: boolean | null
           max_uses?: number | null
           used_count?: number | null
+          valid_from?: string | null
+          valid_until?: string | null
         }
         Update: {
           code?: string
@@ -1176,6 +1328,8 @@ export type Database = {
           is_active?: boolean | null
           max_uses?: number | null
           used_count?: number | null
+          valid_from?: string | null
+          valid_until?: string | null
         }
         Relationships: [
           {
@@ -1302,6 +1456,7 @@ export type Database = {
           description: string | null
           duration: string | null
           id: string
+          is_free_preview: boolean | null
           position: number
           title: string
           video_url: string | null
@@ -1312,6 +1467,7 @@ export type Database = {
           description?: string | null
           duration?: string | null
           id?: string
+          is_free_preview?: boolean | null
           position?: number
           title: string
           video_url?: string | null
@@ -1322,6 +1478,7 @@ export type Database = {
           description?: string | null
           duration?: string | null
           id?: string
+          is_free_preview?: boolean | null
           position?: number
           title?: string
           video_url?: string | null
@@ -1329,6 +1486,59 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "course_modules_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      course_offers: {
+        Row: {
+          course_id: string
+          created_at: string | null
+          discount_amount: number | null
+          discount_percent: number | null
+          end_date: string
+          id: string
+          is_active: boolean | null
+          offer_name: string
+          offer_price: number
+          original_price: number
+          start_date: string
+          updated_at: string | null
+        }
+        Insert: {
+          course_id: string
+          created_at?: string | null
+          discount_amount?: number | null
+          discount_percent?: number | null
+          end_date: string
+          id?: string
+          is_active?: boolean | null
+          offer_name: string
+          offer_price: number
+          original_price: number
+          start_date: string
+          updated_at?: string | null
+        }
+        Update: {
+          course_id?: string
+          created_at?: string | null
+          discount_amount?: number | null
+          discount_percent?: number | null
+          end_date?: string
+          id?: string
+          is_active?: boolean | null
+          offer_name?: string
+          offer_price?: number
+          original_price?: number
+          start_date?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "course_offers_course_id_fkey"
             columns: ["course_id"]
             isOneToOne: false
             referencedRelation: "courses"
@@ -1498,11 +1708,42 @@ export type Database = {
           },
         ]
       }
+      course_wishlists: {
+        Row: {
+          course_id: string
+          created_at: string | null
+          id: string
+          user_id: string
+        }
+        Insert: {
+          course_id: string
+          created_at?: string | null
+          id?: string
+          user_id: string
+        }
+        Update: {
+          course_id?: string
+          created_at?: string | null
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "course_wishlists_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       courses: {
         Row: {
           category: string
           created_at: string
           description: string | null
+          enrolled_count: number | null
+          enrollment_limit: number | null
           facebook_group_url: string | null
           id: string
           is_free: boolean
@@ -1517,6 +1758,8 @@ export type Database = {
           category?: string
           created_at?: string
           description?: string | null
+          enrolled_count?: number | null
+          enrollment_limit?: number | null
           facebook_group_url?: string | null
           id?: string
           is_free?: boolean
@@ -1531,6 +1774,8 @@ export type Database = {
           category?: string
           created_at?: string
           description?: string | null
+          enrolled_count?: number | null
+          enrollment_limit?: number | null
           facebook_group_url?: string | null
           id?: string
           is_free?: boolean
@@ -4774,6 +5019,24 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      apply_coupon: {
+        Args: { _coupon_code: string; _course_id: string }
+        Returns: {
+          discount_type: string
+          discount_value: number
+          final_price: number
+          message: string
+          valid: boolean
+        }[]
+      }
+      check_enrollment_availability: {
+        Args: { _course_id: string }
+        Returns: {
+          available: boolean
+          message: string
+          remaining_seats: number
+        }[]
+      }
       ensure_course_certificate: {
         Args: { _course_id: string }
         Returns: {
