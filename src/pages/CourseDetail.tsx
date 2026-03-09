@@ -141,6 +141,7 @@ const CourseDetail = () => {
                   <span className="flex items-center gap-1 text-sm text-amber-500"><Star className="h-4 w-4 fill-amber-500" /> {avgRating.toFixed(1)} ({reviews.length} reviews)</span>
                 )}
                 <span className="flex items-center gap-1 text-sm text-muted-foreground"><BookOpen className="h-4 w-4" /> {modules.length} lessons</span>
+                <span className="flex items-center gap-1 text-sm text-muted-foreground"><Users className="h-4 w-4" /> {(course.enrolled_count || 0).toLocaleString()} students</span>
               </div>
             </div>
 
