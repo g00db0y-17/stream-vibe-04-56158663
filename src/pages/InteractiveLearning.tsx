@@ -1644,6 +1644,19 @@ const InteractiveLearning = () => {
           </div>
         </div>
       )}
+
+      {/* Course Manage Modal */}
+      {manageCourse && (
+        <CourseManageModal
+          open={!!manageCourse}
+          onOpenChange={(open) => { if (!open) setManageCourse(null); }}
+          courseId={manageCourse.id}
+          courseTitle={manageCourse.title}
+          enableResources={(manageCourse as any).enable_resources !== false}
+          enableAssignments={(manageCourse as any).enable_assignments !== false}
+          enableQuizzes={(manageCourse as any).enable_quizzes !== false}
+        />
+      )}
     </Layout>
   );
 };
