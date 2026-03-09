@@ -104,7 +104,7 @@ const CoursePlayer = () => {
 
     let completedIds: string[] = [];
 
-    if (enr) {
+    if (currentEnrollment) {
       const [{ data: completions }, { data: assigns }, { data: subs }, { data: qz }, { data: attempts }, { data: res }] = await Promise.all([
         supabase.from("module_completions").select("module_id").eq("enrollment_id", enr.id),
         supabase.from("course_assignments").select("*").eq("course_id", id!).order("created_at"),
