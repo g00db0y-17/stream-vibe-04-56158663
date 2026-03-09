@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Link, useNavigate } from "react-router-dom";
 import Header from "@/components/Header";
+import ReportModal from "@/components/ReportModal";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -177,6 +178,7 @@ const ShortCard = ({ short, isActive }: { short: Short; isActive: boolean }) => 
   const [commentCount, setCommentCount] = useState(0);
   const [loadingComments, setLoadingComments] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
   const [showShareMenu, setShowShareMenu] = useState(false);
   const [progress, setProgress] = useState(0);
   const [showDesc, setShowDesc] = useState(false);
@@ -410,7 +412,7 @@ const ShortCard = ({ short, isActive }: { short: Short; isActive: boolean }) => 
   };
 
   const handleReport = () => {
-    toast.success("Report submitted");
+    setReportOpen(true);
     setShowMenu(false);
   };
 
@@ -510,6 +512,7 @@ const ShortCard = ({ short, isActive }: { short: Short; isActive: boolean }) => 
       ref={cardRef}
       className="relative h-screen w-full snap-start flex items-center justify-center bg-black"
     >
+      <ReportModal open={reportOpen} onOpenChange={setReportOpen} videoId={short.id} videoOwnerId={short.user_id} />
       <video
         ref={videoRef}
         src={short.video_url}
