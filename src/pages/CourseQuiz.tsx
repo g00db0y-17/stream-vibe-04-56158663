@@ -51,7 +51,7 @@ const CourseQuiz = () => {
       supabase.from("course_quizzes").select("*").eq("id", quizId!).single(),
       supabase.from("quiz_questions").select("*").eq("quiz_id", quizId!).order("position"),
     ]);
-    if (!quizData) { navigate(`/courses/${id}/learn`); return; }
+    if (!quizData) { navigate(`/learning/course/${id}/learn`); return; }
     setQuiz(quizData);
     setQuestions((qData || []) as Question[]);
     if (quizData.time_limit_minutes) setTimeLeft(quizData.time_limit_minutes * 60);
