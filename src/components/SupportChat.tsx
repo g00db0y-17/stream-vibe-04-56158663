@@ -192,8 +192,9 @@ const SupportChat = () => {
 
       {/* Chat panel */}
       <AnimatePresence>
-        {open && (
+        {open ? (
           <motion.div
+            key="support-chat"
             initial={{ opacity: 0, y: 20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
@@ -202,7 +203,13 @@ const SupportChat = () => {
             {/* Header */}
             <div className="flex items-center gap-3 bg-primary px-4 py-3">
               {view !== "home" && (
-                <button onClick={() => { setView("home"); setActiveTicket(null); }} className="text-primary-foreground/80 hover:text-primary-foreground">
+                <button
+                  onClick={() => {
+                    setView("home");
+                    setActiveTicket(null);
+                  }}
+                  className="text-primary-foreground/80 hover:text-primary-foreground"
+                >
                   <ArrowLeft className="h-5 w-5" />
                 </button>
               )}
@@ -214,7 +221,14 @@ const SupportChat = () => {
                   {view === "home" ? "আমরা আপনাকে সাহায্য করতে প্রস্তুত" : view === "chat" ? "লাইভ চ্যাট" : "বিস্তারিত লিখুন"}
                 </p>
               </div>
-              <button onClick={() => { setOpen(false); setView("home"); setActiveTicket(null); }} className="text-primary-foreground/80 hover:text-primary-foreground">
+              <button
+                onClick={() => {
+                  setOpen(false);
+                  setView("home");
+                  setActiveTicket(null);
+                }}
+                className="text-primary-foreground/80 hover:text-primary-foreground"
+              >
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -243,10 +257,12 @@ const SupportChat = () => {
                         onClick={() => openTicketChat(t)}
                         className="w-full flex items-center gap-3 rounded-lg p-3 text-left hover:bg-secondary transition-colors"
                       >
-                        <div className={cn(
-                          "h-2 w-2 rounded-full shrink-0",
-                          t.status === "open" ? "bg-green-500" : t.status === "in_progress" ? "bg-yellow-500" : "bg-muted-foreground"
-                        )} />
+                        <div
+                          className={cn(
+                            "h-2 w-2 rounded-full shrink-0",
+                            t.status === "open" ? "bg-green-500" : t.status === "in_progress" ? "bg-yellow-500" : "bg-muted-foreground"
+                          )}
+                        />
                         <div className="min-w-0 flex-1">
                           <p className="text-sm font-medium text-foreground truncate">{t.subject}</p>
                           <p className="text-[11px] text-muted-foreground">{timeAgo(t.updated_at)}</p>
@@ -300,20 +316,20 @@ const SupportChat = () => {
                   )}
                   {messages.map((msg) => (
                     <div key={msg.id} className={cn("flex", msg.is_admin ? "justify-start" : "justify-end")}>
-                      <div className={cn(
-                        "max-w-[80%] rounded-2xl px-3.5 py-2 text-sm",
-                        msg.is_admin
-                          ? "bg-secondary text-foreground rounded-bl-md"
-                          : "bg-primary text-primary-foreground rounded-br-md"
-                      )}>
-                        {msg.is_admin && (
-                          <p className="text-[10px] font-semibold text-primary mb-0.5">সাপোর্ট টিম</p>
+                      <div
+                        className={cn(
+                          "max-w-[80%] rounded-2xl px-3.5 py-2 text-sm",
+                          msg.is_admin ? "bg-secondary text-foreground rounded-bl-md" : "bg-primary text-primary-foreground rounded-br-md"
                         )}
+                      >
+                        {msg.is_admin && <p className="text-[10px] font-semibold text-primary mb-0.5">সাপোর্ট টিম</p>}
                         <p className="whitespace-pre-wrap break-words">{msg.message}</p>
-                        <p className={cn(
-                          "text-[10px] mt-1",
-                          msg.is_admin ? "text-muted-foreground" : "text-primary-foreground/60"
-                        )}>
+                        <p
+                          className={cn(
+                            "text-[10px] mt-1",
+                            msg.is_admin ? "text-muted-foreground" : "text-primary-foreground/60"
+                          )}
+                        >
                           {new Date(msg.created_at).toLocaleTimeString("bn-BD", { hour: "2-digit", minute: "2-digit" })}
                         </p>
                       </div>
@@ -324,10 +340,7 @@ const SupportChat = () => {
 
                 {/* Input */}
                 <div className="border-t border-border p-3">
-                  <form
-                    onSubmit={(e) => { e.preventDefault(); sendMessage(); }}
-                    className="flex items-center gap-2"
-                  >
+                  <form onSubmit={(e) => { e.preventDefault(); sendMessage(); }} className="flex items-center gap-2">
                     <input
                       value={input}
                       onChange={(e) => setInput(e.target.value)}
@@ -346,7 +359,7 @@ const SupportChat = () => {
               </>
             )}
           </motion.div>
-        )}
+        ) : null}
       </AnimatePresence>
     </>
   );
