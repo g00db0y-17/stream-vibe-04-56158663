@@ -818,8 +818,27 @@ const InteractiveLearning = () => {
                         {mod.duration && <p className="text-[10px] text-muted-foreground">⏱ {mod.duration}</p>}
                       </div>
                       {mod.video_url && canAccess && (
-                        <button onClick={() => setActiveModuleVideo(mod)}
+                        <button onClick={async () => {
+                          if (mod.video_url?.startsWith("storage://")) {
+                            setActiveModuleVideo(mod);
+                            setActiveVideoSignedUrl(null);
+                            setLoadingSignedUrl(true);
+                            try {
+                              const { data: { session } } = await supabase.auth.getSession();
+                              const res = await supabase.functions.invoke("course-video-url", {
+                                body: { file_path: mod.video_url.replace("storage://", ""), course_id: activeCourse.id },
+                              });
+                              if (res.data?.url) setActiveVideoSignedUrl(res.data.url);
+                              else toast.error("Failed to load video");
+                            } catch { toast.error("Failed to load video"); }
+                            setLoadingSignedUrl(false);
+                          } else {
+                            setActiveModuleVideo(mod);
+                            setActiveVideoSignedUrl(null);
+                          }
+                        }}
                           className="shrink-0 flex items-center gap-1 text-xs text-primary hover:underline">
+                          {mod.video_url.startsWith("storage://") && <span className="text-[10px]">🔒</span>}
                           <Video className="h-3.5 w-3.5" /> Watch
                         </button>
                       )}
