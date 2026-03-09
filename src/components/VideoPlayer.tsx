@@ -209,9 +209,35 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
     return q ? qualityLabel(q.height) : "Auto";
   }, [currentQualityIndex, hlsQualities, currentAutoLabel]);
 
-  // Non-HLS fallback qualities
-  const FALLBACK_QUALITIES = ["Auto", "1080p", "720p", "480p", "360p"];
+  // Non-HLS: detect native resolution and filter available qualities
+  const [nativeHeight, setNativeHeight] = useState(0);
   const [fallbackQuality, setFallbackQuality] = useState("Auto");
+
+  const ALL_QUALITY_LEVELS = [
+    { label: "4K", height: 2160 },
+    { label: "1440p", height: 1440 },
+    { label: "1080p", height: 1080 },
+    { label: "720p", height: 720 },
+    { label: "480p", height: 480 },
+    { label: "360p", height: 360 },
+    { label: "240p", height: 240 },
+    { label: "144p", height: 144 },
+  ];
+
+  const availableFallbackQualities = useMemo(() => {
+    if (nativeHeight <= 0) return [{ label: "Auto", height: 0 }];
+    const nativeLabel = ALL_QUALITY_LEVELS.find(q => nativeHeight >= q.height)?.label || `${nativeHeight}p`;
+    const filtered = ALL_QUALITY_LEVELS.filter(q => q.height <= nativeHeight);
+    // Add "Auto" at top and mark source quality
+    return [
+      { label: "Auto", height: 0 },
+      ...filtered.map(q => ({
+        ...q,
+        label: q.height === (ALL_QUALITY_LEVELS.find(ql => nativeHeight >= ql.height)?.height || 0)
+          ? `${q.label} (Source)` : q.label,
+      })),
+    ];
+  }, [nativeHeight]);
 
   const formatTime = (t: number) => {
     if (!isFinite(t)) return "0:00";
@@ -295,7 +321,7 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
       v.src = src;
       if (settings.autoplay !== false) v.play().catch(() => {});
 
-      // Check for native audio tracks
+      // Check for native audio tracks + detect resolution
       const checkAudioTracks = () => {
         const vAny = v as any;
         if (vAny.audioTracks && vAny.audioTracks.length > 1) {
@@ -306,6 +332,10 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
           }
           setAudioTracks(tracks);
         }
+        // Detect native video resolution
+        if (v.videoHeight > 0) {
+          setNativeHeight(v.videoHeight);
+        }
       };
       v.addEventListener("loadedmetadata", checkAudioTracks);
       return () => v.removeEventListener("loadedmetadata", checkAudioTracks);
@@ -315,8 +345,9 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
   // Quality switching
   const changeQuality = useCallback((index: number) => {
     if (!hlsRef.current) {
-      // Non-HLS: just store UI state
-      setFallbackQuality(index === -1 ? "Auto" : FALLBACK_QUALITIES[index] || "Auto");
+      // Non-HLS: store selected quality label
+      const selected = availableFallbackQualities.find((_, i) => i === index) || availableFallbackQualities[0];
+      setFallbackQuality(selected?.label || "Auto");
       setSettingsPanel(null);
       return;
     }
@@ -349,7 +380,7 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
     hls.on(Hls.Events.LEVEL_SWITCHED, onLevelSwitch);
 
     setSettingsPanel(null);
-  }, [hlsQualities]);
+  }, [hlsQualities, availableFallbackQualities]);
 
   // Audio track switching
   const changeAudioTrack = useCallback((trackId: number) => {
@@ -755,13 +786,13 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
                 </button>
               ))
             ) : (
-              FALLBACK_QUALITIES.map((q) => (
-                <button key={q} onClick={() => { setFallbackQuality(q); setSettingsPanel(null); }}
+              availableFallbackQualities.map((q, i) => (
+                <button key={q.label} onClick={() => { setFallbackQuality(q.label); setSettingsPanel(null); }}
                   className={cn("flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-sm",
-                    q === fallbackQuality ? "bg-primary/20 text-primary font-medium" : "text-foreground hover:bg-secondary"
+                    q.label === fallbackQuality ? "bg-primary/20 text-primary font-medium" : "text-foreground hover:bg-secondary"
                   )}>
-                  <span>{q}</span>
-                  {q === fallbackQuality && <span className="text-primary">✓</span>}
+                  <span>{q.label}</span>
+                  {q.label === fallbackQuality && <span className="text-primary">✓</span>}
                 </button>
               ))
             )}
