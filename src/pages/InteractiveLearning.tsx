@@ -132,7 +132,11 @@ const InteractiveLearning = () => {
   const [formModules, setFormModules] = useState<{ title: string; description: string; video_url: string; video_type: "link" | "upload"; video_file: File | null }[]>([
     { title: "", description: "", video_url: "", video_type: "link", video_file: null },
   ]);
-  const [saving, setSaving] = useState(false);
+  const [formEnableResources, setFormEnableResources] = useState(true);
+  const [formEnableAssignments, setFormEnableAssignments] = useState(true);
+  const [formEnableQuizzes, setFormEnableQuizzes] = useState(true);
+  const [formEnableCountdown, setFormEnableCountdown] = useState(true);
+
 
   // Live session form
   const [showAddSession, setShowAddSession] = useState(false);
