@@ -812,24 +812,45 @@ const CoursePlayer = () => {
       {/* Assignment Submission Modal */}
       <Dialog open={!!showAssignment} onOpenChange={() => setShowAssignment(null)}>
         <DialogContent>
-          <DialogHeader><DialogTitle>Submit: {showAssignment?.title}</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle>Submit: {showAssignment?.title}</DialogTitle></DialogHeader>
           <div className="space-y-3">
             {showAssignment?.instructions && <p className="text-sm text-muted-foreground">{showAssignment.instructions}</p>}
-            <div>
-              <label className="text-sm font-medium text-foreground">Answer / Notes</label>
-              <Textarea value={submissionText} onChange={(e) => setSubmissionText(e.target.value)} placeholder="Write your answer..." className="mt-1" />
-            </div>
-            <div>
-              <label className="text-sm font-medium text-foreground">External Link (optional)</label>
-              <Input value={submissionLink} onChange={(e) => setSubmissionLink(e.target.value)} placeholder="https://..." className="mt-1" />
-            </div>
-            <div>
-              <label className="text-sm font-medium text-foreground">Upload File (PDF, DOCX, ZIP)</label>
-              <Input type="file" accept=".pdf,.docx,.doc,.zip" onChange={(e) => setSubmissionFile(e.target.files?.[0] || null)} className="mt-1" />
-            </div>
-            <Button className="w-full" onClick={submitAssignment} disabled={submitting}>
-              {submitting ? "Submitting..." : "Submit Assignment"}
-            </Button>
+            {/* Deadline info */}
+            {showAssignment?.end_time && (() => {
+              const deadline = new Date(showAssignment.end_time);
+              const isPast = deadline < new Date();
+              return (
+                <div className={`flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium ${isPast ? "bg-destructive/10 text-destructive border border-destructive/20" : "bg-amber-500/10 text-amber-600 border border-amber-500/20"}`}>
+                  <Clock className="h-3.5 w-3.5" />
+                  {isPast ? (
+                    <span>⛔ Deadline passed — Submission closed</span>
+                  ) : (
+                    <span>Deadline: {deadline.toLocaleString()}</span>
+                  )}
+                </div>
+              );
+            })()}
+            {showAssignment?.end_time && new Date(showAssignment.end_time) < new Date() ? (
+              <p className="text-sm text-destructive text-center py-4">This assignment's deadline has passed. You can no longer submit.</p>
+            ) : (
+              <>
+                <div>
+                  <label className="text-sm font-medium text-foreground">Answer / Notes</label>
+                  <Textarea value={submissionText} onChange={(e) => setSubmissionText(e.target.value)} placeholder="Write your answer..." className="mt-1" />
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-foreground">External Link (optional)</label>
+                  <Input value={submissionLink} onChange={(e) => setSubmissionLink(e.target.value)} placeholder="https://..." className="mt-1" />
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-foreground">Upload File (PDF, DOCX, ZIP)</label>
+                  <Input type="file" accept=".pdf,.docx,.doc,.zip" onChange={(e) => setSubmissionFile(e.target.files?.[0] || null)} className="mt-1" />
+                </div>
+                <Button className="w-full" onClick={submitAssignment} disabled={submitting}>
+                  {submitting ? "Submitting..." : "Submit Assignment"}
+                </Button>
+              </>
+            )}
           </div>
         </DialogContent>
       </Dialog>
