@@ -141,6 +141,7 @@ const CourseDetail = () => {
                   <span className="flex items-center gap-1 text-sm text-amber-500"><Star className="h-4 w-4 fill-amber-500" /> {avgRating.toFixed(1)} ({reviews.length} reviews)</span>
                 )}
                 <span className="flex items-center gap-1 text-sm text-muted-foreground"><BookOpen className="h-4 w-4" /> {modules.length} lessons</span>
+                <span className="flex items-center gap-1 text-sm text-muted-foreground"><Users className="h-4 w-4" /> {(course.enrolled_count || 0).toLocaleString()} students</span>
               </div>
             </div>
 
@@ -308,6 +309,7 @@ const CourseDetail = () => {
 
               {/* Course Info */}
               <div className="mt-4 space-y-2 text-sm">
+                <div className="flex justify-between text-muted-foreground"><span>Students</span><span className="text-foreground flex items-center gap-1"><Users className="h-3.5 w-3.5" />{(course.enrolled_count || 0).toLocaleString()}</span></div>
                 <div className="flex justify-between text-muted-foreground"><span>Lessons</span><span className="text-foreground">{modules.length}</span></div>
                 <div className="flex justify-between text-muted-foreground"><span>Assignments</span><span className="text-foreground">{assignments.length}</span></div>
                 <div className="flex justify-between text-muted-foreground"><span>Quizzes</span><span className="text-foreground">{quizzes.length}</span></div>
