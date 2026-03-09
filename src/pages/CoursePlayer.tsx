@@ -316,7 +316,7 @@ const CoursePlayer = () => {
                             </Link>
                           )}
                           {attempt && !attempt.passed && (
-                            <Link to={`/courses/${id}/quiz/${q.id}`}>
+                            <Link to={`/learning/course/${id}/quiz/${q.id}`}>
                               <Button size="sm" variant="ghost" className="text-xs h-7">Retry</Button>
                             </Link>
                           )}

@@ -211,7 +211,7 @@ const MyLearning = () => {
               const course = (w as any).courses;
               if (!course) return null;
               return (
-                <Link key={w.id} to={`/courses/${course.id}`} className="rounded-xl border border-border bg-card overflow-hidden hover:border-primary/50 transition-all">
+                <Link key={w.id} to={`/learning/course/${course.id}`} className="rounded-xl border border-border bg-card overflow-hidden hover:border-primary/50 transition-all">
                   <div className="aspect-video bg-muted">
                     {course.thumbnail_url ? <img src={course.thumbnail_url} alt="" className="w-full h-full object-cover" /> : <BookOpen className="mx-auto mt-8 h-10 w-10 text-muted-foreground" />}
                   </div>

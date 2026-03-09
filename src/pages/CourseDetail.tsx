@@ -281,7 +281,7 @@ const CourseDetail = () => {
 
               {/* Enrollment */}
               {enrollment ? (
-                <Link to={`/courses/${course.id}/learn`}>
+                <Link to={`/learning/course/${course.id}/learn`}>
                   <Button className="w-full gap-2"><Play className="h-4 w-4" /> Continue Learning</Button>
                 </Link>
               ) : (
