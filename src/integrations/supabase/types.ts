@@ -695,6 +695,53 @@ export type Database = {
           },
         ]
       }
+      certificates: {
+        Row: {
+          certificate_code: string
+          course_id: string
+          course_title: string
+          created_at: string
+          id: string
+          instructor_name: string
+          instructor_signature: string | null
+          issued_at: string
+          user_id: string
+          user_name: string
+        }
+        Insert: {
+          certificate_code?: string
+          course_id: string
+          course_title?: string
+          created_at?: string
+          id?: string
+          instructor_name?: string
+          instructor_signature?: string | null
+          issued_at?: string
+          user_id: string
+          user_name?: string
+        }
+        Update: {
+          certificate_code?: string
+          course_id?: string
+          course_title?: string
+          created_at?: string
+          id?: string
+          instructor_name?: string
+          instructor_signature?: string | null
+          issued_at?: string
+          user_id?: string
+          user_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "certificates_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       challenge_entries: {
         Row: {
           challenge_id: string
@@ -2034,6 +2081,27 @@ export type Database = {
           media_url?: string | null
           title?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      instructor_signatures: {
+        Row: {
+          id: string
+          signature_text: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          signature_text?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          id?: string
+          signature_text?: string
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }

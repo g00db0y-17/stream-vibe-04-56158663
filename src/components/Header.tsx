@@ -187,43 +187,45 @@ const Header = ({ onMenuToggle }: HeaderProps) => {
                 <Plus className="h-4 w-4" />
                 Create
               </button>
+              {createOpen && <div className="fixed inset-0 z-40" onClick={() => setCreateOpen(false)} />}
               <AnimatePresence>
-                {createOpen && (
-                  <>
-                    <div className="fixed inset-0 z-40" onClick={() => setCreateOpen(false)} />
-                    <motion.div
-                      initial={{ opacity: 0, y: -5, scale: 0.95 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: -5, scale: 0.95 }}
-                      transition={{ duration: 0.15 }}
-                      className="absolute right-0 top-full mt-2 z-50 w-48 rounded-xl border border-border bg-card p-1.5 shadow-xl"
+                {createOpen ? (
+                  <motion.div
+                    key="create-menu"
+                    initial={{ opacity: 0, y: -5, scale: 0.95 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -5, scale: 0.95 }}
+                    transition={{ duration: 0.15 }}
+                    className="absolute right-0 top-full mt-2 z-50 w-48 rounded-xl border border-border bg-card p-1.5 shadow-xl"
+                  >
+                    <Link
+                      to="/upload"
+                      onClick={() => setCreateOpen(false)}
+                      className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-foreground hover:bg-secondary transition-colors"
                     >
-                      <Link
-                        to="/upload"
-                        onClick={() => setCreateOpen(false)}
-                        className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-foreground hover:bg-secondary transition-colors"
-                      >
-                        <PlaySquare className="h-4 w-4 text-muted-foreground" />
-                        Upload video
-                      </Link>
-                      <button
-                        onClick={() => { setCreateOpen(false); navigate("/studio/premiere"); }}
-                        className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-foreground hover:bg-secondary transition-colors"
-                      >
-                        <Wifi className="h-4 w-4 text-muted-foreground" />
-                        Go live
-                      </button>
-                      <Link
-                        to="/studio/community-posts"
-                        onClick={() => setCreateOpen(false)}
-                        className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-foreground hover:bg-secondary transition-colors"
-                      >
-                        <FileEdit className="h-4 w-4 text-muted-foreground" />
-                        Create post
-                      </Link>
-                    </motion.div>
-                  </>
-                )}
+                      <PlaySquare className="h-4 w-4 text-muted-foreground" />
+                      Upload video
+                    </Link>
+                    <button
+                      onClick={() => {
+                        setCreateOpen(false);
+                        navigate("/studio/premiere");
+                      }}
+                      className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-foreground hover:bg-secondary transition-colors"
+                    >
+                      <Wifi className="h-4 w-4 text-muted-foreground" />
+                      Go live
+                    </button>
+                    <Link
+                      to="/studio/community-posts"
+                      onClick={() => setCreateOpen(false)}
+                      className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-foreground hover:bg-secondary transition-colors"
+                    >
+                      <FileEdit className="h-4 w-4 text-muted-foreground" />
+                      Create post
+                    </Link>
+                  </motion.div>
+                ) : null}
               </AnimatePresence>
             </div>
             {/* Notification Bell */}
