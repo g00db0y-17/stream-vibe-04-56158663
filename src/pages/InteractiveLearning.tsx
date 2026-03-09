@@ -962,6 +962,8 @@ const InteractiveLearning = () => {
                           </div>
                         );
                       })}
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -1018,8 +1020,6 @@ const InteractiveLearning = () => {
                       </div>
                     </div>
                   )}
-                </div>
-              )}
                 </div>
               )}
 
