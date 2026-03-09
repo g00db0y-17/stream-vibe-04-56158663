@@ -90,7 +90,7 @@ const MyLearning = () => {
       <div className="mx-auto max-w-6xl px-4 py-8">
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
-            <Link to="/courses" className="rounded-full p-2 hover:bg-secondary"><ArrowLeft className="h-5 w-5 text-muted-foreground" /></Link>
+            <Link to="/learning" className="rounded-full p-2 hover:bg-secondary"><ArrowLeft className="h-5 w-5 text-muted-foreground" /></Link>
             <div>
               <h1 className="text-2xl font-bold text-foreground flex items-center gap-2"><GraduationCap className="h-7 w-7 text-primary" /> My Learning</h1>
               <p className="text-sm text-muted-foreground">Track your progress and achievements</p>
@@ -138,7 +138,7 @@ const MyLearning = () => {
               <div className="text-center py-12">
                 <BookOpen className="mx-auto h-10 w-10 text-muted-foreground mb-3" />
                 <p className="text-muted-foreground">No courses enrolled yet</p>
-                <Link to="/courses"><Button className="mt-3">Browse Courses</Button></Link>
+                <Link to="/learning"><Button className="mt-3">Browse Courses</Button></Link>
               </div>
             ) : enrollments.map((e) => {
               const course = courses[e.course_id];
@@ -149,7 +149,7 @@ const MyLearning = () => {
               const courseSubmissions = submissions.filter((s) => courseAssignments.some((a) => a.id === s.assignment_id));
 
               return (
-                <Link key={e.id} to={`/courses/${course.id}/learn`}
+                <Link key={e.id} to={`/learning/course/${course.id}/learn`}
                   className="flex gap-4 rounded-xl border border-border bg-card p-4 hover:border-primary/50 transition-all group">
                   <div className="w-32 h-20 rounded-lg overflow-hidden shrink-0 bg-muted">
                     {course.thumbnail_url ? <img src={course.thumbnail_url} alt="" className="w-full h-full object-cover" /> : <BookOpen className="mx-auto mt-6 h-8 w-8 text-muted-foreground" />}
@@ -211,7 +211,7 @@ const MyLearning = () => {
               const course = (w as any).courses;
               if (!course) return null;
               return (
-                <Link key={w.id} to={`/courses/${course.id}`} className="rounded-xl border border-border bg-card overflow-hidden hover:border-primary/50 transition-all">
+                <Link key={w.id} to={`/learning/course/${course.id}`} className="rounded-xl border border-border bg-card overflow-hidden hover:border-primary/50 transition-all">
                   <div className="aspect-video bg-muted">
                     {course.thumbnail_url ? <img src={course.thumbnail_url} alt="" className="w-full h-full object-cover" /> : <BookOpen className="mx-auto mt-8 h-10 w-10 text-muted-foreground" />}
                   </div>

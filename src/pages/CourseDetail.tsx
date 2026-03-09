@@ -82,7 +82,7 @@ const CourseDetail = () => {
       else toast.error("Enrollment failed");
     } else {
       toast.success("Enrolled successfully! 🎉");
-      navigate(`/courses/${course.id}/learn`);
+      navigate(`/learning/course/${course.id}/learn`);
     }
     setEnrolling(false);
   };
@@ -117,8 +117,8 @@ const CourseDetail = () => {
   return (
     <Layout>
       <div className="mx-auto max-w-6xl px-4 py-6">
-        <Link to="/courses" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-4">
-          <ArrowLeft className="h-4 w-4" /> Back to Courses
+        <Link to="/learning" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-4">
+          <ArrowLeft className="h-4 w-4" /> Back to Learning
         </Link>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -281,7 +281,7 @@ const CourseDetail = () => {
 
               {/* Enrollment */}
               {enrollment ? (
-                <Link to={`/courses/${course.id}/learn`}>
+                <Link to={`/learning/course/${course.id}/learn`}>
                   <Button className="w-full gap-2"><Play className="h-4 w-4" /> Continue Learning</Button>
                 </Link>
               ) : (

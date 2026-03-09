@@ -49,7 +49,7 @@ const CoursePlayer = () => {
       supabase.from("course_enrollments").select("*").eq("course_id", id!).eq("user_id", user!.id).maybeSingle(),
     ]);
 
-    if (!courseData || !enr) { navigate(`/courses/${id}`); return; }
+    if (!courseData || !enr) { navigate(`/learning/course/${id}`); return; }
     setCourse(courseData);
     setModules(mods || []);
     setEnrollment(enr);
@@ -189,7 +189,7 @@ const CoursePlayer = () => {
     <Layout>
       <div className="mx-auto max-w-7xl px-4 py-4">
         <div className="flex items-center gap-3 mb-4">
-          <Link to={`/courses/${id}`} className="rounded-full p-2 hover:bg-secondary"><ArrowLeft className="h-4 w-4" /></Link>
+          <Link to={`/learning/course/${id}`} className="rounded-full p-2 hover:bg-secondary"><ArrowLeft className="h-4 w-4" /></Link>
           <h1 className="text-lg font-bold text-foreground truncate">{course?.title}</h1>
           <div className="ml-auto flex items-center gap-2">
             <span className="text-sm text-muted-foreground">{progress}% complete</span>
@@ -311,12 +311,12 @@ const CoursePlayer = () => {
                               {attempt.passed ? `Passed (${attempt.percentage}%)` : `Failed (${attempt.percentage}%)`}
                             </Badge>
                           ) : (
-                            <Link to={`/courses/${id}/quiz/${q.id}`}>
+                            <Link to={`/learning/course/${id}/quiz/${q.id}`}>
                               <Button size="sm" variant="outline" className="text-xs h-7 gap-1"><Brain className="h-3 w-3" /> Start Quiz</Button>
                             </Link>
                           )}
                           {attempt && !attempt.passed && (
-                            <Link to={`/courses/${id}/quiz/${q.id}`}>
+                            <Link to={`/learning/course/${id}/quiz/${q.id}`}>
                               <Button size="sm" variant="ghost" className="text-xs h-7">Retry</Button>
                             </Link>
                           )}

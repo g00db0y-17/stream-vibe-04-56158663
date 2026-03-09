@@ -718,11 +718,15 @@ const InteractiveLearning = () => {
               <p className="text-sm text-muted-foreground">Create, learn, and earn certificates</p>
             </div>
           </div>
-          {user && (
-            <Button onClick={openCreateModal} className="gap-2">
-              <Plus className="h-4 w-4" /> Create Course
-            </Button>
-          )}
+          <div className="flex items-center gap-2">
+            <Link to="/my-learning" className="text-sm text-primary hover:underline font-medium">My Learning →</Link>
+            <Link to="/verify-certificate" className="text-sm text-muted-foreground hover:text-foreground">Verify Certificate</Link>
+            {user && (
+              <Button onClick={openCreateModal} className="gap-2 ml-2">
+                <Plus className="h-4 w-4" /> Create Course
+              </Button>
+            )}
+          </div>
         </div>
 
         {/* Stats */}
@@ -1054,14 +1058,14 @@ const InteractiveLearning = () => {
                   const enrolled = enrolledCourseIds.includes(c.id);
                   const completed = completedEnrollments.some((e) => e.course_id === c.id);
                   return (
-                    <div key={c.id} onClick={() => openCourse(c)} className="rounded-xl border border-border bg-card overflow-hidden hover:shadow-md transition-all cursor-pointer group">
+                    <Link key={c.id} to={`/learning/course/${c.id}`} className="rounded-xl border border-border bg-card overflow-hidden hover:shadow-md transition-all cursor-pointer group">
                       <div className="aspect-video bg-secondary relative overflow-hidden">
                         {c.thumbnail_url ? (
                           <img src={c.thumbnail_url} alt={c.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
                         ) : (
                           <div className="flex items-center justify-center h-full"><GraduationCap className="h-12 w-12 text-muted-foreground/30" /></div>
                         )}
-                        <span className={`absolute top-2 right-2 text-xs px-2 py-0.5 rounded-full font-medium ${c.is_free ? "bg-emerald-500 text-white" : "bg-amber-500 text-white"}`}>
+                        <span className={`absolute top-2 right-2 text-xs px-2 py-0.5 rounded-full font-medium ${c.is_free ? "bg-emerald-500 text-primary-foreground" : "bg-amber-500 text-primary-foreground"}`}>
                           {c.is_free ? "Free" : `$${c.price}`}
                         </span>
                         {completed && (
@@ -1077,7 +1081,7 @@ const InteractiveLearning = () => {
                         </div>
                         {enrolled && !completed && <div className="mt-2 text-xs text-primary font-medium">📖 Enrolled</div>}
                       </div>
-                    </div>
+                    </Link>
                   );
                 })}
               </div>

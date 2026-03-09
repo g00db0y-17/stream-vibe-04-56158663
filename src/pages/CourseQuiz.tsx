@@ -51,7 +51,7 @@ const CourseQuiz = () => {
       supabase.from("course_quizzes").select("*").eq("id", quizId!).single(),
       supabase.from("quiz_questions").select("*").eq("quiz_id", quizId!).order("position"),
     ]);
-    if (!quizData) { navigate(`/courses/${id}/learn`); return; }
+    if (!quizData) { navigate(`/learning/course/${id}/learn`); return; }
     setQuiz(quizData);
     setQuestions((qData || []) as Question[]);
     if (quizData.time_limit_minutes) setTimeLeft(quizData.time_limit_minutes * 60);
@@ -137,7 +137,7 @@ const CourseQuiz = () => {
             </div>
 
             <div className="mt-6 flex gap-3 justify-center">
-              <Link to={`/courses/${id}/learn`}><Button>Back to Course</Button></Link>
+              <Link to={`/learning/course/${id}/learn`}><Button>Back to Course</Button></Link>
               {!result.passed && <Button variant="outline" onClick={() => { setSubmitted(false); setResult(null); setAnswers({}); setCurrentQ(0); if (quiz.time_limit_minutes) setTimeLeft(quiz.time_limit_minutes * 60); }}>Retry Quiz</Button>}
             </div>
           </div>
@@ -152,7 +152,7 @@ const CourseQuiz = () => {
     <Layout>
       <div className="mx-auto max-w-2xl px-4 py-8">
         <div className="flex items-center justify-between mb-6">
-          <Link to={`/courses/${id}/learn`} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
+          <Link to={`/learning/course/${id}/learn`} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
             <ArrowLeft className="h-4 w-4" /> Back
           </Link>
           {timeLeft !== null && (
