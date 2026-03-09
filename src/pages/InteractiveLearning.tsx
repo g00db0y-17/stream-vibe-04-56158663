@@ -1385,39 +1385,46 @@ const InteractiveLearning = () => {
         </Dialog>
 
         {/* Certificate Modal */}
-        <Dialog open={!!showCertificate} onOpenChange={() => setShowCertificate(null)}>
+        <Dialog open={!!showCertificate} onOpenChange={() => { setShowCertificate(null); setCertificateData(null); }}>
           <DialogContent className="max-w-3xl">
             <DialogHeader>
               <DialogTitle>Certificate of Completion</DialogTitle>
             </DialogHeader>
-            <div ref={certRef} className="relative border-4 border-[hsl(var(--primary))] rounded-xl p-8 sm:p-12 text-center bg-gradient-to-br from-card to-secondary/30">
-              <div className="absolute inset-3 border border-primary/30 rounded-lg pointer-events-none" />
-              <div className="text-6xl mb-4">🏆</div>
-              <h2 className="text-3xl sm:text-4xl font-bold text-primary tracking-[0.2em] uppercase">Certificate</h2>
-              <p className="text-lg text-muted-foreground mt-1">of Completion</p>
-              <p className="mt-8 text-sm text-muted-foreground">This is to certify that</p>
-              <p className="text-2xl sm:text-3xl font-bold text-foreground mt-2 italic border-b-2 border-primary inline-block px-8 pb-1">
-                {userDisplayName || user?.email || "Student"}
-              </p>
-              <p className="mt-4 text-sm text-muted-foreground">has successfully completed the course</p>
-              <p className="text-xl font-bold text-foreground mt-2">"{showCertificate?.title}"</p>
-              <p className="text-xs text-muted-foreground mt-6">
-                Issued on {new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}
-              </p>
-              <div className="mt-8 flex justify-around">
-                <div>
-                  <div className="w-32 border-t border-muted-foreground mx-auto" />
-                  <p className="text-xs text-muted-foreground mt-1">Platform Signature</p>
+            {loadingCertificate ? (
+              <div className="py-10 text-center text-muted-foreground">Loading certificate...</div>
+            ) : (
+              <>
+                <div ref={certRef} className="relative border-4 border-[hsl(var(--primary))] rounded-xl p-8 sm:p-12 text-center bg-gradient-to-br from-card to-secondary/30">
+                  <div className="absolute inset-3 border border-primary/30 rounded-lg pointer-events-none" />
+                  <div className="text-6xl mb-4">🏆</div>
+                  <h2 className="text-3xl sm:text-4xl font-bold text-primary tracking-[0.2em] uppercase">Certificate</h2>
+                  <p className="text-lg text-muted-foreground mt-1">of Completion</p>
+                  <p className="mt-8 text-sm text-muted-foreground">This is to certify that</p>
+                  <p className="text-2xl sm:text-3xl font-bold text-foreground mt-2 italic border-b-2 border-primary inline-block px-8 pb-1">
+                    {certificateData?.user_name || userDisplayName || "Student"}
+                  </p>
+                  <p className="mt-4 text-sm text-muted-foreground">has successfully completed the course</p>
+                  <p className="text-xl font-bold text-foreground mt-2">"{certificateData?.course_title || showCertificate?.title}"</p>
+                  <p className="text-xs text-muted-foreground mt-2">Certificate ID: <span className="font-semibold text-foreground">{certificateData?.certificate_code || "-"}</span></p>
+                  <p className="text-xs text-muted-foreground mt-6">
+                    Issued on {certificateData?.issued_at ? new Date(certificateData.issued_at).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }) : "-"}
+                  </p>
+                  <div className="mt-8 flex justify-around">
+                    <div>
+                      <div className="w-40 border-t border-muted-foreground mx-auto" />
+                      <p className="text-xs text-muted-foreground mt-1">{certificateData?.instructor_signature || certificateData?.instructor_name || "Instructor"}</p>
+                    </div>
+                    <div>
+                      <div className="w-40 border-t border-muted-foreground mx-auto" />
+                      <p className="text-xs text-muted-foreground mt-1">{certificateData?.certificate_code || "Certificate ID"}</p>
+                    </div>
+                  </div>
                 </div>
-                <div>
-                  <div className="w-32 border-t border-muted-foreground mx-auto" />
-                  <p className="text-xs text-muted-foreground mt-1">Certificate ID</p>
-                </div>
-              </div>
-            </div>
-            <Button onClick={downloadCertificate} className="w-full gap-2 mt-2">
-              <Download className="h-4 w-4" /> Print / Download Certificate
-            </Button>
+                <Button onClick={downloadCertificate} className="w-full gap-2 mt-2" disabled={!certificateData}>
+                  <Download className="h-4 w-4" /> Print / Download Certificate
+                </Button>
+              </>
+            )}
           </DialogContent>
         </Dialog>
       </div>
