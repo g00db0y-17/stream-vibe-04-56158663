@@ -496,6 +496,71 @@ const InteractiveLearning = () => {
     toast.success("Session removed");
   };
 
+  // Course messaging functions
+  const fetchCourseMessages = async (courseId: string, creatorId: string) => {
+    if (!user) return;
+    setLoadingMessages(true);
+    const { data } = await supabase
+      .from("course_messages")
+      .select("*")
+      .eq("course_id", courseId)
+      .or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`)
+      .order("created_at", { ascending: true });
+    setCourseMessages(data || []);
+    setLoadingMessages(false);
+    setTimeout(() => messagesEndRef.current?.scrollIntoView({ behavior: "smooth" }), 100);
+  };
+
+  const handleSendMessage = async () => {
+    if (!user || !activeCourse || !newMessage.trim()) return;
+    setSendingMessage(true);
+    const isCreator = activeCourse.user_id === user.id;
+    // If student: send to creator. If creator: we need to know who they're replying to (last message sender)
+    let receiverId = activeCourse.user_id;
+    if (isCreator && courseMessages.length > 0) {
+      const lastStudentMsg = [...courseMessages].reverse().find(m => m.sender_id !== user.id);
+      receiverId = lastStudentMsg?.sender_id || "";
+    }
+    if (!receiverId) { setSendingMessage(false); return; }
+
+    const { error } = await supabase.from("course_messages").insert({
+      course_id: activeCourse.id,
+      sender_id: user.id,
+      receiver_id: receiverId,
+      message: newMessage.trim(),
+    });
+    if (error) {
+      toast.error("Failed to send message");
+    } else {
+      setNewMessage("");
+      await fetchCourseMessages(activeCourse.id, activeCourse.user_id);
+    }
+    setSendingMessage(false);
+  };
+
+  const openCourseChat = async () => {
+    if (!activeCourse || !user) return;
+    setShowCourseChat(true);
+    await fetchCourseMessages(activeCourse.id, activeCourse.user_id);
+  };
+
+  // Realtime subscription for course messages
+  useEffect(() => {
+    if (!showCourseChat || !activeCourse || !user) return;
+    const channel = supabase
+      .channel(`course-messages-${activeCourse.id}`)
+      .on("postgres_changes", {
+        event: "INSERT",
+        schema: "public",
+        table: "course_messages",
+        filter: `course_id=eq.${activeCourse.id}`,
+      }, () => {
+        fetchCourseMessages(activeCourse.id, activeCourse.user_id);
+      })
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [showCourseChat, activeCourse?.id, user?.id]);
+
   // Certificate download
   const downloadCertificate = () => {
     if (!certRef.current) return;
