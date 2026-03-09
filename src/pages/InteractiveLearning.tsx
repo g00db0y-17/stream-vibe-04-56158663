@@ -1029,7 +1029,7 @@ const InteractiveLearning = () => {
                   <Award className="mx-auto h-12 w-12 text-primary" />
                   <p className="mt-2 text-lg font-bold text-foreground">🎉 Course Completed!</p>
                   <p className="text-sm text-muted-foreground">You've earned a certificate!</p>
-                  <Button onClick={() => setShowCertificate(activeCourse)} variant="outline" className="mt-3 gap-2">
+                  <Button onClick={() => activeCourse && openCertificateModal(activeCourse)} variant="outline" className="mt-3 gap-2">
                     <Download className="h-4 w-4" /> View Certificate
                   </Button>
                 </div>
