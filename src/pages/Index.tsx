@@ -69,6 +69,20 @@ const Index = () => {
     setSelectedCategory(categoryParam);
   }, [categoryParam]);
 
+  // Hero carousel auto-rotation
+  useEffect(() => {
+    if (trendingVideos.length > 1 && !searchQuery && selectedCategory === "All") {
+      heroIntervalRef.current = setInterval(() => {
+        setHeroIndex((prev) => (prev + 1) % Math.min(trendingVideos.length, 3));
+      }, 6000);
+    }
+    return () => {
+      if (heroIntervalRef.current) {
+        clearInterval(heroIntervalRef.current);
+      }
+    };
+  }, [trendingVideos.length, searchQuery, selectedCategory]);
+
   // Initial fetch
   useEffect(() => {
     const fetchVideos = async () => {
