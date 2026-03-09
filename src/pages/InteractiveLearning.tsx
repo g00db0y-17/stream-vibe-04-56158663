@@ -113,8 +113,8 @@ const InteractiveLearning = () => {
   const [formThumbnail, setFormThumbnail] = useState<File | null>(null);
   const [formThumbnailPreview, setFormThumbnailPreview] = useState<string | null>(null);
   const [formFacebookGroup, setFormFacebookGroup] = useState("");
-  const [formModules, setFormModules] = useState<{ title: string; description: string; video_url: string }[]>([
-    { title: "", description: "", video_url: "" },
+  const [formModules, setFormModules] = useState<{ title: string; description: string; video_url: string; video_type: "link" | "upload"; video_file: File | null }[]>([
+    { title: "", description: "", video_url: "", video_type: "link", video_file: null },
   ]);
   const [saving, setSaving] = useState(false);
 
