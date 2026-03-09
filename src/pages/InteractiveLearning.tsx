@@ -432,6 +432,7 @@ const InteractiveLearning = () => {
       setCompletedModuleIds(newCompleted);
       if (newCompleted.length === modules.length && modules.length > 0) {
         await supabase.from("course_enrollments").update({ is_completed: true, completed_at: new Date().toISOString() }).eq("id", enrollment.id);
+        await supabase.rpc("ensure_course_certificate", { _course_id: activeCourse.id });
         setEnrollments((prev) => prev.map((e) => (e.id === enrollment.id ? { ...e, is_completed: true, completed_at: new Date().toISOString() } : e)));
         toast.success("🎉 Course completed! Certificate earned!");
       }
