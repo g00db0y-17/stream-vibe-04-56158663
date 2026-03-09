@@ -96,6 +96,12 @@ const InteractiveLearning = () => {
   const [enrollments, setEnrollments] = useState<Enrollment[]>([]);
   const [completedModuleIds, setCompletedModuleIds] = useState<string[]>([]);
   const [showCertificate, setShowCertificate] = useState<Course | null>(null);
+  const [certificateData, setCertificateData] = useState<CertificateRecord | null>(null);
+  const [loadingCertificate, setLoadingCertificate] = useState(false);
+  const [instructorSignatureText, setInstructorSignatureText] = useState("");
+  const [savingSignature, setSavingSignature] = useState(false);
+  const [verifyCode, setVerifyCode] = useState("");
+  const [verifyResult, setVerifyResult] = useState<{ valid: boolean; user_name?: string; course_title?: string; instructor_name?: string; issued_at?: string; certificate_code?: string } | null>(null);
   const [tab, setTab] = useState<"browse" | "my-courses">("browse");
   const [liveSessions, setLiveSessions] = useState<LiveSession[]>([]);
   const [activeModuleVideo, setActiveModuleVideo] = useState<CourseModule | null>(null);
