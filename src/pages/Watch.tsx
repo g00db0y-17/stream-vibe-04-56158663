@@ -16,6 +16,7 @@ import { useAdvancedFeatures } from "@/hooks/useAdvancedFeatures";
 import VideoReactions from "@/components/VideoReactions";
 import TimelineComments from "@/components/TimelineComments";
 import BoostModal from "@/components/BoostModal";
+import ReportModal from "@/components/ReportModal";
 import BannerAd from "@/components/BannerAd";
 
 const formatTimeAgo = (dateStr: string) => {
