@@ -311,7 +311,7 @@ const CoursePlayer = () => {
                               {attempt.passed ? `Passed (${attempt.percentage}%)` : `Failed (${attempt.percentage}%)`}
                             </Badge>
                           ) : (
-                            <Link to={`/courses/${id}/quiz/${q.id}`}>
+                            <Link to={`/learning/course/${id}/quiz/${q.id}`}>
                               <Button size="sm" variant="outline" className="text-xs h-7 gap-1"><Brain className="h-3 w-3" /> Start Quiz</Button>
                             </Link>
                           )}
