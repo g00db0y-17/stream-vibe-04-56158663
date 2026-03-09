@@ -1075,33 +1075,53 @@ const InteractiveLearning = () => {
                 <p className="mt-3 text-muted-foreground">No courses yet. Be the first to create one!</p>
               </div>
             ) : (
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {courses.map((c) => {
                   const enrolled = enrolledCourseIds.includes(c.id);
                   const completed = completedEnrollments.some((e) => e.course_id === c.id);
                   return (
-                    <Link key={c.id} to={`/learning/course/${c.id}`} className="rounded-xl border border-border bg-card overflow-hidden hover:shadow-md transition-all cursor-pointer group">
+                    <Link key={c.id} to={`/learning/course/${c.id}`} className="group rounded-2xl border border-border/60 bg-card overflow-hidden transition-all duration-300 hover:shadow-xl hover:shadow-primary/5 hover:-translate-y-1 hover:border-primary/30">
                       <div className="aspect-video bg-secondary relative overflow-hidden">
                         {c.thumbnail_url ? (
-                          <img src={c.thumbnail_url} alt={c.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                          <img src={c.thumbnail_url} alt={c.title} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
                         ) : (
-                          <div className="flex items-center justify-center h-full"><GraduationCap className="h-12 w-12 text-muted-foreground/30" /></div>
+                          <div className="flex items-center justify-center h-full bg-gradient-to-br from-secondary to-muted"><GraduationCap className="h-12 w-12 text-muted-foreground/30" /></div>
                         )}
-                        <span className={`absolute top-2 right-2 text-xs px-2 py-0.5 rounded-full font-medium ${c.is_free ? "bg-emerald-500 text-primary-foreground" : "bg-amber-500 text-primary-foreground"}`}>
+                        {/* Overlay on hover */}
+                        <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                        <span className={`absolute top-3 right-3 text-xs px-3 py-1 rounded-full font-semibold backdrop-blur-sm ${c.is_free ? "bg-emerald-500/90 text-primary-foreground" : "bg-amber-500/90 text-primary-foreground"}`}>
                           {c.is_free ? "Free" : `$${c.price}`}
                         </span>
                         {completed && (
-                          <span className="absolute top-2 left-2 text-xs px-2 py-0.5 rounded-full bg-primary text-primary-foreground font-medium">✓ Completed</span>
+                          <span className="absolute top-3 left-3 text-xs px-3 py-1 rounded-full bg-primary/90 text-primary-foreground font-semibold backdrop-blur-sm">✓ Completed</span>
                         )}
-                      </div>
-                      <div className="p-4">
-                        <h3 className="font-bold text-foreground line-clamp-1">{c.title}</h3>
-                        <p className="text-xs text-muted-foreground line-clamp-2 mt-1">{c.description}</p>
-                        <div className="flex items-center justify-between mt-3">
-                          <span className="text-xs text-muted-foreground">{c.creator_name}</span>
-                          <span className="text-xs text-muted-foreground">{c.module_count} modules</span>
+                        {/* Play icon on hover */}
+                        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300">
+                          <div className="h-14 w-14 rounded-full bg-primary/90 backdrop-blur-sm flex items-center justify-center shadow-lg scale-75 group-hover:scale-100 transition-transform duration-300">
+                            <Play className="h-6 w-6 text-primary-foreground ml-0.5" />
+                          </div>
                         </div>
-                        {enrolled && !completed && <div className="mt-2 text-xs text-primary font-medium">📖 Enrolled</div>}
+                      </div>
+                      <div className="p-4 space-y-2">
+                        <h3 className="font-bold text-foreground line-clamp-1 group-hover:text-primary transition-colors duration-200">{c.title}</h3>
+                        <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">{c.description}</p>
+                        <div className="flex items-center justify-between pt-2 border-t border-border/50">
+                          <div className="flex items-center gap-2">
+                            <div className="h-6 w-6 rounded-full bg-primary/20 flex items-center justify-center">
+                              <span className="text-[10px] font-bold text-primary">{c.creator_name?.[0]?.toUpperCase()}</span>
+                            </div>
+                            <span className="text-xs text-muted-foreground">{c.creator_name}</span>
+                          </div>
+                          <span className="text-xs text-muted-foreground flex items-center gap-1">
+                            <BookOpen className="h-3 w-3" /> {c.module_count}
+                          </span>
+                        </div>
+                        {enrolled && !completed && (
+                          <div className="flex items-center gap-1.5 text-xs text-primary font-medium pt-1">
+                            <div className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
+                            Enrolled — Continue Learning
+                          </div>
+                        )}
                       </div>
                     </Link>
                   );
