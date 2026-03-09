@@ -321,7 +321,7 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
       v.src = src;
       if (settings.autoplay !== false) v.play().catch(() => {});
 
-      // Check for native audio tracks
+      // Check for native audio tracks + detect resolution
       const checkAudioTracks = () => {
         const vAny = v as any;
         if (vAny.audioTracks && vAny.audioTracks.length > 1) {
@@ -331,6 +331,10 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
             tracks.push({ id: i, name: t.label || `Track ${i + 1}`, lang: t.language || "unknown" });
           }
           setAudioTracks(tracks);
+        }
+        // Detect native video resolution
+        if (v.videoHeight > 0) {
+          setNativeHeight(v.videoHeight);
         }
       };
       v.addEventListener("loadedmetadata", checkAudioTracks);
