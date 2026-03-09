@@ -466,6 +466,10 @@ const InteractiveLearning = () => {
     setFormPrice(String(course.price));
     setFormThumbnailPreview(course.thumbnail_url);
     setFormFacebookGroup(course.facebook_group_url || "");
+    setFormEnableResources((course as any).enable_resources !== false);
+    setFormEnableAssignments((course as any).enable_assignments !== false);
+    setFormEnableQuizzes((course as any).enable_quizzes !== false);
+    setFormEnableCountdown((course as any).enable_countdown !== false);
 
     const { data: mods } = await supabase.from("course_modules").select("*").eq("course_id", course.id).order("position");
     setFormModules(
