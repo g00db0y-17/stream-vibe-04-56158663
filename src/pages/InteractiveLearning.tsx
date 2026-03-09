@@ -179,6 +179,60 @@ const InteractiveLearning = () => {
     if (data) setUserDisplayName(data.display_name || user.email || "Student");
   };
 
+  const fetchInstructorSignature = async () => {
+    if (!user) return;
+    const { data } = await supabase
+      .from("instructor_signatures")
+      .select("signature_text")
+      .eq("user_id", user.id)
+      .maybeSingle();
+    setInstructorSignatureText(data?.signature_text || "");
+  };
+
+  const openCertificateModal = async (course: Course) => {
+    if (!user) return;
+    setShowCertificate(course);
+    setLoadingCertificate(true);
+    setCertificateData(null);
+
+    const { data, error } = await supabase.rpc("ensure_course_certificate", { _course_id: course.id });
+    if (error || !data) {
+      toast.error("Certificate load failed");
+      setLoadingCertificate(false);
+      return;
+    }
+
+    setCertificateData(data as unknown as CertificateRecord);
+    setLoadingCertificate(false);
+  };
+
+  const saveInstructorSignature = async () => {
+    if (!user) return;
+    setSavingSignature(true);
+    const { error } = await supabase.from("instructor_signatures").upsert({
+      user_id: user.id,
+      signature_text: instructorSignatureText,
+      updated_at: new Date().toISOString(),
+    }, { onConflict: "user_id" });
+
+    if (error) toast.error("Signature save failed");
+    else toast.success("Signature updated for all your certificates");
+    setSavingSignature(false);
+  };
+
+  const verifyCertificateByCode = async () => {
+    if (!verifyCode.trim()) {
+      toast.error("Enter certificate code");
+      return;
+    }
+    const { data, error } = await supabase.rpc("verify_certificate", { _certificate_code: verifyCode.trim().toUpperCase() });
+    if (error || !data || data.length === 0) {
+      setVerifyResult({ valid: false });
+      return;
+    }
+    setVerifyResult(data[0]);
+  };
+
   const fetchMyRefundRequests = async () => {
     if (!user) return;
     const { data } = await supabase.from("course_refund_requests").select("*").eq("user_id", user.id);
