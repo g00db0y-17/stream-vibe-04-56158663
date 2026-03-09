@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
+import CourseManageModal from "@/components/CourseManageModal";
 
 const COURSE_PAYMENT_METHODS = [
   { id: "bkash", name: "bKash", label: "Number" },
