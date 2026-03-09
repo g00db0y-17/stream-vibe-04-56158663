@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { ThumbsUp, ThumbsDown, Share2, BookmarkPlus, Clock, ListVideo, MoreHorizontal, Send, Flag, Shield, BadgeCheck, Trash2, Subtitles, Sparkles, Download, Loader2, Users, Heart, Copy, ExternalLink, Rocket } from "lucide-react";
+import { ThumbsUp, ThumbsDown, Share2, BookmarkPlus, Clock, ListVideo, MoreHorizontal, Send, Flag, BadgeCheck, Trash2, Subtitles, Sparkles, Download, Loader2, Users, Heart, Copy, ExternalLink, Rocket } from "lucide-react";
 import { motion } from "framer-motion";
 import Layout from "@/components/Layout";
 import VideoCard from "@/components/VideoCard";
