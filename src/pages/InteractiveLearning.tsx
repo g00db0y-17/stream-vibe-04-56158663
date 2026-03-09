@@ -694,18 +694,35 @@ const InteractiveLearning = () => {
             {activeModuleVideo?.video_url && (
               <div className="bg-black">
                 <div className="aspect-video max-h-[400px]">
-                  <iframe
-                    src={activeModuleVideo.video_url.includes("youtube.com") || activeModuleVideo.video_url.includes("youtu.be")
-                      ? activeModuleVideo.video_url.replace("watch?v=", "embed/").replace("youtu.be/", "youtube.com/embed/")
-                      : activeModuleVideo.video_url}
-                    className="w-full h-full"
-                    allowFullScreen
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  />
+                  {activeModuleVideo.video_url.startsWith("storage://") ? (
+                    loadingSignedUrl ? (
+                      <div className="w-full h-full flex items-center justify-center text-muted-foreground">Loading secure video...</div>
+                    ) : activeVideoSignedUrl ? (
+                      <video
+                        src={activeVideoSignedUrl}
+                        className="w-full h-full"
+                        controls
+                        controlsList="nodownload"
+                        onContextMenu={(e) => e.preventDefault()}
+                        autoPlay
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-destructive text-sm">Access denied or failed to load video</div>
+                    )
+                  ) : (
+                    <iframe
+                      src={activeModuleVideo.video_url.includes("youtube.com") || activeModuleVideo.video_url.includes("youtu.be")
+                        ? activeModuleVideo.video_url.replace("watch?v=", "embed/").replace("youtu.be/", "youtube.com/embed/")
+                        : activeModuleVideo.video_url}
+                      className="w-full h-full"
+                      allowFullScreen
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    />
+                  )}
                 </div>
                 <div className="px-4 py-2 flex items-center justify-between bg-background/80">
                   <p className="text-sm font-medium text-foreground">▶ {activeModuleVideo.title}</p>
-                  <button onClick={() => setActiveModuleVideo(null)} className="text-xs text-muted-foreground hover:text-foreground">Close Player</button>
+                  <button onClick={() => { setActiveModuleVideo(null); setActiveVideoSignedUrl(null); }} className="text-xs text-muted-foreground hover:text-foreground">Close Player</button>
                 </div>
               </div>
             )}
