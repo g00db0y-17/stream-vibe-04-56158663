@@ -49,7 +49,7 @@ const CoursePlayer = () => {
       supabase.from("course_enrollments").select("*").eq("course_id", id!).eq("user_id", user!.id).maybeSingle(),
     ]);
 
-    if (!courseData || !enr) { navigate(`/courses/${id}`); return; }
+    if (!courseData || !enr) { navigate(`/learning/course/${id}`); return; }
     setCourse(courseData);
     setModules(mods || []);
     setEnrollment(enr);
