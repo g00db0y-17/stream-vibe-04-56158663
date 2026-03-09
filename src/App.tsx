@@ -385,6 +385,7 @@ const App = () => (
               <Route path="banner-ads" element={<AdminBannerAds />} />
               <Route path="creator-ecosystem" element={<AdminCreatorEcosystem />} />
               <Route path="player-manager" element={<AdminPlayerManager />} />
+              <Route path="course-management" element={<AdminCourseManagement />} />
             </Route>
 
             <Route path="*" element={<NotFound />} />
