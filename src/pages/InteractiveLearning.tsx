@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import {
   GraduationCap, ArrowLeft, Trophy, BookOpen, Award, ChevronRight, CheckCircle,
   Play, X, Plus, Upload, Trash2, Image, DollarSign, Edit, Users, Download,
-  Smartphone, Wallet, CreditCard, CircleDollarSign, Check, Copy, Clock, Hash,
+  Smartphone, Wallet, CreditCard, CircleDollarSign, Check, Copy, Clock, Hash, MessageCircle, Send,
   Video, Link as LinkIcon, Calendar, ExternalLink, Facebook, RefreshCw, AlertCircle
 } from "lucide-react";
 import { Link } from "react-router-dom";
