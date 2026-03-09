@@ -412,7 +412,7 @@ const ShortCard = ({ short, isActive }: { short: Short; isActive: boolean }) => 
   };
 
   const handleReport = () => {
-    toast.success("Report submitted");
+    setReportOpen(true);
     setShowMenu(false);
   };
 
