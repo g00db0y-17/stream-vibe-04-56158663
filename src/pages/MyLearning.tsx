@@ -149,7 +149,7 @@ const MyLearning = () => {
               const courseSubmissions = submissions.filter((s) => courseAssignments.some((a) => a.id === s.assignment_id));
 
               return (
-                <Link key={e.id} to={`/courses/${course.id}/learn`}
+                <Link key={e.id} to={`/learning/course/${course.id}/learn`}
                   className="flex gap-4 rounded-xl border border-border bg-card p-4 hover:border-primary/50 transition-all group">
                   <div className="w-32 h-20 rounded-lg overflow-hidden shrink-0 bg-muted">
                     {course.thumbnail_url ? <img src={course.thumbnail_url} alt="" className="w-full h-full object-cover" /> : <BookOpen className="mx-auto mt-6 h-8 w-8 text-muted-foreground" />}
