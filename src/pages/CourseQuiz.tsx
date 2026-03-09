@@ -137,7 +137,7 @@ const CourseQuiz = () => {
             </div>
 
             <div className="mt-6 flex gap-3 justify-center">
-              <Link to={`/courses/${id}/learn`}><Button>Back to Course</Button></Link>
+              <Link to={`/learning/course/${id}/learn`}><Button>Back to Course</Button></Link>
               {!result.passed && <Button variant="outline" onClick={() => { setSubmitted(false); setResult(null); setAnswers({}); setCurrentQ(0); if (quiz.time_limit_minutes) setTimeLeft(quiz.time_limit_minutes * 60); }}>Retry Quiz</Button>}
             </div>
           </div>
