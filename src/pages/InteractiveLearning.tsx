@@ -157,6 +157,7 @@ const InteractiveLearning = () => {
     if (user) {
       fetchEnrollments();
       fetchUserProfile();
+      fetchInstructorSignature();
       fetchMyRefundRequests();
     }
     const loadSettings = async () => {
