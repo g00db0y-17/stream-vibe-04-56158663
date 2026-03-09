@@ -434,13 +434,28 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
   // ========== PLAYBACK CONTROLS ==========
   const togglePlay = useCallback(() => {
     const v = videoRef.current;
-    if (!v) return;
+    if (!v || !v.src) return;
     if (v.ended) {
       v.currentTime = 0;
       setEnded(false);
     }
-    if (v.paused) { v.play().catch(() => {}); setPlaying(true); }
-    else { v.pause(); setPlaying(false); }
+    if (v.paused) {
+      const playPromise = v.play();
+      if (playPromise !== undefined) {
+        playPromise.then(() => {
+          setPlaying(true);
+        }).catch((err) => {
+          console.warn("Play failed:", err.message);
+          // On user gesture failure, try muted autoplay
+          v.muted = true;
+          setMuted(true);
+          v.play().then(() => setPlaying(true)).catch(() => {});
+        });
+      }
+    } else {
+      v.pause();
+      setPlaying(false);
+    }
   }, []);
 
   const handleReplay = useCallback(() => {
@@ -448,8 +463,10 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
     if (!v) return;
     v.currentTime = 0;
     setEnded(false);
-    v.play().catch(() => {});
-    setPlaying(true);
+    const playPromise = v.play();
+    if (playPromise !== undefined) {
+      playPromise.then(() => setPlaying(true)).catch(() => {});
+    }
   }, []);
 
   const toggleMute = () => {
