@@ -370,8 +370,12 @@ const Watch = () => {
                   <ListVideo className="h-4 w-4" /> Playlist
                 </button>
                 {user && (
-                  <button onClick={() => setShowReport(!showReport)} className="flex items-center gap-1.5 rounded-full bg-secondary px-3 py-2 text-sm font-medium text-secondary-foreground transition-colors hover:bg-destructive/20 hover:text-destructive">
+                  <button
+                    onClick={() => setReportOpen(true)}
+                    className="flex items-center gap-1.5 rounded-full bg-secondary px-3 py-2 text-sm font-medium text-secondary-foreground transition-colors hover:bg-muted"
+                  >
                     <Flag className="h-4 w-4" />
+                    <span className="sr-only">Report</span>
                   </button>
                 )}
                 {features.watch_party && (
