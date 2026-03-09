@@ -718,11 +718,15 @@ const InteractiveLearning = () => {
               <p className="text-sm text-muted-foreground">Create, learn, and earn certificates</p>
             </div>
           </div>
-          {user && (
-            <Button onClick={openCreateModal} className="gap-2">
-              <Plus className="h-4 w-4" /> Create Course
-            </Button>
-          )}
+          <div className="flex items-center gap-2">
+            <Link to="/my-learning" className="text-sm text-primary hover:underline font-medium">My Learning →</Link>
+            <Link to="/verify-certificate" className="text-sm text-muted-foreground hover:text-foreground">Verify Certificate</Link>
+            {user && (
+              <Button onClick={openCreateModal} className="gap-2 ml-2">
+                <Plus className="h-4 w-4" /> Create Course
+              </Button>
+            )}
+          </div>
         </div>
 
         {/* Stats */}
