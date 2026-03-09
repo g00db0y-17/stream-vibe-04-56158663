@@ -84,17 +84,29 @@ const CoursePlayer = () => {
 
     const ownerCheck = courseData.user_id === user!.id;
     setIsOwner(ownerCheck);
-    if (!enr && !ownerCheck) { navigate(`/learning/course/${id}`); return; }
+    
+    let currentEnrollment = enr;
+    
+    // Auto-enroll owner if not enrolled (so completions & certificates persist)
+    if (!currentEnrollment && ownerCheck) {
+      const { data: newEnr } = await supabase.from("course_enrollments")
+        .insert({ course_id: id!, user_id: user!.id })
+        .select()
+        .single();
+      if (newEnr) currentEnrollment = newEnr;
+    }
+    
+    if (!currentEnrollment && !ownerCheck) { navigate(`/learning/course/${id}`); return; }
 
     setCourse(courseData);
     setModules(mods || []);
-    setEnrollment(enr);
+    setEnrollment(currentEnrollment);
 
     let completedIds: string[] = [];
 
-    if (enr) {
+    if (currentEnrollment) {
       const [{ data: completions }, { data: assigns }, { data: subs }, { data: qz }, { data: attempts }, { data: res }] = await Promise.all([
-        supabase.from("module_completions").select("module_id").eq("enrollment_id", enr.id),
+        supabase.from("module_completions").select("module_id").eq("enrollment_id", currentEnrollment.id),
         supabase.from("course_assignments").select("*").eq("course_id", id!).order("created_at"),
         supabase.from("assignment_submissions").select("*").eq("user_id", user!.id),
         supabase.from("course_quizzes").select("*").eq("course_id", id!).eq("is_active", true),
@@ -252,22 +264,13 @@ const CoursePlayer = () => {
   };
 
   const markComplete = async (moduleId: string) => {
+    if (!enrollment) return;
     if (completedModuleIds.includes(moduleId)) return;
     
     // Security: require at least 70% watch for storage videos (skip for iframe/YouTube - can't track)
     const isStorageVideo = activeModule?.video_url?.startsWith("storage://");
     if (!isOwner && isStorageVideo && watchPercent < 70) {
       toast.error(`You need to watch at least 70% of the video. Current: ${watchPercent}%`);
-      return;
-    }
-
-    // Owner without enrollment — track locally only
-    if (!enrollment) {
-      if (isOwner) {
-        const newCompleted = [...completedModuleIds, moduleId];
-        setCompletedModuleIds(newCompleted);
-        toast.success("Lesson completed successfully! ✓");
-      }
       return;
     }
     
