@@ -432,6 +432,22 @@ const InteractiveLearning = () => {
       }
     }
 
+    // Upload video files for modules that have them
+    const processedModules = await Promise.all(validModules.map(async (m, i) => {
+      let videoUrl = m.video_url || null;
+      if (m.video_type === "upload" && m.video_file) {
+        const ext = m.video_file.name.split(".").pop();
+        const filePath = `${user.id}/${Date.now()}-${i}.${ext}`;
+        const { error: vErr } = await supabase.storage.from("course-files").upload(filePath, m.video_file);
+        if (!vErr) {
+          videoUrl = `storage://${filePath}`;
+        } else {
+          toast.error(`Failed to upload video for module ${i + 1}`);
+        }
+      }
+      return { title: m.title, description: m.description, position: i, video_url: videoUrl };
+    }));
+
     if (editingCourse) {
       await supabase.from("courses").update({
         title: formTitle, description: formDesc, category: formCategory,
@@ -440,10 +456,7 @@ const InteractiveLearning = () => {
       }).eq("id", editingCourse.id);
 
       await supabase.from("course_modules").delete().eq("course_id", editingCourse.id);
-      const moduleInserts = validModules.map((m, i) => ({
-        course_id: editingCourse.id, title: m.title, description: m.description,
-        position: i, video_url: m.video_url || null,
-      }));
+      const moduleInserts = processedModules.map((m) => ({ course_id: editingCourse.id, ...m }));
       await supabase.from("course_modules").insert(moduleInserts);
       toast.success("Course updated!");
     } else {
@@ -454,10 +467,7 @@ const InteractiveLearning = () => {
       }).select().single();
       if (error || !newCourse) { toast.error("Failed to create course"); setSaving(false); return; }
 
-      const moduleInserts = validModules.map((m, i) => ({
-        course_id: newCourse.id, title: m.title, description: m.description,
-        position: i, video_url: m.video_url || null,
-      }));
+      const moduleInserts = processedModules.map((m) => ({ course_id: newCourse.id, ...m }));
       await supabase.from("course_modules").insert(moduleInserts);
       toast.success("Course created! 🎉");
     }
