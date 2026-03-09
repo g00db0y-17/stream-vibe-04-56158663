@@ -252,13 +252,22 @@ const CoursePlayer = () => {
   };
 
   const markComplete = async (moduleId: string) => {
-    if (!enrollment) return;
     if (completedModuleIds.includes(moduleId)) return;
     
     // Security: require at least 70% watch for storage videos (skip for iframe/YouTube - can't track)
     const isStorageVideo = activeModule?.video_url?.startsWith("storage://");
     if (!isOwner && isStorageVideo && watchPercent < 70) {
       toast.error(`You need to watch at least 70% of the video. Current: ${watchPercent}%`);
+      return;
+    }
+
+    // Owner without enrollment — track locally only
+    if (!enrollment) {
+      if (isOwner) {
+        const newCompleted = [...completedModuleIds, moduleId];
+        setCompletedModuleIds(newCompleted);
+        toast.success("Lesson completed successfully! ✓");
+      }
       return;
     }
     
@@ -502,7 +511,7 @@ const CoursePlayer = () => {
             </div>
 
             {/* Mark as Complete Button - Below Video */}
-            {activeModule && enrollment && (
+            {activeModule && (enrollment || isOwner) && (
               <div className="mt-3 flex flex-col sm:flex-row items-start sm:items-center gap-3 p-4 rounded-xl border border-border bg-card">
                 {isCurrentModuleCompleted ? (
                   <div className="flex items-center gap-2 flex-1">
