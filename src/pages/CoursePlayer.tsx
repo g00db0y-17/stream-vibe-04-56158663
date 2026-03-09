@@ -84,11 +84,23 @@ const CoursePlayer = () => {
 
     const ownerCheck = courseData.user_id === user!.id;
     setIsOwner(ownerCheck);
-    if (!enr && !ownerCheck) { navigate(`/learning/course/${id}`); return; }
+    
+    let currentEnrollment = enr;
+    
+    // Auto-enroll owner if not enrolled (so completions & certificates persist)
+    if (!currentEnrollment && ownerCheck) {
+      const { data: newEnr } = await supabase.from("course_enrollments")
+        .insert({ course_id: id!, user_id: user!.id })
+        .select()
+        .single();
+      if (newEnr) currentEnrollment = newEnr;
+    }
+    
+    if (!currentEnrollment && !ownerCheck) { navigate(`/learning/course/${id}`); return; }
 
     setCourse(courseData);
     setModules(mods || []);
-    setEnrollment(enr);
+    setEnrollment(currentEnrollment);
 
     let completedIds: string[] = [];
 
