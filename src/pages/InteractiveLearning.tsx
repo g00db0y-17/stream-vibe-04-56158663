@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import {
   GraduationCap, ArrowLeft, Trophy, BookOpen, Award, ChevronRight, CheckCircle,
   Play, X, Plus, Upload, Trash2, Image, DollarSign, Edit, Users, Download,
-  Smartphone, Wallet, CreditCard, CircleDollarSign, Check, Copy, Clock, Hash,
+  Smartphone, Wallet, CreditCard, CircleDollarSign, Check, Copy, Clock, Hash, MessageCircle, Send,
   Video, Link as LinkIcon, Calendar, ExternalLink, Facebook, RefreshCw, AlertCircle
 } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -93,6 +93,14 @@ const InteractiveLearning = () => {
   const [refundRequesting, setRefundRequesting] = useState(false);
   const [myRefundRequests, setMyRefundRequests] = useState<any[]>([]);
   const certRef = useRef<HTMLDivElement>(null);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  // Course messaging state
+  const [showCourseChat, setShowCourseChat] = useState(false);
+  const [courseMessages, setCourseMessages] = useState<any[]>([]);
+  const [newMessage, setNewMessage] = useState("");
+  const [sendingMessage, setSendingMessage] = useState(false);
+  const [loadingMessages, setLoadingMessages] = useState(false);
 
   // Create/Edit form state
   const [formTitle, setFormTitle] = useState("");
@@ -488,6 +496,71 @@ const InteractiveLearning = () => {
     toast.success("Session removed");
   };
 
+  // Course messaging functions
+  const fetchCourseMessages = async (courseId: string, creatorId: string) => {
+    if (!user) return;
+    setLoadingMessages(true);
+    const { data } = await supabase
+      .from("course_messages")
+      .select("*")
+      .eq("course_id", courseId)
+      .or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`)
+      .order("created_at", { ascending: true });
+    setCourseMessages(data || []);
+    setLoadingMessages(false);
+    setTimeout(() => messagesEndRef.current?.scrollIntoView({ behavior: "smooth" }), 100);
+  };
+
+  const handleSendMessage = async () => {
+    if (!user || !activeCourse || !newMessage.trim()) return;
+    setSendingMessage(true);
+    const isCreator = activeCourse.user_id === user.id;
+    // If student: send to creator. If creator: we need to know who they're replying to (last message sender)
+    let receiverId = activeCourse.user_id;
+    if (isCreator && courseMessages.length > 0) {
+      const lastStudentMsg = [...courseMessages].reverse().find(m => m.sender_id !== user.id);
+      receiverId = lastStudentMsg?.sender_id || "";
+    }
+    if (!receiverId) { setSendingMessage(false); return; }
+
+    const { error } = await supabase.from("course_messages").insert({
+      course_id: activeCourse.id,
+      sender_id: user.id,
+      receiver_id: receiverId,
+      message: newMessage.trim(),
+    });
+    if (error) {
+      toast.error("Failed to send message");
+    } else {
+      setNewMessage("");
+      await fetchCourseMessages(activeCourse.id, activeCourse.user_id);
+    }
+    setSendingMessage(false);
+  };
+
+  const openCourseChat = async () => {
+    if (!activeCourse || !user) return;
+    setShowCourseChat(true);
+    await fetchCourseMessages(activeCourse.id, activeCourse.user_id);
+  };
+
+  // Realtime subscription for course messages
+  useEffect(() => {
+    if (!showCourseChat || !activeCourse || !user) return;
+    const channel = supabase
+      .channel(`course-messages-${activeCourse.id}`)
+      .on("postgres_changes", {
+        event: "INSERT",
+        schema: "public",
+        table: "course_messages",
+        filter: `course_id=eq.${activeCourse.id}`,
+      }, () => {
+        fetchCourseMessages(activeCourse.id, activeCourse.user_id);
+      })
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [showCourseChat, activeCourse?.id, user?.id]);
+
   // Certificate download
   const downloadCertificate = () => {
     if (!certRef.current) return;
@@ -763,8 +836,64 @@ const InteractiveLearning = () => {
                           </div>
                         );
                       })}
+                </div>
+              )}
+
+              {/* Course Support Chat - only for enrolled students or course creator */}
+              {user && (enrolledCourseIds.includes(activeCourse.id) || activeCourse.user_id === user.id) && (
+                <div className="mt-6">
+                  {!showCourseChat ? (
+                    <Button variant="outline" onClick={openCourseChat} className="w-full gap-2">
+                      <MessageCircle className="h-4 w-4" />
+                      {activeCourse.user_id === user.id ? "Student Messages" : "Contact Instructor"}
+                    </Button>
+                  ) : (
+                    <div className="rounded-xl border border-border overflow-hidden">
+                      <div className="flex items-center justify-between bg-secondary/50 px-4 py-2.5">
+                        <h3 className="text-sm font-semibold text-foreground flex items-center gap-1.5">
+                          <MessageCircle className="h-4 w-4 text-primary" />
+                          {activeCourse.user_id === user.id ? "Student Messages" : `Chat with ${activeCourse.creator_name}`}
+                        </h3>
+                        <button onClick={() => setShowCourseChat(false)} className="text-xs text-muted-foreground hover:text-foreground">Close</button>
+                      </div>
+                      <div className="h-64 overflow-y-auto p-3 space-y-2 bg-background">
+                        {loadingMessages ? (
+                          <p className="text-xs text-muted-foreground text-center py-8">Loading messages...</p>
+                        ) : courseMessages.length === 0 ? (
+                          <p className="text-xs text-muted-foreground text-center py-8">No messages yet. Start the conversation!</p>
+                        ) : (
+                          courseMessages.map((msg) => {
+                            const isMine = msg.sender_id === user.id;
+                            return (
+                              <div key={msg.id} className={`flex ${isMine ? "justify-end" : "justify-start"}`}>
+                                <div className={`max-w-[75%] rounded-xl px-3 py-2 text-sm ${isMine ? "bg-primary text-primary-foreground" : "bg-secondary text-foreground"}`}>
+                                  <p>{msg.message}</p>
+                                  <p className={`text-[10px] mt-0.5 ${isMine ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
+                                    {new Date(msg.created_at).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}
+                                  </p>
+                                </div>
+                              </div>
+                            );
+                          })
+                        )}
+                        <div ref={messagesEndRef} />
+                      </div>
+                      <div className="flex items-center gap-2 p-3 border-t border-border">
+                        <Input
+                          value={newMessage}
+                          onChange={(e) => setNewMessage(e.target.value)}
+                          placeholder="Type your message..."
+                          className="flex-1 text-sm"
+                          onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && handleSendMessage()}
+                        />
+                        <Button size="sm" onClick={handleSendMessage} disabled={sendingMessage || !newMessage.trim()}>
+                          <Send className="h-4 w-4" />
+                        </Button>
+                      </div>
                     </div>
                   )}
+                </div>
+              )}
                 </div>
               )}
 
