@@ -221,30 +221,62 @@ const CoursePlayer = () => {
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
           {/* Video Player */}
           <div className="lg:col-span-3">
-            <div className="rounded-xl overflow-hidden border border-border bg-black aspect-video">
-              {activeModule?.video_url ? (
-                activeModule.video_url.startsWith("storage://") ? (
-                  loadingVideo ? (
-                    <div className="w-full h-full flex items-center justify-center text-muted-foreground">Loading...</div>
-                  ) : signedUrl ? (
-                    <video src={signedUrl} className="w-full h-full" controls autoPlay controlsList="nodownload" onContextMenu={(e) => e.preventDefault()} />
+            <div className="rounded-2xl overflow-hidden border border-border bg-black shadow-xl">
+              <div className="relative w-full" style={{ paddingTop: '56.25%' }}>
+                <div className="absolute inset-0 flex items-center justify-center">
+                  {activeModule?.video_url ? (
+                    activeModule.video_url.startsWith("storage://") ? (
+                      loadingVideo ? (
+                        <div className="flex flex-col items-center justify-center gap-3 text-muted-foreground">
+                          <div className="animate-spin h-10 w-10 border-3 border-primary border-t-transparent rounded-full" />
+                          <span className="text-sm">Loading video...</span>
+                        </div>
+                      ) : signedUrl ? (
+                        <video 
+                          src={signedUrl} 
+                          className="w-full h-full object-contain" 
+                          controls 
+                          autoPlay 
+                          controlsList="nodownload" 
+                          onContextMenu={(e) => e.preventDefault()} 
+                        />
+                      ) : (
+                        <div className="flex flex-col items-center justify-center gap-3 text-destructive">
+                          <div className="h-16 w-16 rounded-full bg-destructive/10 flex items-center justify-center">
+                            <BookOpen className="h-8 w-8" />
+                          </div>
+                          <span className="text-sm font-medium">Failed to load video</span>
+                          <button 
+                            onClick={() => activeModule && playModule(activeModule)}
+                            className="text-xs text-primary hover:underline"
+                          >
+                            Try again
+                          </button>
+                        </div>
+                      )
+                    ) : (
+                      <iframe 
+                        src={activeModule.video_url.replace("watch?v=", "embed/").replace("youtu.be/", "youtube.com/embed/")} 
+                        className="w-full h-full" 
+                        allowFullScreen 
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      />
+                    )
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-destructive">Failed to load</div>
-                  )
-                ) : (
-                  <iframe src={activeModule.video_url.replace("watch?v=", "embed/").replace("youtu.be/", "youtube.com/embed/")} className="w-full h-full" allowFullScreen />
-                )
-              ) : (
-                <div className="w-full h-full flex flex-col items-center justify-center text-muted-foreground gap-2">
-                  <BookOpen className="h-12 w-12" />
-                  <p className="text-sm">Select a lesson to start</p>
+                    <div className="flex flex-col items-center justify-center text-muted-foreground gap-3">
+                      <div className="h-20 w-20 rounded-full bg-secondary/50 flex items-center justify-center">
+                        <BookOpen className="h-10 w-10" />
+                      </div>
+                      <p className="text-sm">Select a lesson to start</p>
+                    </div>
+                  )}
                 </div>
-              )}
+              </div>
             </div>
             {activeModule && (
-              <div className="mt-3 p-4 rounded-xl border border-border bg-card">
-                <h2 className="font-semibold text-foreground">{activeModule.title}</h2>
-                {activeModule.description && <p className="text-sm text-muted-foreground mt-1">{activeModule.description}</p>}
+              <div className="mt-4 p-5 rounded-2xl border border-border bg-card shadow-sm">
+                <h2 className="font-bold text-lg text-foreground">{activeModule.title}</h2>
+                {activeModule.description && <p className="text-sm text-muted-foreground mt-2">{activeModule.description}</p>}
               </div>
             )}
           </div>
