@@ -284,6 +284,10 @@ const CourseDetail = () => {
                 <Link to={`/learning/course/${course.id}/learn`}>
                   <Button className="w-full gap-2"><Play className="h-4 w-4" /> Continue Learning</Button>
                 </Link>
+              ) : user && course.user_id === user.id ? (
+                <Link to={`/learning/course/${course.id}/learn`}>
+                  <Button className="w-full gap-2"><Play className="h-4 w-4" /> Preview My Course</Button>
+                </Link>
               ) : (
                 <Button className="w-full" onClick={handleEnroll} disabled={enrolling || (seatInfo && !seatInfo.available)}>
                   {seatInfo && !seatInfo.available ? "Course Full" : course.is_free ? "Enroll for Free" : `Enroll - $${couponResult?.valid ? couponResult.final_price : course.price}`}
