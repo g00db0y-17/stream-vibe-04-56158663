@@ -219,6 +219,12 @@ const App = () => (
             <Route path="/mood-feed" element={<MoodFeed />} />
             <Route path="/marketplace" element={<Marketplace />} />
             <Route path="/learning" element={<InteractiveLearning />} />
+            <Route path="/courses" element={<Courses />} />
+            <Route path="/courses/:id" element={<CourseDetail />} />
+            <Route path="/courses/:id/learn" element={<CoursePlayer />} />
+            <Route path="/courses/:id/quiz/:quizId" element={<CourseQuiz />} />
+            <Route path="/verify-certificate" element={<VerifyCertificate />} />
+            <Route path="/my-learning" element={<MyLearning />} />
             <Route path="/collaboration" element={<CollaborationStudio />} />
             <Route path="/membership" element={<FanMembership />} />
             <Route path="/search" element={<AdvancedSearch />} />
