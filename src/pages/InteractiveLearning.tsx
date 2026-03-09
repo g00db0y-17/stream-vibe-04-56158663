@@ -653,7 +653,7 @@ const InteractiveLearning = () => {
 
   // Certificate download
   const downloadCertificate = () => {
-    if (!certRef.current) return;
+    if (!certRef.current || !certificateData) return;
     const printWindow = window.open("", "_blank");
     if (printWindow && certRef.current) {
       printWindow.document.write(`
@@ -675,13 +675,13 @@ const InteractiveLearning = () => {
           <h1>CERTIFICATE</h1>
           <h2>of Completion</h2>
           <p style="margin-top:30px;color:#666;">This is to certify that</p>
-          <div class="name">${userDisplayName || user?.email || "Student"}</div>
+          <div class="name">${certificateData.user_name || userDisplayName || "Student"}</div>
           <p style="color:#666;">has successfully completed the course</p>
-          <div class="course-name"><strong>${showCertificate?.title || ""}</strong></div>
-          <div class="date">Issued on ${new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}</div>
+          <div class="course-name"><strong>${certificateData.course_title || showCertificate?.title || ""}</strong></div>
+          <div class="date">Issued on ${new Date(certificateData.issued_at).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}</div>
           <div style="margin-top:40px;display:flex;justify-content:space-around;">
-            <div><div style="border-top:1px solid #999;width:150px;margin:0 auto;"></div><p style="color:#888;font-size:12px;margin-top:5px;">Platform Signature</p></div>
-            <div><div style="border-top:1px solid #999;width:150px;margin:0 auto;"></div><p style="color:#888;font-size:12px;margin-top:5px;">Certificate ID</p></div>
+            <div><div style="border-top:1px solid #999;width:180px;margin:0 auto;"></div><p style="color:#888;font-size:12px;margin-top:5px;">${certificateData.instructor_signature || certificateData.instructor_name}</p></div>
+            <div><div style="border-top:1px solid #999;width:180px;margin:0 auto;"></div><p style="color:#888;font-size:12px;margin-top:5px;">${certificateData.certificate_code}</p></div>
           </div>
         </div></body></html>
       `);
