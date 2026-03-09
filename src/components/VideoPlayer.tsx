@@ -345,8 +345,9 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
   // Quality switching
   const changeQuality = useCallback((index: number) => {
     if (!hlsRef.current) {
-      // Non-HLS: just store UI state
-      setFallbackQuality(index === -1 ? "Auto" : FALLBACK_QUALITIES[index] || "Auto");
+      // Non-HLS: store selected quality label
+      const selected = availableFallbackQualities.find((_, i) => i === index) || availableFallbackQualities[0];
+      setFallbackQuality(selected?.label || "Auto");
       setSettingsPanel(null);
       return;
     }
