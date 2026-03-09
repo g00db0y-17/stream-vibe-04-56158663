@@ -989,7 +989,7 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
         autoPlay={settings.autoplay !== false}
         muted={settings.muted_autoplay !== false}
         playsInline
-        className="h-full w-full object-contain"
+        className="h-full w-full object-contain pointer-events-none"
         crossOrigin="anonymous"
       >
         {showSubtitles && subtitleVtt && subtitleLang !== "off" && (
