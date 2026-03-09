@@ -431,6 +431,18 @@ const CoursePlayer = () => {
           </p>
         </div>
 
+        {/* Course Completed Banner */}
+        {allCompleted && enrollment && (
+          <div className="mb-4 p-4 sm:p-5 rounded-2xl border-2 border-amber-500/30 bg-gradient-to-r from-amber-500/5 to-amber-600/5 text-center space-y-3">
+            <div className="text-4xl">🎉</div>
+            <h2 className="text-lg font-bold text-foreground">Congratulations! Course Completed!</h2>
+            <p className="text-sm text-muted-foreground">You've completed all {modules.length} lessons. Claim your certificate now.</p>
+            <Button size="lg" className="gap-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white" onClick={viewCertificate}>
+              <Award className="h-5 w-5" /> Get Certificate
+            </Button>
+          </div>
+        )}
+
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
           {/* Video Player */}
           <div className="lg:col-span-3">
