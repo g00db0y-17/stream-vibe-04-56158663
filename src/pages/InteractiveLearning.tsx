@@ -3,7 +3,7 @@ import {
   GraduationCap, ArrowLeft, Trophy, BookOpen, Award, ChevronRight, CheckCircle,
   Play, X, Plus, Upload, Trash2, Image, DollarSign, Edit, Users, Download,
   Smartphone, Wallet, CreditCard, CircleDollarSign, Check, Copy, Clock, Hash, MessageCircle, Send,
-  Video, Link as LinkIcon, Calendar, ExternalLink, Facebook, RefreshCw, AlertCircle
+  Video, Link as LinkIcon, Calendar, ExternalLink, Facebook, RefreshCw, AlertCircle, Settings
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import Layout from "@/components/Layout";
@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
+import CourseManageModal from "@/components/CourseManageModal";
 
 const COURSE_PAYMENT_METHODS = [
   { id: "bkash", name: "bKash", label: "Number" },
@@ -156,6 +157,7 @@ const InteractiveLearning = () => {
   const [courseScreenshotPreview, setCourseScreenshotPreview] = useState<string | null>(null);
   const [coursePayProcessing, setCoursePayProcessing] = useState(false);
   const [platformInfo, setPlatformInfo] = useState<Record<string, string>>(DEFAULT_PLATFORM_INFO);
+  const [manageCourse, setManageCourse] = useState<Course | null>(null);
 
   useEffect(() => {
     fetchCourses();
@@ -1180,6 +1182,9 @@ const InteractiveLearning = () => {
                         <p className="text-xs text-muted-foreground mt-0.5">{c.module_count} modules • {c.is_free ? "Free" : `$${c.price}`}</p>
                       </div>
                       <div className="flex gap-1">
+                        <button onClick={() => setManageCourse(c)} className="p-2.5 rounded-xl hover:bg-primary/10 transition-colors duration-200" title="Manage Resources/Quizzes">
+                          <Settings className="h-4 w-4 text-primary" />
+                        </button>
                         <button onClick={() => openEditModal(c)} className="p-2.5 rounded-xl hover:bg-secondary transition-colors duration-200"><Edit className="h-4 w-4 text-muted-foreground" /></button>
                         <button onClick={() => handleDeleteCourse(c.id)} className="p-2.5 rounded-xl hover:bg-destructive/10 transition-colors duration-200"><Trash2 className="h-4 w-4 text-destructive" /></button>
                       </div>
@@ -1638,6 +1643,19 @@ const InteractiveLearning = () => {
             )}
           </div>
         </div>
+      )}
+
+      {/* Course Manage Modal */}
+      {manageCourse && (
+        <CourseManageModal
+          open={!!manageCourse}
+          onOpenChange={(open) => { if (!open) setManageCourse(null); }}
+          courseId={manageCourse.id}
+          courseTitle={manageCourse.title}
+          enableResources={(manageCourse as any).enable_resources !== false}
+          enableAssignments={(manageCourse as any).enable_assignments !== false}
+          enableQuizzes={(manageCourse as any).enable_quizzes !== false}
+        />
       )}
     </Layout>
   );
