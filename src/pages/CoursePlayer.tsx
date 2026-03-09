@@ -255,8 +255,9 @@ const CoursePlayer = () => {
     if (!enrollment) return;
     if (completedModuleIds.includes(moduleId)) return;
     
-    // Security: require at least 70% watch (skip check for owner)
-    if (!isOwner && watchPercent < 70) {
+    // Security: require at least 70% watch for storage videos (skip for iframe/YouTube - can't track)
+    const isStorageVideo = activeModule?.video_url?.startsWith("storage://");
+    if (!isOwner && isStorageVideo && watchPercent < 70) {
       toast.error(`You need to watch at least 70% of the video. Current: ${watchPercent}%`);
       return;
     }
