@@ -75,6 +75,16 @@ interface LiveSession {
   meeting_link: string;
 }
 
+interface CertificateRecord {
+  id: string;
+  certificate_code: string;
+  user_name: string;
+  course_title: string;
+  instructor_name: string;
+  instructor_signature: string | null;
+  issued_at: string;
+}
+
 const InteractiveLearning = () => {
   const { user } = useAuth();
   const [courses, setCourses] = useState<Course[]>([]);
