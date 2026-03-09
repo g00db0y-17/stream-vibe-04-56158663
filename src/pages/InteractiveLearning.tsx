@@ -731,24 +731,32 @@ const InteractiveLearning = () => {
 
         {/* Stats */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="rounded-xl border border-border bg-card p-4 text-center">
-            <BookOpen className="mx-auto h-6 w-6 text-primary" />
-            <p className="mt-1 text-xl font-bold text-foreground">{myEnrolledCourses.length}</p>
+          <div className="group rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent p-4 text-center transition-all duration-300 hover:scale-[1.02] hover:shadow-lg hover:shadow-primary/10 hover:border-primary/40">
+            <div className="mx-auto h-12 w-12 rounded-xl bg-primary/20 flex items-center justify-center transition-transform duration-300 group-hover:scale-110">
+              <BookOpen className="h-6 w-6 text-primary" />
+            </div>
+            <p className="mt-2 text-2xl font-bold text-foreground">{myEnrolledCourses.length}</p>
             <p className="text-xs text-muted-foreground">Enrolled</p>
           </div>
-          <div className="rounded-xl border border-border bg-card p-4 text-center">
-            <Trophy className="mx-auto h-6 w-6 text-amber-500" />
-            <p className="mt-1 text-xl font-bold text-foreground">{completedCourses.length}</p>
+          <div className="group rounded-2xl border border-amber-500/20 bg-gradient-to-br from-amber-500/10 via-amber-500/5 to-transparent p-4 text-center transition-all duration-300 hover:scale-[1.02] hover:shadow-lg hover:shadow-amber-500/10 hover:border-amber-500/40">
+            <div className="mx-auto h-12 w-12 rounded-xl bg-amber-500/20 flex items-center justify-center transition-transform duration-300 group-hover:scale-110">
+              <Trophy className="h-6 w-6 text-amber-500" />
+            </div>
+            <p className="mt-2 text-2xl font-bold text-foreground">{completedCourses.length}</p>
             <p className="text-xs text-muted-foreground">Completed</p>
           </div>
-          <div className="rounded-xl border border-border bg-card p-4 text-center">
-            <Award className="mx-auto h-6 w-6 text-emerald-500" />
-            <p className="mt-1 text-xl font-bold text-foreground">{completedCourses.length}</p>
+          <div className="group rounded-2xl border border-emerald-500/20 bg-gradient-to-br from-emerald-500/10 via-emerald-500/5 to-transparent p-4 text-center transition-all duration-300 hover:scale-[1.02] hover:shadow-lg hover:shadow-emerald-500/10 hover:border-emerald-500/40">
+            <div className="mx-auto h-12 w-12 rounded-xl bg-emerald-500/20 flex items-center justify-center transition-transform duration-300 group-hover:scale-110">
+              <Award className="h-6 w-6 text-emerald-500" />
+            </div>
+            <p className="mt-2 text-2xl font-bold text-foreground">{completedCourses.length}</p>
             <p className="text-xs text-muted-foreground">Certificates</p>
           </div>
-          <div className="rounded-xl border border-border bg-card p-4 text-center">
-            <Users className="mx-auto h-6 w-6 text-violet-500" />
-            <p className="mt-1 text-xl font-bold text-foreground">{myCourses.length}</p>
+          <div className="group rounded-2xl border border-violet-500/20 bg-gradient-to-br from-violet-500/10 via-violet-500/5 to-transparent p-4 text-center transition-all duration-300 hover:scale-[1.02] hover:shadow-lg hover:shadow-violet-500/10 hover:border-violet-500/40">
+            <div className="mx-auto h-12 w-12 rounded-xl bg-violet-500/20 flex items-center justify-center transition-transform duration-300 group-hover:scale-110">
+              <Users className="h-6 w-6 text-violet-500" />
+            </div>
+            <p className="mt-2 text-2xl font-bold text-foreground">{myCourses.length}</p>
             <p className="text-xs text-muted-foreground">My Courses</p>
           </div>
         </div>
