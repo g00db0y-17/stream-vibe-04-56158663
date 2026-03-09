@@ -215,13 +215,18 @@ const Index = () => {
 
         {/* AI Recommendations Section */}
         {showRecommended && (
-          <div className="mb-8">
-            <div className="flex items-center gap-2 mb-4">
-              <Sparkles className="h-5 w-5 text-primary" />
-              <h2 className="font-heading text-lg font-bold text-foreground">Recommended for You</h2>
-              {recsLoading && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
+          <div className="mb-10">
+            <div className="flex items-center gap-3 mb-5">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary/20 to-primary/10 ring-1 ring-primary/20">
+                <Sparkles className="h-5 w-5 text-primary" />
+              </div>
+              <div>
+                <h2 className="font-heading text-lg font-bold text-foreground">Recommended for You</h2>
+                <p className="text-xs text-muted-foreground">Personalized picks based on your interests</p>
+              </div>
+              {recsLoading && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground ml-auto" />}
             </div>
-            <div className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {recommendedVideos.map((video, i) => (
                 <VideoCard key={video.id} video={video} index={i} />
               ))}
@@ -231,12 +236,17 @@ const Index = () => {
 
         {/* Trending Section */}
         {showTrending && (
-          <div className="mb-8">
-            <div className="flex items-center gap-2 mb-4">
-              <Flame className="h-5 w-5 text-primary" />
-              <h2 className="font-heading text-lg font-bold text-foreground">Trending Now</h2>
+          <div className="mb-10">
+            <div className="flex items-center gap-3 mb-5">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-orange-500/20 to-red-500/10 ring-1 ring-orange-500/20">
+                <Flame className="h-5 w-5 text-orange-500" />
+              </div>
+              <div>
+                <h2 className="font-heading text-lg font-bold text-foreground">Trending Now</h2>
+                <p className="text-xs text-muted-foreground">What everyone's watching right now</p>
+              </div>
             </div>
-            <div className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {trendingVideos.slice(0, 4).map((video, i) => (
                 <VideoCard key={video.id} video={video} index={i} />
               ))}
@@ -246,7 +256,15 @@ const Index = () => {
 
         {/* All Videos */}
         {(showTrending || showRecommended) && (
-          <h2 className="font-heading text-lg font-bold text-foreground mb-4">Latest Videos</h2>
+          <div className="flex items-center gap-3 mb-5">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-secondary to-muted ring-1 ring-border">
+              <Play className="h-5 w-5 text-foreground" />
+            </div>
+            <div>
+              <h2 className="font-heading text-lg font-bold text-foreground">Latest Videos</h2>
+              <p className="text-xs text-muted-foreground">Fresh content from creators</p>
+            </div>
+          </div>
         )}
 
         {filteredVideos.length > 0 ? (
