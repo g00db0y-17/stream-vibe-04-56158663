@@ -4495,6 +4495,27 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      ensure_course_certificate: {
+        Args: { _course_id: string }
+        Returns: {
+          certificate_code: string
+          course_id: string
+          course_title: string
+          created_at: string
+          id: string
+          instructor_name: string
+          instructor_signature: string | null
+          issued_at: string
+          user_id: string
+          user_name: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "certificates"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       get_subscriber_count: { Args: { _user_id: string }; Returns: number }
       has_role: {
         Args: {
@@ -4502,6 +4523,17 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      verify_certificate: {
+        Args: { _certificate_code: string }
+        Returns: {
+          certificate_code: string
+          course_title: string
+          instructor_name: string
+          issued_at: string
+          user_name: string
+          valid: boolean
+        }[]
       }
     }
     Enums: {

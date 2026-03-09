@@ -75,6 +75,16 @@ interface LiveSession {
   meeting_link: string;
 }
 
+interface CertificateRecord {
+  id: string;
+  certificate_code: string;
+  user_name: string;
+  course_title: string;
+  instructor_name: string;
+  instructor_signature: string | null;
+  issued_at: string;
+}
+
 const InteractiveLearning = () => {
   const { user } = useAuth();
   const [courses, setCourses] = useState<Course[]>([]);
@@ -86,6 +96,12 @@ const InteractiveLearning = () => {
   const [enrollments, setEnrollments] = useState<Enrollment[]>([]);
   const [completedModuleIds, setCompletedModuleIds] = useState<string[]>([]);
   const [showCertificate, setShowCertificate] = useState<Course | null>(null);
+  const [certificateData, setCertificateData] = useState<CertificateRecord | null>(null);
+  const [loadingCertificate, setLoadingCertificate] = useState(false);
+  const [instructorSignatureText, setInstructorSignatureText] = useState("");
+  const [savingSignature, setSavingSignature] = useState(false);
+  const [verifyCode, setVerifyCode] = useState("");
+  const [verifyResult, setVerifyResult] = useState<{ valid: boolean; user_name?: string; course_title?: string; instructor_name?: string; issued_at?: string; certificate_code?: string } | null>(null);
   const [tab, setTab] = useState<"browse" | "my-courses">("browse");
   const [liveSessions, setLiveSessions] = useState<LiveSession[]>([]);
   const [activeModuleVideo, setActiveModuleVideo] = useState<CourseModule | null>(null);
@@ -141,6 +157,7 @@ const InteractiveLearning = () => {
     if (user) {
       fetchEnrollments();
       fetchUserProfile();
+      fetchInstructorSignature();
       fetchMyRefundRequests();
     }
     const loadSettings = async () => {
@@ -161,6 +178,60 @@ const InteractiveLearning = () => {
     if (!user) return;
     const { data } = await supabase.from("profiles").select("display_name").eq("user_id", user.id).single();
     if (data) setUserDisplayName(data.display_name || user.email || "Student");
+  };
+
+  const fetchInstructorSignature = async () => {
+    if (!user) return;
+    const { data } = await supabase
+      .from("instructor_signatures")
+      .select("signature_text")
+      .eq("user_id", user.id)
+      .maybeSingle();
+    setInstructorSignatureText(data?.signature_text || "");
+  };
+
+  const openCertificateModal = async (course: Course) => {
+    if (!user) return;
+    setShowCertificate(course);
+    setLoadingCertificate(true);
+    setCertificateData(null);
+
+    const { data, error } = await supabase.rpc("ensure_course_certificate", { _course_id: course.id });
+    if (error || !data) {
+      toast.error("Certificate load failed");
+      setLoadingCertificate(false);
+      return;
+    }
+
+    setCertificateData(data as unknown as CertificateRecord);
+    setLoadingCertificate(false);
+  };
+
+  const saveInstructorSignature = async () => {
+    if (!user) return;
+    setSavingSignature(true);
+    const { error } = await supabase.from("instructor_signatures").upsert({
+      user_id: user.id,
+      signature_text: instructorSignatureText,
+      updated_at: new Date().toISOString(),
+    }, { onConflict: "user_id" });
+
+    if (error) toast.error("Signature save failed");
+    else toast.success("Signature updated for all your certificates");
+    setSavingSignature(false);
+  };
+
+  const verifyCertificateByCode = async () => {
+    if (!verifyCode.trim()) {
+      toast.error("Enter certificate code");
+      return;
+    }
+    const { data, error } = await supabase.rpc("verify_certificate", { _certificate_code: verifyCode.trim().toUpperCase() });
+    if (error || !data || data.length === 0) {
+      setVerifyResult({ valid: false });
+      return;
+    }
+    setVerifyResult(data[0]);
   };
 
   const fetchMyRefundRequests = async () => {
@@ -361,6 +432,7 @@ const InteractiveLearning = () => {
       setCompletedModuleIds(newCompleted);
       if (newCompleted.length === modules.length && modules.length > 0) {
         await supabase.from("course_enrollments").update({ is_completed: true, completed_at: new Date().toISOString() }).eq("id", enrollment.id);
+        await supabase.rpc("ensure_course_certificate", { _course_id: activeCourse.id });
         setEnrollments((prev) => prev.map((e) => (e.id === enrollment.id ? { ...e, is_completed: true, completed_at: new Date().toISOString() } : e)));
         toast.success("🎉 Course completed! Certificate earned!");
       }
@@ -581,7 +653,7 @@ const InteractiveLearning = () => {
 
   // Certificate download
   const downloadCertificate = () => {
-    if (!certRef.current) return;
+    if (!certRef.current || !certificateData) return;
     const printWindow = window.open("", "_blank");
     if (printWindow && certRef.current) {
       printWindow.document.write(`
@@ -603,13 +675,13 @@ const InteractiveLearning = () => {
           <h1>CERTIFICATE</h1>
           <h2>of Completion</h2>
           <p style="margin-top:30px;color:#666;">This is to certify that</p>
-          <div class="name">${userDisplayName || user?.email || "Student"}</div>
+          <div class="name">${certificateData.user_name || userDisplayName || "Student"}</div>
           <p style="color:#666;">has successfully completed the course</p>
-          <div class="course-name"><strong>${showCertificate?.title || ""}</strong></div>
-          <div class="date">Issued on ${new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}</div>
+          <div class="course-name"><strong>${certificateData.course_title || showCertificate?.title || ""}</strong></div>
+          <div class="date">Issued on ${new Date(certificateData.issued_at).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}</div>
           <div style="margin-top:40px;display:flex;justify-content:space-around;">
-            <div><div style="border-top:1px solid #999;width:150px;margin:0 auto;"></div><p style="color:#888;font-size:12px;margin-top:5px;">Platform Signature</p></div>
-            <div><div style="border-top:1px solid #999;width:150px;margin:0 auto;"></div><p style="color:#888;font-size:12px;margin-top:5px;">Certificate ID</p></div>
+            <div><div style="border-top:1px solid #999;width:180px;margin:0 auto;"></div><p style="color:#888;font-size:12px;margin-top:5px;">${certificateData.instructor_signature || certificateData.instructor_name}</p></div>
+            <div><div style="border-top:1px solid #999;width:180px;margin:0 auto;"></div><p style="color:#888;font-size:12px;margin-top:5px;">${certificateData.certificate_code}</p></div>
           </div>
         </div></body></html>
       `);
@@ -957,7 +1029,7 @@ const InteractiveLearning = () => {
                   <Award className="mx-auto h-12 w-12 text-primary" />
                   <p className="mt-2 text-lg font-bold text-foreground">🎉 Course Completed!</p>
                   <p className="text-sm text-muted-foreground">You've earned a certificate!</p>
-                  <Button onClick={() => setShowCertificate(activeCourse)} variant="outline" className="mt-3 gap-2">
+                  <Button onClick={() => activeCourse && openCertificateModal(activeCourse)} variant="outline" className="mt-3 gap-2">
                     <Download className="h-4 w-4" /> View Certificate
                   </Button>
                 </div>
@@ -1046,6 +1118,49 @@ const InteractiveLearning = () => {
               )}
             </div>
 
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="rounded-xl border border-border bg-card p-4 space-y-3">
+                <h3 className="text-base font-bold text-foreground">Certificate Signature</h3>
+                <p className="text-xs text-muted-foreground">এই signature edit করলে আপনার সব certificate-এ update হবে।</p>
+                <Textarea
+                  value={instructorSignatureText}
+                  onChange={(e) => setInstructorSignatureText(e.target.value)}
+                  placeholder="e.g. Md Rahim, Lead Instructor"
+                  className="min-h-[84px]"
+                />
+                <Button onClick={saveInstructorSignature} disabled={savingSignature} size="sm" className="gap-2">
+                  {savingSignature ? "Saving..." : "Save Signature"}
+                </Button>
+              </div>
+
+              <div className="rounded-xl border border-border bg-card p-4 space-y-3">
+                <h3 className="text-base font-bold text-foreground">Verify Certificate</h3>
+                <p className="text-xs text-muted-foreground">Certificate ID দিয়ে check করুন certificate আসল কিনা।</p>
+                <div className="flex gap-2">
+                  <Input
+                    value={verifyCode}
+                    onChange={(e) => setVerifyCode(e.target.value.toUpperCase())}
+                    placeholder="CERT-XXXXXXXXXXXX"
+                  />
+                  <Button onClick={verifyCertificateByCode} variant="outline">Check</Button>
+                </div>
+                {verifyResult && (
+                  <div className={`rounded-lg p-3 text-xs ${verifyResult.valid ? "bg-primary/10 text-foreground" : "bg-destructive/10 text-destructive"}`}>
+                    {verifyResult.valid ? (
+                      <div className="space-y-1">
+                        <p className="font-semibold">✅ Valid Certificate</p>
+                        <p>Name: {verifyResult.user_name}</p>
+                        <p>Course: {verifyResult.course_title}</p>
+                        <p>Instructor: {verifyResult.instructor_name}</p>
+                      </div>
+                    ) : (
+                      <p>❌ Invalid certificate code</p>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+
             <div>
               <h3 className="text-lg font-bold text-foreground mb-3">Enrolled Courses</h3>
               {myEnrolledCourses.length === 0 ? (
@@ -1085,7 +1200,7 @@ const InteractiveLearning = () => {
               ) : (
                 <div className="grid gap-3 sm:grid-cols-2">
                   {completedCourses.map((c) => (
-                    <div key={c.id} onClick={() => setShowCertificate(c)} className="rounded-xl border border-primary/30 bg-gradient-to-br from-primary/5 to-primary/10 p-5 text-center cursor-pointer hover:shadow-md transition-all">
+                    <div key={c.id} onClick={() => openCertificateModal(c)} className="rounded-xl border border-primary/30 bg-gradient-to-br from-primary/5 to-primary/10 p-5 text-center cursor-pointer hover:shadow-md transition-all">
                       <Award className="mx-auto h-10 w-10 text-primary" />
                       <p className="mt-2 font-bold text-foreground">{c.title}</p>
                       <p className="text-xs text-muted-foreground">Certificate of Completion</p>
@@ -1270,39 +1385,46 @@ const InteractiveLearning = () => {
         </Dialog>
 
         {/* Certificate Modal */}
-        <Dialog open={!!showCertificate} onOpenChange={() => setShowCertificate(null)}>
+        <Dialog open={!!showCertificate} onOpenChange={() => { setShowCertificate(null); setCertificateData(null); }}>
           <DialogContent className="max-w-3xl">
             <DialogHeader>
               <DialogTitle>Certificate of Completion</DialogTitle>
             </DialogHeader>
-            <div ref={certRef} className="relative border-4 border-[hsl(var(--primary))] rounded-xl p-8 sm:p-12 text-center bg-gradient-to-br from-card to-secondary/30">
-              <div className="absolute inset-3 border border-primary/30 rounded-lg pointer-events-none" />
-              <div className="text-6xl mb-4">🏆</div>
-              <h2 className="text-3xl sm:text-4xl font-bold text-primary tracking-[0.2em] uppercase">Certificate</h2>
-              <p className="text-lg text-muted-foreground mt-1">of Completion</p>
-              <p className="mt-8 text-sm text-muted-foreground">This is to certify that</p>
-              <p className="text-2xl sm:text-3xl font-bold text-foreground mt-2 italic border-b-2 border-primary inline-block px-8 pb-1">
-                {userDisplayName || user?.email || "Student"}
-              </p>
-              <p className="mt-4 text-sm text-muted-foreground">has successfully completed the course</p>
-              <p className="text-xl font-bold text-foreground mt-2">"{showCertificate?.title}"</p>
-              <p className="text-xs text-muted-foreground mt-6">
-                Issued on {new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}
-              </p>
-              <div className="mt-8 flex justify-around">
-                <div>
-                  <div className="w-32 border-t border-muted-foreground mx-auto" />
-                  <p className="text-xs text-muted-foreground mt-1">Platform Signature</p>
+            {loadingCertificate ? (
+              <div className="py-10 text-center text-muted-foreground">Loading certificate...</div>
+            ) : (
+              <>
+                <div ref={certRef} className="relative border-4 border-[hsl(var(--primary))] rounded-xl p-8 sm:p-12 text-center bg-gradient-to-br from-card to-secondary/30">
+                  <div className="absolute inset-3 border border-primary/30 rounded-lg pointer-events-none" />
+                  <div className="text-6xl mb-4">🏆</div>
+                  <h2 className="text-3xl sm:text-4xl font-bold text-primary tracking-[0.2em] uppercase">Certificate</h2>
+                  <p className="text-lg text-muted-foreground mt-1">of Completion</p>
+                  <p className="mt-8 text-sm text-muted-foreground">This is to certify that</p>
+                  <p className="text-2xl sm:text-3xl font-bold text-foreground mt-2 italic border-b-2 border-primary inline-block px-8 pb-1">
+                    {certificateData?.user_name || userDisplayName || "Student"}
+                  </p>
+                  <p className="mt-4 text-sm text-muted-foreground">has successfully completed the course</p>
+                  <p className="text-xl font-bold text-foreground mt-2">"{certificateData?.course_title || showCertificate?.title}"</p>
+                  <p className="text-xs text-muted-foreground mt-2">Certificate ID: <span className="font-semibold text-foreground">{certificateData?.certificate_code || "-"}</span></p>
+                  <p className="text-xs text-muted-foreground mt-6">
+                    Issued on {certificateData?.issued_at ? new Date(certificateData.issued_at).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }) : "-"}
+                  </p>
+                  <div className="mt-8 flex justify-around">
+                    <div>
+                      <div className="w-40 border-t border-muted-foreground mx-auto" />
+                      <p className="text-xs text-muted-foreground mt-1">{certificateData?.instructor_signature || certificateData?.instructor_name || "Instructor"}</p>
+                    </div>
+                    <div>
+                      <div className="w-40 border-t border-muted-foreground mx-auto" />
+                      <p className="text-xs text-muted-foreground mt-1">{certificateData?.certificate_code || "Certificate ID"}</p>
+                    </div>
+                  </div>
                 </div>
-                <div>
-                  <div className="w-32 border-t border-muted-foreground mx-auto" />
-                  <p className="text-xs text-muted-foreground mt-1">Certificate ID</p>
-                </div>
-              </div>
-            </div>
-            <Button onClick={downloadCertificate} className="w-full gap-2 mt-2">
-              <Download className="h-4 w-4" /> Print / Download Certificate
-            </Button>
+                <Button onClick={downloadCertificate} className="w-full gap-2 mt-2" disabled={!certificateData}>
+                  <Download className="h-4 w-4" /> Print / Download Certificate
+                </Button>
+              </>
+            )}
           </DialogContent>
         </Dialog>
       </div>
