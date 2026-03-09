@@ -402,10 +402,16 @@ const InteractiveLearning = () => {
     if (file) { setFormThumbnail(file); setFormThumbnailPreview(URL.createObjectURL(file)); }
   };
 
-  const addModule = () => setFormModules((prev) => [...prev, { title: "", description: "", video_url: "" }]);
+  const addModule = () => setFormModules((prev) => [...prev, { title: "", description: "", video_url: "", video_type: "link", video_file: null }]);
   const removeModule = (idx: number) => setFormModules((prev) => prev.filter((_, i) => i !== idx));
   const updateModule = (idx: number, field: "title" | "description" | "video_url", value: string) => {
     setFormModules((prev) => prev.map((m, i) => (i === idx ? { ...m, [field]: value } : m)));
+  };
+  const updateModuleType = (idx: number, type: "link" | "upload") => {
+    setFormModules((prev) => prev.map((m, i) => (i === idx ? { ...m, video_type: type, video_url: "", video_file: null } : m)));
+  };
+  const updateModuleFile = (idx: number, file: File | null) => {
+    setFormModules((prev) => prev.map((m, i) => (i === idx ? { ...m, video_file: file } : m)));
   };
 
   const handleSaveCourse = async () => {
