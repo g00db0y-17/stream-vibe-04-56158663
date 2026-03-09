@@ -511,16 +511,16 @@ const CoursePlayer = () => {
                   </div>
                 ) : (
                   <div className="flex items-center gap-3 flex-1 w-full">
-                    <Button
-                      size="sm"
+                     <Button
+                      size="default"
                       className="gap-1.5"
                       disabled={!canMarkComplete && !isOwner}
                       onClick={handleMarkCompleteClick}
                     >
                       <CheckCircle className="h-4 w-4" />
-                      {canMarkComplete || isOwner ? "Mark as Complete" : `Watch ${70 - watchPercent > 0 ? 70 - watchPercent : 0}% more`}
+                      {canMarkComplete || isOwner ? "Mark as Complete" : `Watch ${Math.max(70 - watchPercent, 0)}% more`}
                     </Button>
-                    {!isOwner && (
+                    {!isOwner && activeModule?.video_url?.startsWith("storage://") && (
                       <div className="flex items-center gap-2 flex-1">
                         <div className="flex-1 h-1.5 bg-secondary rounded-full overflow-hidden">
                           <div
