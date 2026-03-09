@@ -1118,6 +1118,49 @@ const InteractiveLearning = () => {
               )}
             </div>
 
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="rounded-xl border border-border bg-card p-4 space-y-3">
+                <h3 className="text-base font-bold text-foreground">Certificate Signature</h3>
+                <p className="text-xs text-muted-foreground">এই signature edit করলে আপনার সব certificate-এ update হবে।</p>
+                <Textarea
+                  value={instructorSignatureText}
+                  onChange={(e) => setInstructorSignatureText(e.target.value)}
+                  placeholder="e.g. Md Rahim, Lead Instructor"
+                  className="min-h-[84px]"
+                />
+                <Button onClick={saveInstructorSignature} disabled={savingSignature} size="sm" className="gap-2">
+                  {savingSignature ? "Saving..." : "Save Signature"}
+                </Button>
+              </div>
+
+              <div className="rounded-xl border border-border bg-card p-4 space-y-3">
+                <h3 className="text-base font-bold text-foreground">Verify Certificate</h3>
+                <p className="text-xs text-muted-foreground">Certificate ID দিয়ে check করুন certificate আসল কিনা।</p>
+                <div className="flex gap-2">
+                  <Input
+                    value={verifyCode}
+                    onChange={(e) => setVerifyCode(e.target.value.toUpperCase())}
+                    placeholder="CERT-XXXXXXXXXXXX"
+                  />
+                  <Button onClick={verifyCertificateByCode} variant="outline">Check</Button>
+                </div>
+                {verifyResult && (
+                  <div className={`rounded-lg p-3 text-xs ${verifyResult.valid ? "bg-primary/10 text-foreground" : "bg-destructive/10 text-destructive"}`}>
+                    {verifyResult.valid ? (
+                      <div className="space-y-1">
+                        <p className="font-semibold">✅ Valid Certificate</p>
+                        <p>Name: {verifyResult.user_name}</p>
+                        <p>Course: {verifyResult.course_title}</p>
+                        <p>Instructor: {verifyResult.instructor_name}</p>
+                      </div>
+                    ) : (
+                      <p>❌ Invalid certificate code</p>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+
             <div>
               <h3 className="text-lg font-bold text-foreground mb-3">Enrolled Courses</h3>
               {myEnrolledCourses.length === 0 ? (
