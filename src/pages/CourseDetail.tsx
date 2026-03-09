@@ -118,7 +118,7 @@ const CourseDetail = () => {
     <Layout>
       <div className="mx-auto max-w-6xl px-4 py-6">
         <Link to="/learning" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-4">
-          <ArrowLeft className="h-4 w-4" /> Back to Courses
+          <ArrowLeft className="h-4 w-4" /> Back to Learning
         </Link>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
