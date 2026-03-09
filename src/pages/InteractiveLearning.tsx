@@ -806,10 +806,10 @@ const InteractiveLearning = () => {
             {!activeModuleVideo?.video_url && activeCourse.thumbnail_url && (
               <img src={activeCourse.thumbnail_url} alt={activeCourse.title} className="w-full h-48 object-cover" />
             )}
-            <div className="p-5">
-              <div className="flex items-start justify-between">
-                <div>
-                  <h2 className="text-xl font-bold text-foreground">{activeCourse.title}</h2>
+            <div className="p-4 sm:p-5">
+              <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                <div className="min-w-0">
+                  <h2 className="text-lg sm:text-xl font-bold text-foreground break-words">{activeCourse.title}</h2>
                   <p className="text-sm text-muted-foreground mt-1">{activeCourse.description}</p>
                   <div className="flex items-center gap-3 mt-2 flex-wrap">
                     <span className="text-xs text-muted-foreground">by {activeCourse.creator_name}</span>
