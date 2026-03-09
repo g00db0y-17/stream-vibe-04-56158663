@@ -209,9 +209,35 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
     return q ? qualityLabel(q.height) : "Auto";
   }, [currentQualityIndex, hlsQualities, currentAutoLabel]);
 
-  // Non-HLS fallback qualities
-  const FALLBACK_QUALITIES = ["Auto", "1080p", "720p", "480p", "360p"];
+  // Non-HLS: detect native resolution and filter available qualities
+  const [nativeHeight, setNativeHeight] = useState(0);
   const [fallbackQuality, setFallbackQuality] = useState("Auto");
+
+  const ALL_QUALITY_LEVELS = [
+    { label: "4K", height: 2160 },
+    { label: "1440p", height: 1440 },
+    { label: "1080p", height: 1080 },
+    { label: "720p", height: 720 },
+    { label: "480p", height: 480 },
+    { label: "360p", height: 360 },
+    { label: "240p", height: 240 },
+    { label: "144p", height: 144 },
+  ];
+
+  const availableFallbackQualities = useMemo(() => {
+    if (nativeHeight <= 0) return [{ label: "Auto", height: 0 }];
+    const nativeLabel = ALL_QUALITY_LEVELS.find(q => nativeHeight >= q.height)?.label || `${nativeHeight}p`;
+    const filtered = ALL_QUALITY_LEVELS.filter(q => q.height <= nativeHeight);
+    // Add "Auto" at top and mark source quality
+    return [
+      { label: "Auto", height: 0 },
+      ...filtered.map(q => ({
+        ...q,
+        label: q.height === (ALL_QUALITY_LEVELS.find(ql => nativeHeight >= ql.height)?.height || 0)
+          ? `${q.label} (Source)` : q.label,
+      })),
+    ];
+  }, [nativeHeight]);
 
   const formatTime = (t: number) => {
     if (!isFinite(t)) return "0:00";
