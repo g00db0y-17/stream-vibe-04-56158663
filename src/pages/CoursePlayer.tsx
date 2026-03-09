@@ -60,8 +60,10 @@ const CoursePlayer = () => {
   // Reset watch progress when active module changes
   useEffect(() => {
     setWatchPercent(0);
-    setCanMarkComplete(false);
     maxWatchedRef.current = 0;
+    // For iframe/YouTube videos, we can't track progress, so enable mark complete immediately
+    const isIframe = activeModule?.video_url && !activeModule.video_url.startsWith("storage://");
+    setCanMarkComplete(!!isIframe);
   }, [activeModule?.id]);
 
   const loadAll = async () => {
@@ -235,6 +237,9 @@ const CoursePlayer = () => {
     if (!activeModule || !enrollment) return;
     // Auto-complete on video end
     if (!completedModuleIds.includes(activeModule.id)) {
+      // For storage videos, watchPercent is tracked; for iframes, canMarkComplete is already true
+      setCanMarkComplete(true);
+      setWatchPercent(100);
       await markComplete(activeModule.id);
     }
     if (autoPlayNext) {
@@ -250,8 +255,9 @@ const CoursePlayer = () => {
     if (!enrollment) return;
     if (completedModuleIds.includes(moduleId)) return;
     
-    // Security: require at least 70% watch (skip check for owner)
-    if (!isOwner && watchPercent < 70) {
+    // Security: require at least 70% watch for storage videos (skip for iframe/YouTube - can't track)
+    const isStorageVideo = activeModule?.video_url?.startsWith("storage://");
+    if (!isOwner && isStorageVideo && watchPercent < 70) {
       toast.error(`You need to watch at least 70% of the video. Current: ${watchPercent}%`);
       return;
     }
@@ -425,6 +431,18 @@ const CoursePlayer = () => {
           </p>
         </div>
 
+        {/* Course Completed Banner */}
+        {allCompleted && enrollment && (
+          <div className="mb-4 p-4 sm:p-5 rounded-2xl border-2 border-amber-500/30 bg-gradient-to-r from-amber-500/5 to-amber-600/5 text-center space-y-3">
+            <div className="text-4xl">🎉</div>
+            <h2 className="text-lg font-bold text-foreground">Congratulations! Course Completed!</h2>
+            <p className="text-sm text-muted-foreground">You've completed all {modules.length} lessons. Claim your certificate now.</p>
+            <Button size="lg" className="gap-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white" onClick={viewCertificate}>
+              <Award className="h-5 w-5" /> Get Certificate
+            </Button>
+          </div>
+        )}
+
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
           {/* Video Player */}
           <div className="lg:col-span-3">
@@ -493,16 +511,16 @@ const CoursePlayer = () => {
                   </div>
                 ) : (
                   <div className="flex items-center gap-3 flex-1 w-full">
-                    <Button
-                      size="sm"
+                     <Button
+                      size="default"
                       className="gap-1.5"
                       disabled={!canMarkComplete && !isOwner}
                       onClick={handleMarkCompleteClick}
                     >
                       <CheckCircle className="h-4 w-4" />
-                      {canMarkComplete || isOwner ? "Mark as Complete" : `Watch ${70 - watchPercent > 0 ? 70 - watchPercent : 0}% more`}
+                      {canMarkComplete || isOwner ? "Mark as Complete" : `Watch ${Math.max(70 - watchPercent, 0)}% more`}
                     </Button>
-                    {!isOwner && (
+                    {!isOwner && activeModule?.video_url?.startsWith("storage://") && (
                       <div className="flex items-center gap-2 flex-1">
                         <div className="flex-1 h-1.5 bg-secondary rounded-full overflow-hidden">
                           <div
