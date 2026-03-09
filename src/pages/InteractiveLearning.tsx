@@ -89,6 +89,8 @@ const InteractiveLearning = () => {
   const [tab, setTab] = useState<"browse" | "my-courses">("browse");
   const [liveSessions, setLiveSessions] = useState<LiveSession[]>([]);
   const [activeModuleVideo, setActiveModuleVideo] = useState<CourseModule | null>(null);
+  const [activeVideoSignedUrl, setActiveVideoSignedUrl] = useState<string | null>(null);
+  const [loadingSignedUrl, setLoadingSignedUrl] = useState(false);
   const [userDisplayName, setUserDisplayName] = useState<string>("");
   const [refundRequesting, setRefundRequesting] = useState(false);
   const [myRefundRequests, setMyRefundRequests] = useState<any[]>([]);
@@ -111,8 +113,8 @@ const InteractiveLearning = () => {
   const [formThumbnail, setFormThumbnail] = useState<File | null>(null);
   const [formThumbnailPreview, setFormThumbnailPreview] = useState<string | null>(null);
   const [formFacebookGroup, setFormFacebookGroup] = useState("");
-  const [formModules, setFormModules] = useState<{ title: string; description: string; video_url: string }[]>([
-    { title: "", description: "", video_url: "" },
+  const [formModules, setFormModules] = useState<{ title: string; description: string; video_url: string; video_type: "link" | "upload"; video_file: File | null }[]>([
+    { title: "", description: "", video_url: "", video_type: "link", video_file: null },
   ]);
   const [saving, setSaving] = useState(false);
 
@@ -370,7 +372,7 @@ const InteractiveLearning = () => {
     setFormTitle(""); setFormDesc(""); setFormCategory("General"); setFormIsFree(true);
     setFormPrice("0"); setFormThumbnail(null); setFormThumbnailPreview(null);
     setFormFacebookGroup("");
-    setFormModules([{ title: "", description: "", video_url: "" }]);
+    setFormModules([{ title: "", description: "", video_url: "", video_type: "link", video_file: null }]);
     setEditingCourse(null);
   };
 
@@ -389,8 +391,8 @@ const InteractiveLearning = () => {
     const { data: mods } = await supabase.from("course_modules").select("*").eq("course_id", course.id).order("position");
     setFormModules(
       mods && mods.length > 0
-        ? mods.map((m: any) => ({ title: m.title, description: m.description || "", video_url: m.video_url || "" }))
-        : [{ title: "", description: "", video_url: "" }]
+        ? mods.map((m: any) => ({ title: m.title, description: m.description || "", video_url: m.video_url || "", video_type: (m.video_url && m.video_url.startsWith("storage://")) ? "upload" as const : "link" as const, video_file: null }))
+        : [{ title: "", description: "", video_url: "", video_type: "link" as const, video_file: null }]
     );
     setShowCreateModal(true);
   };
@@ -400,10 +402,16 @@ const InteractiveLearning = () => {
     if (file) { setFormThumbnail(file); setFormThumbnailPreview(URL.createObjectURL(file)); }
   };
 
-  const addModule = () => setFormModules((prev) => [...prev, { title: "", description: "", video_url: "" }]);
+  const addModule = () => setFormModules((prev) => [...prev, { title: "", description: "", video_url: "", video_type: "link", video_file: null }]);
   const removeModule = (idx: number) => setFormModules((prev) => prev.filter((_, i) => i !== idx));
   const updateModule = (idx: number, field: "title" | "description" | "video_url", value: string) => {
     setFormModules((prev) => prev.map((m, i) => (i === idx ? { ...m, [field]: value } : m)));
+  };
+  const updateModuleType = (idx: number, type: "link" | "upload") => {
+    setFormModules((prev) => prev.map((m, i) => (i === idx ? { ...m, video_type: type, video_url: "", video_file: null } : m)));
+  };
+  const updateModuleFile = (idx: number, file: File | null) => {
+    setFormModules((prev) => prev.map((m, i) => (i === idx ? { ...m, video_file: file } : m)));
   };
 
   const handleSaveCourse = async () => {
@@ -424,6 +432,22 @@ const InteractiveLearning = () => {
       }
     }
 
+    // Upload video files for modules that have them
+    const processedModules = await Promise.all(validModules.map(async (m, i) => {
+      let videoUrl = m.video_url || null;
+      if (m.video_type === "upload" && m.video_file) {
+        const ext = m.video_file.name.split(".").pop();
+        const filePath = `${user.id}/${Date.now()}-${i}.${ext}`;
+        const { error: vErr } = await supabase.storage.from("course-files").upload(filePath, m.video_file);
+        if (!vErr) {
+          videoUrl = `storage://${filePath}`;
+        } else {
+          toast.error(`Failed to upload video for module ${i + 1}`);
+        }
+      }
+      return { title: m.title, description: m.description, position: i, video_url: videoUrl };
+    }));
+
     if (editingCourse) {
       await supabase.from("courses").update({
         title: formTitle, description: formDesc, category: formCategory,
@@ -432,10 +456,7 @@ const InteractiveLearning = () => {
       }).eq("id", editingCourse.id);
 
       await supabase.from("course_modules").delete().eq("course_id", editingCourse.id);
-      const moduleInserts = validModules.map((m, i) => ({
-        course_id: editingCourse.id, title: m.title, description: m.description,
-        position: i, video_url: m.video_url || null,
-      }));
+      const moduleInserts = processedModules.map((m) => ({ course_id: editingCourse.id, ...m }));
       await supabase.from("course_modules").insert(moduleInserts);
       toast.success("Course updated!");
     } else {
@@ -446,10 +467,7 @@ const InteractiveLearning = () => {
       }).select().single();
       if (error || !newCourse) { toast.error("Failed to create course"); setSaving(false); return; }
 
-      const moduleInserts = validModules.map((m, i) => ({
-        course_id: newCourse.id, title: m.title, description: m.description,
-        position: i, video_url: m.video_url || null,
-      }));
+      const moduleInserts = processedModules.map((m) => ({ course_id: newCourse.id, ...m }));
       await supabase.from("course_modules").insert(moduleInserts);
       toast.success("Course created! 🎉");
     }
@@ -676,18 +694,35 @@ const InteractiveLearning = () => {
             {activeModuleVideo?.video_url && (
               <div className="bg-black">
                 <div className="aspect-video max-h-[400px]">
-                  <iframe
-                    src={activeModuleVideo.video_url.includes("youtube.com") || activeModuleVideo.video_url.includes("youtu.be")
-                      ? activeModuleVideo.video_url.replace("watch?v=", "embed/").replace("youtu.be/", "youtube.com/embed/")
-                      : activeModuleVideo.video_url}
-                    className="w-full h-full"
-                    allowFullScreen
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  />
+                  {activeModuleVideo.video_url.startsWith("storage://") ? (
+                    loadingSignedUrl ? (
+                      <div className="w-full h-full flex items-center justify-center text-muted-foreground">Loading secure video...</div>
+                    ) : activeVideoSignedUrl ? (
+                      <video
+                        src={activeVideoSignedUrl}
+                        className="w-full h-full"
+                        controls
+                        controlsList="nodownload"
+                        onContextMenu={(e) => e.preventDefault()}
+                        autoPlay
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-destructive text-sm">Access denied or failed to load video</div>
+                    )
+                  ) : (
+                    <iframe
+                      src={activeModuleVideo.video_url.includes("youtube.com") || activeModuleVideo.video_url.includes("youtu.be")
+                        ? activeModuleVideo.video_url.replace("watch?v=", "embed/").replace("youtu.be/", "youtube.com/embed/")
+                        : activeModuleVideo.video_url}
+                      className="w-full h-full"
+                      allowFullScreen
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    />
+                  )}
                 </div>
                 <div className="px-4 py-2 flex items-center justify-between bg-background/80">
                   <p className="text-sm font-medium text-foreground">▶ {activeModuleVideo.title}</p>
-                  <button onClick={() => setActiveModuleVideo(null)} className="text-xs text-muted-foreground hover:text-foreground">Close Player</button>
+                  <button onClick={() => { setActiveModuleVideo(null); setActiveVideoSignedUrl(null); }} className="text-xs text-muted-foreground hover:text-foreground">Close Player</button>
                 </div>
               </div>
             )}
@@ -783,8 +818,27 @@ const InteractiveLearning = () => {
                         {mod.duration && <p className="text-[10px] text-muted-foreground">⏱ {mod.duration}</p>}
                       </div>
                       {mod.video_url && canAccess && (
-                        <button onClick={() => setActiveModuleVideo(mod)}
+                        <button onClick={async () => {
+                          if (mod.video_url?.startsWith("storage://")) {
+                            setActiveModuleVideo(mod);
+                            setActiveVideoSignedUrl(null);
+                            setLoadingSignedUrl(true);
+                            try {
+                              const { data: { session } } = await supabase.auth.getSession();
+                              const res = await supabase.functions.invoke("course-video-url", {
+                                body: { file_path: mod.video_url.replace("storage://", ""), course_id: activeCourse.id },
+                              });
+                              if (res.data?.url) setActiveVideoSignedUrl(res.data.url);
+                              else toast.error("Failed to load video");
+                            } catch { toast.error("Failed to load video"); }
+                            setLoadingSignedUrl(false);
+                          } else {
+                            setActiveModuleVideo(mod);
+                            setActiveVideoSignedUrl(null);
+                          }
+                        }}
                           className="shrink-0 flex items-center gap-1 text-xs text-primary hover:underline">
+                          {mod.video_url.startsWith("storage://") && <span className="text-[10px]">🔒</span>}
                           <Video className="h-3.5 w-3.5" /> Watch
                         </button>
                       )}
@@ -1140,15 +1194,43 @@ const InteractiveLearning = () => {
                         placeholder="Description (optional)"
                         className="text-xs"
                       />
-                      <div className="flex items-center gap-2">
-                        <Video className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-                        <Input
-                          value={mod.video_url}
-                          onChange={(e) => updateModule(idx, "video_url", e.target.value)}
-                          placeholder="Video URL (YouTube, Vimeo, etc.)"
-                          className="text-xs"
-                        />
+                      <div className="flex items-center gap-2 mb-1">
+                        <button
+                          onClick={() => updateModuleType(idx, "link")}
+                          className={`text-xs px-2 py-1 rounded ${mod.video_type === "link" ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground"}`}
+                        >
+                          <LinkIcon className="h-3 w-3 inline mr-1" />Link
+                        </button>
+                        <button
+                          onClick={() => updateModuleType(idx, "upload")}
+                          className={`text-xs px-2 py-1 rounded ${mod.video_type === "upload" ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground"}`}
+                        >
+                          <Upload className="h-3 w-3 inline mr-1" />Upload
+                        </button>
                       </div>
+                      {mod.video_type === "link" ? (
+                        <div className="flex items-center gap-2">
+                          <Video className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+                          <Input
+                            value={mod.video_url}
+                            onChange={(e) => updateModule(idx, "video_url", e.target.value)}
+                            placeholder="Video URL (YouTube, Vimeo, etc.)"
+                            className="text-xs"
+                          />
+                        </div>
+                      ) : (
+                        <div className="flex items-center gap-2">
+                          <Upload className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+                          <input
+                            type="file"
+                            accept="video/*"
+                            onChange={(e) => updateModuleFile(idx, e.target.files?.[0] || null)}
+                            className="text-xs file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-xs file:bg-primary file:text-primary-foreground w-full"
+                          />
+                          {mod.video_file && <span className="text-xs text-muted-foreground shrink-0">✓ {mod.video_file.name.slice(0, 20)}</span>}
+                          {!mod.video_file && mod.video_url?.startsWith("storage://") && <span className="text-xs text-green-500 shrink-0">🔒 Uploaded</span>}
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>
