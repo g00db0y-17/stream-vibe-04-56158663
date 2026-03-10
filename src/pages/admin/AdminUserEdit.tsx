@@ -237,16 +237,7 @@ const AdminUserEdit = () => {
 
           {/* Password */}
           {activeTab === "password" && (
-            <div>
-              <h2 className="font-heading text-xl font-bold text-foreground mb-6">Change Password</h2>
-              <div className="space-y-5 max-w-md">
-                <Field label="New Password" value="" onChange={() => {}} type="password" />
-                <Field label="Confirm Password" value="" onChange={() => {}} type="password" />
-                <button className="flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90">
-                  <Save className="h-4 w-4" />Update Password
-                </button>
-              </div>
-            </div>
+            <AdminPasswordReset userId={userId} />
           )}
 
           {/* Balance */}
