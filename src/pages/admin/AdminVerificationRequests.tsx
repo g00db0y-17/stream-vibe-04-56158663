@@ -292,6 +292,23 @@ const AdminVerificationRequests = () => {
                   )}
                 </div>
               )}
+              {/* Remove verification for approved users */}
+              {r.status === "approved" && profile?.is_verified && (
+                <div className="mt-3 border-t border-border pt-3">
+                  <button
+                    onClick={async () => {
+                      const { error } = await supabase.from("profiles").update({ is_verified: false } as any).eq("user_id", r.user_id);
+                      if (!error) {
+                        setProfiles((prev) => prev.map((p) => p.user_id === r.user_id ? { ...p, is_verified: false } : p));
+                        toast.success("Verified badge removed");
+                      }
+                    }}
+                    className="flex items-center gap-1.5 rounded-full bg-destructive/20 px-4 py-2 text-xs font-medium text-destructive hover:bg-destructive/30"
+                  >
+                    <XCircle className="h-3.5 w-3.5" /> Remove Verification Badge
+                  </button>
+                </div>
+              )}
             </motion.div>
           );
         })}

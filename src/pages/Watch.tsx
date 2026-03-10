@@ -38,6 +38,7 @@ interface DBComment {
   created_at: string;
   display_name?: string;
   avatar_url?: string;
+  is_verified?: boolean;
 }
 
 const Watch = () => {
@@ -191,12 +192,13 @@ const Watch = () => {
 
     if (cmts && cmts.length > 0) {
       const userIds = [...new Set(cmts.map((c: any) => c.user_id))];
-      const { data: profiles } = await supabase.from("profiles").select("user_id, display_name, avatar_url").in("user_id", userIds);
+      const { data: profiles } = await supabase.from("profiles").select("user_id, display_name, avatar_url, is_verified").in("user_id", userIds);
       const pMap = Object.fromEntries((profiles || []).map((p) => [p.user_id, p]));
       setComments(cmts.map((c: any) => ({
         ...c,
         display_name: pMap[c.user_id]?.display_name || "User",
         avatar_url: pMap[c.user_id]?.avatar_url,
+        is_verified: pMap[c.user_id]?.is_verified || false,
       })));
     } else {
       setComments([]);
@@ -618,6 +620,7 @@ const Watch = () => {
                     <div className="flex-1">
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-semibold text-foreground">{c.display_name || "User"}</span>
+                        {c.is_verified && <BadgeCheck className="h-3.5 w-3.5 text-blue-400" />}
                         <span className="text-xs text-muted-foreground">{formatTimeAgo(c.created_at)}</span>
                         {user && c.user_id === user.id && (
                           <button

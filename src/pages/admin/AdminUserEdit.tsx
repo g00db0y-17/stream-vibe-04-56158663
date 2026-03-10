@@ -237,16 +237,7 @@ const AdminUserEdit = () => {
 
           {/* Password */}
           {activeTab === "password" && (
-            <div>
-              <h2 className="font-heading text-xl font-bold text-foreground mb-6">Change Password</h2>
-              <div className="space-y-5 max-w-md">
-                <Field label="New Password" value="" onChange={() => {}} type="password" />
-                <Field label="Confirm Password" value="" onChange={() => {}} type="password" />
-                <button className="flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90">
-                  <Save className="h-4 w-4" />Update Password
-                </button>
-              </div>
-            </div>
+            <AdminPasswordReset userId={userId} />
           )}
 
           {/* Balance */}
@@ -497,6 +488,55 @@ const InfoRow = ({ label, value }: { label: string; value: string }) => (
     <span className="text-foreground font-mono text-xs">{value}</span>
   </div>
 );
+
+const AdminPasswordReset = ({ userId }: { userId: string | undefined }) => {
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  const handleReset = async () => {
+    if (!userId) return;
+    if (!newPassword || newPassword.length < 6) {
+      toast.error("Password must be at least 6 characters");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      toast.error("Passwords do not match");
+      return;
+    }
+    setSaving(true);
+    try {
+      const { error } = await supabase.functions.invoke("admin-reset-password", {
+        body: { user_id: userId, new_password: newPassword },
+      });
+      if (error) throw error;
+      toast.success("Password updated successfully");
+      setNewPassword("");
+      setConfirmPassword("");
+    } catch (err: any) {
+      toast.error(err.message || "Failed to reset password");
+    }
+    setSaving(false);
+  };
+
+  return (
+    <div>
+      <h2 className="font-heading text-xl font-bold text-foreground mb-6">Reset Password</h2>
+      <div className="space-y-5 max-w-md">
+        <Field label="New Password" value={newPassword} onChange={setNewPassword} type="password" />
+        <Field label="Confirm Password" value={confirmPassword} onChange={setConfirmPassword} type="password" />
+        <button
+          onClick={handleReset}
+          disabled={saving}
+          className="flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+        >
+          <Save className="h-4 w-4" />
+          {saving ? "Updating..." : "Update Password"}
+        </button>
+      </div>
+    </div>
+  );
+};
 
 const TabPlaceholder = ({ title, description }: { title: string; description: string }) => (
   <div>
