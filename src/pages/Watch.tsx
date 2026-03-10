@@ -191,7 +191,7 @@ const Watch = () => {
 
     if (cmts && cmts.length > 0) {
       const userIds = [...new Set(cmts.map((c: any) => c.user_id))];
-      const { data: profiles } = await supabase.from("profiles").select("user_id, display_name, avatar_url").in("user_id", userIds);
+      const { data: profiles } = await supabase.from("profiles").select("user_id, display_name, avatar_url, is_verified").in("user_id", userIds);
       const pMap = Object.fromEntries((profiles || []).map((p) => [p.user_id, p]));
       setComments(cmts.map((c: any) => ({
         ...c,
