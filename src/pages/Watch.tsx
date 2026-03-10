@@ -38,6 +38,7 @@ interface DBComment {
   created_at: string;
   display_name?: string;
   avatar_url?: string;
+  is_verified?: boolean;
 }
 
 const Watch = () => {
