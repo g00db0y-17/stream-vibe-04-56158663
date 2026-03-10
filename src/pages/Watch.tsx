@@ -620,6 +620,7 @@ const Watch = () => {
                     <div className="flex-1">
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-semibold text-foreground">{c.display_name || "User"}</span>
+                        {c.is_verified && <BadgeCheck className="h-3.5 w-3.5 text-blue-400" />}
                         <span className="text-xs text-muted-foreground">{formatTimeAgo(c.created_at)}</span>
                         {user && c.user_id === user.id && (
                           <button
