@@ -197,6 +197,7 @@ const Watch = () => {
         ...c,
         display_name: pMap[c.user_id]?.display_name || "User",
         avatar_url: pMap[c.user_id]?.avatar_url,
+        is_verified: pMap[c.user_id]?.is_verified || false,
       })));
     } else {
       setComments([]);
