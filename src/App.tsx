@@ -191,6 +191,7 @@ import StudioAudienceMap from "./pages/studio/StudioAudienceMap";
 import StudioCollabMarketplace from "./pages/studio/StudioCollabMarketplace";
 import AdminCreatorEcosystem from "./pages/admin/AdminCreatorEcosystem";
 import AdminPlayerManager from "./pages/admin/AdminPlayerManager";
+import AdminCoursePayments from "./pages/admin/AdminCoursePayments";
 import { CurrencyProvider } from "./contexts/CurrencyContext";
 const App = () => (
   <QueryClientProvider client={queryClient}>
