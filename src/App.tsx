@@ -387,6 +387,7 @@ const App = () => (
               <Route path="creator-ecosystem" element={<AdminCreatorEcosystem />} />
               <Route path="player-manager" element={<AdminPlayerManager />} />
               <Route path="course-management" element={<AdminCourseManagement />} />
+              <Route path="course-payments" element={<AdminCoursePayments />} />
             </Route>
 
             <Route path="*" element={<NotFound />} />
