@@ -191,6 +191,7 @@ import StudioAudienceMap from "./pages/studio/StudioAudienceMap";
 import StudioCollabMarketplace from "./pages/studio/StudioCollabMarketplace";
 import AdminCreatorEcosystem from "./pages/admin/AdminCreatorEcosystem";
 import AdminPlayerManager from "./pages/admin/AdminPlayerManager";
+import AdminCoursePayments from "./pages/admin/AdminCoursePayments";
 import { CurrencyProvider } from "./contexts/CurrencyContext";
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -386,6 +387,7 @@ const App = () => (
               <Route path="creator-ecosystem" element={<AdminCreatorEcosystem />} />
               <Route path="player-manager" element={<AdminPlayerManager />} />
               <Route path="course-management" element={<AdminCourseManagement />} />
+              <Route path="course-payments" element={<AdminCoursePayments />} />
             </Route>
 
             <Route path="*" element={<NotFound />} />

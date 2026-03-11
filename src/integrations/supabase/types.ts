@@ -3159,6 +3159,7 @@ export type Database = {
       payments: {
         Row: {
           amount: number
+          course_id: string | null
           created_at: string
           id: string
           method: string
@@ -3166,12 +3167,15 @@ export type Database = {
           paid_at: string | null
           received_at: string | null
           reference_number: string | null
+          screenshot_url: string | null
+          sender_number: string | null
           sent_by: string | null
           status: string
           user_id: string
         }
         Insert: {
           amount: number
+          course_id?: string | null
           created_at?: string
           id?: string
           method?: string
@@ -3179,12 +3183,15 @@ export type Database = {
           paid_at?: string | null
           received_at?: string | null
           reference_number?: string | null
+          screenshot_url?: string | null
+          sender_number?: string | null
           sent_by?: string | null
           status?: string
           user_id: string
         }
         Update: {
           amount?: number
+          course_id?: string | null
           created_at?: string
           id?: string
           method?: string
@@ -3192,11 +3199,21 @@ export type Database = {
           paid_at?: string | null
           received_at?: string | null
           reference_number?: string | null
+          screenshot_url?: string | null
+          sender_number?: string | null
           sent_by?: string | null
           status?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "payments_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       platform_settings: {
         Row: {

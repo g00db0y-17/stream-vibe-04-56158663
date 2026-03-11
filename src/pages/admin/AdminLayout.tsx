@@ -153,7 +153,10 @@ const adminLinks: NavItem[] = [
   { icon: TrendingUp, label: "Growth Features", href: "/admin/growth-features" },
   { icon: Heart, label: "Engagement Systems", href: "/admin/engagement-systems" },
   { icon: Play, label: "Video Player Manager", href: "/admin/player-manager" },
-  { icon: GraduationCap, label: "Course Management", href: "/admin/course-management" },
+  { icon: GraduationCap, label: "Course Management", children: [
+    { label: "Manage Courses", href: "/admin/course-management" },
+    { label: "Course Enrollment Payments", href: "/admin/course-payments" },
+  ] },
 ];
 
 const AdminLayout = () => {
