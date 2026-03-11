@@ -116,11 +116,11 @@ const CourseDetail = () => {
     try {
       // Upload screenshot
       const fileExt = screenshot.name.split(".").pop();
-      const filePath = `course-payments/${user.id}/${id}-${Date.now()}.${fileExt}`;
-      const { error: uploadErr } = await supabase.storage.from("verification-docs").upload(filePath, screenshot);
-      if (uploadErr) throw new Error("Screenshot upload failed");
+      const filePath = `${user.id}/${id}-${Date.now()}.${fileExt}`;
+      const { error: uploadErr } = await supabase.storage.from("payment-screenshots").upload(filePath, screenshot);
+      if (uploadErr) throw new Error("Screenshot upload failed: " + uploadErr.message);
 
-      const { data: urlData } = supabase.storage.from("verification-docs").getPublicUrl(filePath);
+      const { data: urlData } = supabase.storage.from("payment-screenshots").getPublicUrl(filePath);
       const screenshotUrl = urlData?.publicUrl || "";
 
       const price = couponResult?.valid ? couponResult.final_price : (activeOffer ? activeOffer.offer_price : course.price);
