@@ -427,7 +427,7 @@ const AdminUsers = () => {
                 onClick={async () => {
                   const { error } = await supabase.from("profiles").update({ is_verified: !permUser.is_verified } as any).eq("user_id", permUser.user_id);
                   if (!error) {
-                    setUsers(users.map((u) => u.user_id === permUser.user_id ? { ...u, is_verified: !permUser.is_verified } : u));
+                    setUsers((prev) => prev.map((u) => u.user_id === permUser.user_id ? { ...u, is_verified: !permUser.is_verified } : u));
                     setPermUser({ ...permUser, is_verified: !permUser.is_verified });
                     toast.success(permUser.is_verified ? "Verified badge removed" : "✅ Verified badge added");
                   }
