@@ -48,20 +48,27 @@ const AdminUserEdit = () => {
   useEffect(() => {
     const fetchUser = async () => {
       if (!userId) return;
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("profiles")
         .select("*")
         .eq("user_id", userId)
-        .single();
+        .maybeSingle();
+
+      if (error) {
+        toast.error("Failed to load user profile");
+        setLoading(false);
+        return;
+      }
 
       if (data) {
         setProfile(data);
         setDisplayName(data.display_name || "");
         setUsername(data.display_name || "");
         setBio(data.bio || "");
-        setIsVerified(data.is_verified || false);
-        setEmail(userId.slice(0, 8) + "...@user");
+        setIsVerified(Boolean(data.is_verified));
       }
+
+      setEmail(userId.slice(0, 8) + "...@user");
       setLoading(false);
     };
     fetchUser();
@@ -70,19 +77,24 @@ const AdminUserEdit = () => {
   const handleSave = async () => {
     if (!userId) return;
     setSaving(true);
-    const { error } = await supabase
+
+    const { data, error } = await supabase
       .from("profiles")
       .update({
         display_name: displayName || username,
         bio,
         is_verified: isVerified,
+        updated_at: new Date().toISOString(),
       } as any)
-      .eq("user_id", userId);
+      .eq("user_id", userId)
+      .select("user_id,display_name,bio,is_verified")
+      .maybeSingle();
 
-    if (!error) {
-      toast.success("User updated successfully");
-    } else {
+    if (error || !data) {
       toast.error("Failed to update user");
+    } else {
+      setProfile((prev: any) => ({ ...prev, ...data }));
+      toast.success("User updated successfully");
     }
     setSaving(false);
   };
