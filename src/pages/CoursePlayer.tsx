@@ -488,8 +488,10 @@ const CoursePlayer = () => {
                           className="w-full h-full object-contain"
                           controls
                           autoPlay
-                          controlsList="nodownload"
+                          controlsList="nodownload noremoteplayback"
+                          disablePictureInPicture
                           onContextMenu={(e) => e.preventDefault()}
+                          onDragStart={(e) => e.preventDefault()}
                           onEnded={handleVideoEnded}
                           onTimeUpdate={handleTimeUpdate}
                           onError={() => { if (retryCountRef.current < 2) fetchSignedUrl(activeModule, retryCountRef.current + 1); else { setVideoError(true); setLoadingVideo(false); } }}

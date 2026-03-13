@@ -992,6 +992,9 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
         preload="auto"
         className="h-full w-full object-contain pointer-events-none"
         crossOrigin="anonymous"
+        controlsList="nodownload noremoteplayback"
+        disablePictureInPicture
+        onContextMenu={(e) => e.preventDefault()}
       >
         {showSubtitles && subtitleVtt && subtitleLang !== "off" && (
           <track

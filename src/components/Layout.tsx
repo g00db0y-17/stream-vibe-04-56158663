@@ -12,6 +12,7 @@ interface LayoutProps {
 
 const Layout = ({ children, fullWidth = false }: LayoutProps) => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  useAntiPiracy();
 
   return (
     <div className="min-h-screen bg-background">
