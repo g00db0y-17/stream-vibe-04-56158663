@@ -27,5 +27,26 @@
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+      // Anti-piracy: Block devtools-based download attempts
+      (function(){
+        // Detect devtools resize trick
+        var threshold = 160;
+        var check = function(){
+          if(window.outerWidth - window.innerWidth > threshold || window.outerHeight - window.innerHeight > threshold){
+            document.querySelectorAll('video').forEach(function(v){
+              v.pause();
+            });
+          }
+        };
+        setInterval(check, 2000);
+        // Block console access to video src
+        Object.defineProperty(HTMLMediaElement.prototype, 'src', {
+          get: function(){ return ''; },
+          set: function(val){ this.setAttribute('src', val); },
+          configurable: false
+        });
+      })();
+    </script>
   </body>
 </html>

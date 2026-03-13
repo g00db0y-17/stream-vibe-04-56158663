@@ -972,6 +972,7 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
   return (
     <div
       ref={containerRef}
+      data-video-container
       className={cn(
         "relative overflow-hidden rounded-xl bg-background group cursor-pointer will-change-[box-shadow]",
         theaterMode ? "aspect-[21/9]" : "aspect-video",
@@ -979,6 +980,7 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
       )}
       onMouseMove={showControlsTemporarily}
       onMouseLeave={() => { if (playing) setShowControls(false); }}
+      onContextMenu={(e) => e.preventDefault()}
     >
       {/* Hidden canvas for ambient mode */}
       <canvas ref={canvasRef} className="hidden" />
@@ -992,6 +994,9 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
         preload="auto"
         className="h-full w-full object-contain pointer-events-none"
         crossOrigin="anonymous"
+        controlsList="nodownload noremoteplayback"
+        disablePictureInPicture
+        onContextMenu={(e) => e.preventDefault()}
       >
         {showSubtitles && subtitleVtt && subtitleLang !== "off" && (
           <track

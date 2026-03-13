@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { cn } from "@/lib/utils";
+import { useAntiPiracy } from "@/hooks/useAntiPiracy";
 import Header from "./Header";
 import Sidebar from "./Sidebar";
 import SupportChat from "./SupportChat";
@@ -11,6 +12,7 @@ interface LayoutProps {
 
 const Layout = ({ children, fullWidth = false }: LayoutProps) => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  useAntiPiracy();
 
   return (
     <div className="min-h-screen bg-background">
