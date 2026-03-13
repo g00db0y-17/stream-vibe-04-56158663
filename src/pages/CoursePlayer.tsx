@@ -464,9 +464,9 @@ const CoursePlayer = () => {
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
           {/* Video Player */}
           <div className="lg:col-span-3">
-            <div className="rounded-2xl overflow-hidden border border-border bg-black shadow-xl">
+            <div className="rounded-2xl overflow-hidden border border-border bg-black shadow-xl" data-video-container>
               <div className="relative w-full" style={{ paddingTop: '56.25%' }}>
-                <div className="absolute inset-0">
+                <div className="absolute inset-0" onContextMenu={(e) => e.preventDefault()}>
                   {activeModule?.video_url ? (
                     activeModule.video_url.startsWith("storage://") ? (
                       loadingVideo ? (
