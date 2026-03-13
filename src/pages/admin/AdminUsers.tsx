@@ -94,6 +94,7 @@ const AdminUsers = () => {
     });
 
     if (!error) {
+      const deletedProfileIds = users.filter((u) => u.user_id === userId).map((u) => u.id);
       setUsers((prev) => prev.filter((u) => u.user_id !== userId));
       setRoles((prev) => {
         const next = { ...prev };
@@ -102,9 +103,7 @@ const AdminUsers = () => {
       });
       setSelected((prev) => {
         const next = new Set(prev);
-        for (const profile of users) {
-          if (profile.user_id === userId) next.delete(profile.id);
-        }
+        for (const id of deletedProfileIds) next.delete(id);
         return next;
       });
       toast.success("User deleted permanently");
