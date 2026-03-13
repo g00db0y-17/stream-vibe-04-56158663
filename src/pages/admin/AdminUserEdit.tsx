@@ -378,20 +378,32 @@ const MonetizationTab = ({ userId }: { userId: string | undefined }) => {
   useEffect(() => {
     const fetch = async () => {
       if (!userId) return;
-      const { data } = await supabase.from("monetization").select("*").eq("user_id", userId).single();
-      const { data: prof } = await supabase.from("profiles").select("bkash_number,nagad_number,paypal_email,binance_id,bank_name,bank_account_number").eq("user_id", userId).single();
+
+      const [{ data }, { data: prof }] = await Promise.all([
+        supabase.from("monetization").select("*").eq("user_id", userId).maybeSingle(),
+        supabase
+          .from("profiles")
+          .select("bkash_number,nagad_number,paypal_email,binance_id,bank_name,bank_account_number")
+          .eq("user_id", userId)
+          .maybeSingle(),
+      ]);
+
       if (prof) setPayoutInfo(prof);
+
       if (data) {
         setMonetization(data);
-        setIsMonetized(data.is_monetized);
-        setIsSuspended(data.is_suspended);
+        setIsMonetized(Boolean(data.is_monetized));
+        setIsSuspended(Boolean(data.is_suspended));
         setSuspendedReason(data.suspended_reason || "");
-        setGoogleAdsEnabled(data.google_ads_enabled);
-        setTotalEarnings(String(data.total_earnings));
-        setPlayButtonLevel(data.play_button_level);
-        setSubscriberMilestone(String(data.subscriber_milestone));
-        setApplicationStatus(data.application_status);
+        setGoogleAdsEnabled(Boolean(data.google_ads_enabled));
+        setTotalEarnings(String(data.total_earnings ?? 0));
+        setPlayButtonLevel(data.play_button_level || "none");
+        setSubscriberMilestone(String(data.subscriber_milestone ?? 0));
+        setApplicationStatus(data.application_status || "none");
+      } else {
+        setMonetization({ user_id: userId, channel_name: null });
       }
+
       setLoading(false);
     };
     fetch();
@@ -400,7 +412,9 @@ const MonetizationTab = ({ userId }: { userId: string | undefined }) => {
   const handleSave = async () => {
     if (!userId) return;
     setSaving(true);
-    const { error } = await supabase.from("monetization").update({
+
+    const payload = {
+      user_id: userId,
       is_monetized: isMonetized,
       is_suspended: isSuspended,
       suspended_reason: isSuspended ? suspendedReason : null,
@@ -410,22 +424,25 @@ const MonetizationTab = ({ userId }: { userId: string | undefined }) => {
       subscriber_milestone: parseInt(subscriberMilestone) || 0,
       application_status: applicationStatus,
       updated_at: new Date().toISOString(),
-    }).eq("user_id", userId);
-    if (!error) toast.success("Monetization updated");
-    else toast.error("Failed to update monetization");
+    };
+
+    const { data, error } = await supabase
+      .from("monetization")
+      .upsert(payload as any, { onConflict: "user_id" })
+      .select("*")
+      .maybeSingle();
+
+    if (!error && data) {
+      setMonetization(data);
+      toast.success("Monetization updated");
+    } else {
+      toast.error("Failed to update monetization");
+    }
+
     setSaving(false);
   };
 
   if (loading) return <div className="flex justify-center py-12"><div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" /></div>;
-
-  if (!monetization) return (
-    <div>
-      <h2 className="font-heading text-xl font-bold text-foreground mb-4">Monetization Settings</h2>
-      <div className="rounded-lg border border-dashed border-border bg-secondary/50 p-8 text-center">
-        <p className="text-muted-foreground text-sm">This user has not applied for monetization yet.</p>
-      </div>
-    </div>
-  );
 
   const Toggle = ({ label, desc, checked, onChange }: { label: string; desc: string; checked: boolean; onChange: (v: boolean) => void }) => (
     <div className="flex items-center gap-4 rounded-lg border border-border bg-secondary p-4">
