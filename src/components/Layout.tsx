@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { cn } from "@/lib/utils";
+import { useAntiPiracy } from "@/hooks/useAntiPiracy";
 import Header from "./Header";
 import Sidebar from "./Sidebar";
 import SupportChat from "./SupportChat";
