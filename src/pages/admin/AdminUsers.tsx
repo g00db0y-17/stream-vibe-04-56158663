@@ -87,13 +87,28 @@ const AdminUsers = () => {
   };
 
   const handleDelete = async (userId: string, displayName: string | null) => {
-    if (!confirm(`Delete user "${displayName || 'Unknown'}"? This action cannot be undone.`)) return;
-    const { error } = await supabase.from("profiles").delete().eq("user_id", userId);
+    if (!confirm(`Delete user "${displayName || "Unknown"}"? This action cannot be undone.`)) return;
+
+    const { error } = await supabase.functions.invoke("admin-delete-user", {
+      body: { user_id: userId },
+    });
+
     if (!error) {
-      setUsers(users.filter(u => u.user_id !== userId));
-      toast.success("User deleted");
+      const deletedProfileIds = users.filter((u) => u.user_id === userId).map((u) => u.id);
+      setUsers((prev) => prev.filter((u) => u.user_id !== userId));
+      setRoles((prev) => {
+        const next = { ...prev };
+        delete next[userId];
+        return next;
+      });
+      setSelected((prev) => {
+        const next = new Set(prev);
+        for (const id of deletedProfileIds) next.delete(id);
+        return next;
+      });
+      toast.success("User deleted permanently");
     } else {
-      toast.error("Failed to delete user");
+      toast.error(error.message || "Failed to delete user");
     }
   };
 
@@ -411,7 +426,7 @@ const AdminUsers = () => {
                 onClick={async () => {
                   const { error } = await supabase.from("profiles").update({ is_verified: !permUser.is_verified } as any).eq("user_id", permUser.user_id);
                   if (!error) {
-                    setUsers(users.map((u) => u.user_id === permUser.user_id ? { ...u, is_verified: !permUser.is_verified } : u));
+                    setUsers((prev) => prev.map((u) => u.user_id === permUser.user_id ? { ...u, is_verified: !permUser.is_verified } : u));
                     setPermUser({ ...permUser, is_verified: !permUser.is_verified });
                     toast.success(permUser.is_verified ? "Verified badge removed" : "✅ Verified badge added");
                   }
