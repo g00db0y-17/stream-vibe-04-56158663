@@ -87,13 +87,29 @@ const AdminUsers = () => {
   };
 
   const handleDelete = async (userId: string, displayName: string | null) => {
-    if (!confirm(`Delete user "${displayName || 'Unknown'}"? This action cannot be undone.`)) return;
-    const { error } = await supabase.from("profiles").delete().eq("user_id", userId);
+    if (!confirm(`Delete user "${displayName || "Unknown"}"? This action cannot be undone.`)) return;
+
+    const { error } = await supabase.functions.invoke("admin-delete-user", {
+      body: { user_id: userId },
+    });
+
     if (!error) {
-      setUsers(users.filter(u => u.user_id !== userId));
-      toast.success("User deleted");
+      setUsers((prev) => prev.filter((u) => u.user_id !== userId));
+      setRoles((prev) => {
+        const next = { ...prev };
+        delete next[userId];
+        return next;
+      });
+      setSelected((prev) => {
+        const next = new Set(prev);
+        for (const profile of users) {
+          if (profile.user_id === userId) next.delete(profile.id);
+        }
+        return next;
+      });
+      toast.success("User deleted permanently");
     } else {
-      toast.error("Failed to delete user");
+      toast.error(error.message || "Failed to delete user");
     }
   };
 
