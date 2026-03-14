@@ -1028,6 +1028,9 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
         </div>
       )}
 
+      {playerBadge}
+      <DynamicWatermark enabled={features.anti_piracy} />
+
       {/* Sleep timer indicator */}
       {sleepRemaining !== null && sleepRemaining > 0 && (
         <div className="absolute top-2 right-2 z-10 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-background/70 backdrop-blur-sm text-xs text-primary font-mono">
