@@ -260,7 +260,7 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
     if (isHls && Hls.isSupported()) {
       setIsHlsStream(true);
       const hls = new Hls({
-        startLevel: -1, // auto
+        startLevel: -1,
         capLevelToPlayerSize: true,
         maxBufferLength: 30,
         maxMaxBufferLength: 600,
@@ -276,11 +276,9 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
           width: l.width,
           bitrate: l.bitrate,
         }));
-        // Sort by height descending
         levels.sort((a, b) => b.height - a.height);
         setHlsQualities(levels);
 
-        // Audio tracks
         const aTracks = hls.audioTracks.map((t, i) => ({
           id: i,
           name: t.name || `Track ${i + 1}`,
@@ -312,15 +310,19 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
         hlsRef.current = null;
       };
     } else if (isHls && v.canPlayType("application/vnd.apple.mpegurl")) {
-      // Native HLS (Safari)
       setIsHlsStream(true);
       v.src = src;
       if (settings.autoplay !== false) v.play().catch(() => {});
     } else {
-      // Regular MP4/WebM
+      // Regular MP4/WebM - fast load
       setIsHlsStream(false);
       v.src = src;
-      if (settings.autoplay !== false) v.play().catch(() => {});
+      v.load();
+
+      const onCanPlay = () => {
+        if (settings.autoplay !== false) v.play().catch(() => {});
+      };
+      v.addEventListener("canplay", onCanPlay, { once: true });
 
       // Check for native audio tracks + detect resolution
       const checkAudioTracks = () => {
@@ -333,13 +335,15 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
           }
           setAudioTracks(tracks);
         }
-        // Detect native video resolution
         if (v.videoHeight > 0) {
           setNativeHeight(v.videoHeight);
         }
       };
       v.addEventListener("loadedmetadata", checkAudioTracks);
-      return () => v.removeEventListener("loadedmetadata", checkAudioTracks);
+      return () => {
+        v.removeEventListener("loadedmetadata", checkAudioTracks);
+        v.removeEventListener("canplay", onCanPlay);
+      };
     }
   }, [src]);
 
