@@ -692,7 +692,7 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
     let lastUpdate = 0;
     const handleTimeUpdate = () => {
       const now = performance.now();
-      if (now - lastUpdate < 250) return; // throttle to ~4fps
+      if (now - lastUpdate < 250) return;
       lastUpdate = now;
       setCurrent(v.currentTime);
       onTimeUpdate?.(v.currentTime, v.duration || 0);
@@ -702,8 +702,12 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
       if (v.buffered.length > 0) setBuffered(v.buffered.end(v.buffered.length - 1));
     };
     const onEnded = () => { setPlaying(false); setEnded(true); };
-    const onPlay = () => setPlaying(true);
+    const onPlay = () => { setPlaying(true); setIsBuffering(false); };
     const onPause = () => setPlaying(false);
+    const onWaiting = () => setIsBuffering(true);
+    const onCanPlay = () => setIsBuffering(false);
+    const onPlaying = () => setIsBuffering(false);
+    const onSeeked = () => setIsBuffering(false);
 
     v.addEventListener("timeupdate", handleTimeUpdate);
     v.addEventListener("durationchange", onDurationChange);
@@ -711,6 +715,10 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
     v.addEventListener("ended", onEnded);
     v.addEventListener("play", onPlay);
     v.addEventListener("pause", onPause);
+    v.addEventListener("waiting", onWaiting);
+    v.addEventListener("canplay", onCanPlay);
+    v.addEventListener("playing", onPlaying);
+    v.addEventListener("seeked", onSeeked);
 
     return () => {
       v.removeEventListener("timeupdate", handleTimeUpdate);
@@ -719,6 +727,10 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
       v.removeEventListener("ended", onEnded);
       v.removeEventListener("play", onPlay);
       v.removeEventListener("pause", onPause);
+      v.removeEventListener("waiting", onWaiting);
+      v.removeEventListener("canplay", onCanPlay);
+      v.removeEventListener("playing", onPlaying);
+      v.removeEventListener("seeked", onSeeked);
     };
   }, []);
 
