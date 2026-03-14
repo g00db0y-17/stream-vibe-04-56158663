@@ -30,7 +30,7 @@ const AdminSettings = () => {
     platformDescription: "A modern video streaming platform",
     platformUrl: "https://streamvault.com",
     contactEmail: "admin@streamvault.com",
-    maxUploadSize: "500",
+    maxUploadSize: "10000",
     allowedFormats: "mp4,webm,mov",
     maxThumbnailSize: "5",
     autoPublish: true,
