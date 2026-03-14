@@ -1005,11 +1005,9 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
         autoPlay={settings.autoplay !== false}
         muted={settings.muted_autoplay !== false}
         playsInline
-        preload="auto"
+        preload="metadata"
         className="h-full w-full object-contain pointer-events-none"
-        crossOrigin="anonymous"
         controlsList="nodownload noremoteplayback"
-        disablePictureInPicture
         onContextMenu={(e) => e.preventDefault()}
       >
         {showSubtitles && subtitleVtt && subtitleLang !== "off" && (
@@ -1023,8 +1021,12 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
         )}
       </video>
 
-      {playerBadge}
-      <DynamicWatermark enabled={features.anti_piracy} />
+      {/* Buffering spinner */}
+      {isBuffering && playing && (
+        <div className="absolute inset-0 flex items-center justify-center z-10 pointer-events-none">
+          <div className="h-12 w-12 rounded-full border-4 border-primary/30 border-t-primary animate-spin" />
+        </div>
+      )}
 
       {/* Sleep timer indicator */}
       {sleepRemaining !== null && sleepRemaining > 0 && (
