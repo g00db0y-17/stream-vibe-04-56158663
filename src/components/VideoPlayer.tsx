@@ -152,6 +152,7 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
   const [miniPlayer, setMiniPlayer] = useState(false);
   const [ended, setEnded] = useState(false);
   const [pipSupported] = useState(() => "pictureInPictureEnabled" in document);
+  const [isBuffering, setIsBuffering] = useState(false);
 
   // Advanced features state
   const [ambientMode, setAmbientMode] = useState(false);
