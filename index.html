@@ -28,23 +28,13 @@
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
     <script>
-      // Anti-piracy: Block devtools-based download attempts
+      // Anti-piracy: CSS-level protections only (no JS src override)
       (function(){
-        // Detect devtools resize trick
-        var threshold = 160;
-        var check = function(){
-          if(window.outerWidth - window.innerWidth > threshold || window.outerHeight - window.innerHeight > threshold){
-            document.querySelectorAll('video').forEach(function(v){
-              v.pause();
-            });
-          }
-        };
-        setInterval(check, 2000);
-        // Block console access to video src
-        Object.defineProperty(HTMLMediaElement.prototype, 'src', {
-          get: function(){ return ''; },
-          set: function(val){ this.setAttribute('src', val); },
-          configurable: false
+        // Block devtools keyboard shortcuts at document level
+        document.addEventListener('keydown', function(e){
+          if(e.key === 'F12') e.preventDefault();
+          if((e.ctrlKey||e.metaKey) && e.shiftKey && ['I','J','C'].indexOf(e.key)!==-1) e.preventDefault();
+          if((e.ctrlKey||e.metaKey) && e.key==='u') e.preventDefault();
         });
       })();
     </script>

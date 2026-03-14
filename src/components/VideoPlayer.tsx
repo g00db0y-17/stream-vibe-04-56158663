@@ -152,6 +152,7 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
   const [miniPlayer, setMiniPlayer] = useState(false);
   const [ended, setEnded] = useState(false);
   const [pipSupported] = useState(() => "pictureInPictureEnabled" in document);
+  const [isBuffering, setIsBuffering] = useState(false);
 
   // Advanced features state
   const [ambientMode, setAmbientMode] = useState(false);
@@ -259,7 +260,7 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
     if (isHls && Hls.isSupported()) {
       setIsHlsStream(true);
       const hls = new Hls({
-        startLevel: -1, // auto
+        startLevel: -1,
         capLevelToPlayerSize: true,
         maxBufferLength: 30,
         maxMaxBufferLength: 600,
@@ -275,11 +276,9 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
           width: l.width,
           bitrate: l.bitrate,
         }));
-        // Sort by height descending
         levels.sort((a, b) => b.height - a.height);
         setHlsQualities(levels);
 
-        // Audio tracks
         const aTracks = hls.audioTracks.map((t, i) => ({
           id: i,
           name: t.name || `Track ${i + 1}`,
@@ -311,15 +310,19 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
         hlsRef.current = null;
       };
     } else if (isHls && v.canPlayType("application/vnd.apple.mpegurl")) {
-      // Native HLS (Safari)
       setIsHlsStream(true);
       v.src = src;
       if (settings.autoplay !== false) v.play().catch(() => {});
     } else {
-      // Regular MP4/WebM
+      // Regular MP4/WebM - fast load
       setIsHlsStream(false);
       v.src = src;
-      if (settings.autoplay !== false) v.play().catch(() => {});
+      v.load();
+
+      const onCanPlay = () => {
+        if (settings.autoplay !== false) v.play().catch(() => {});
+      };
+      v.addEventListener("canplay", onCanPlay, { once: true });
 
       // Check for native audio tracks + detect resolution
       const checkAudioTracks = () => {
@@ -332,13 +335,15 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
           }
           setAudioTracks(tracks);
         }
-        // Detect native video resolution
         if (v.videoHeight > 0) {
           setNativeHeight(v.videoHeight);
         }
       };
       v.addEventListener("loadedmetadata", checkAudioTracks);
-      return () => v.removeEventListener("loadedmetadata", checkAudioTracks);
+      return () => {
+        v.removeEventListener("loadedmetadata", checkAudioTracks);
+        v.removeEventListener("canplay", onCanPlay);
+      };
     }
   }, [src]);
 
@@ -434,24 +439,21 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
   // ========== PLAYBACK CONTROLS ==========
   const togglePlay = useCallback(() => {
     const v = videoRef.current;
-    if (!v || !v.src) return;
+    if (!v) return;
     if (v.ended) {
       v.currentTime = 0;
       setEnded(false);
     }
     if (v.paused) {
-      const playPromise = v.play();
-      if (playPromise !== undefined) {
-        playPromise.then(() => {
-          setPlaying(true);
-        }).catch((err) => {
-          console.warn("Play failed:", err.message);
-          // On user gesture failure, try muted autoplay
-          v.muted = true;
-          setMuted(true);
-          v.play().then(() => setPlaying(true)).catch(() => {});
-        });
-      }
+      v.play().then(() => {
+        setPlaying(true);
+      }).catch((err) => {
+        console.warn("Play failed:", err.message);
+        // Retry with muted for autoplay policy
+        v.muted = true;
+        setMuted(true);
+        v.play().then(() => setPlaying(true)).catch(() => {});
+      });
     } else {
       v.pause();
       setPlaying(false);
@@ -690,7 +692,7 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
     let lastUpdate = 0;
     const handleTimeUpdate = () => {
       const now = performance.now();
-      if (now - lastUpdate < 250) return; // throttle to ~4fps
+      if (now - lastUpdate < 250) return;
       lastUpdate = now;
       setCurrent(v.currentTime);
       onTimeUpdate?.(v.currentTime, v.duration || 0);
@@ -700,8 +702,12 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
       if (v.buffered.length > 0) setBuffered(v.buffered.end(v.buffered.length - 1));
     };
     const onEnded = () => { setPlaying(false); setEnded(true); };
-    const onPlay = () => setPlaying(true);
+    const onPlay = () => { setPlaying(true); setIsBuffering(false); };
     const onPause = () => setPlaying(false);
+    const onWaiting = () => setIsBuffering(true);
+    const onCanPlay = () => setIsBuffering(false);
+    const onPlaying = () => setIsBuffering(false);
+    const onSeeked = () => setIsBuffering(false);
 
     v.addEventListener("timeupdate", handleTimeUpdate);
     v.addEventListener("durationchange", onDurationChange);
@@ -709,6 +715,10 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
     v.addEventListener("ended", onEnded);
     v.addEventListener("play", onPlay);
     v.addEventListener("pause", onPause);
+    v.addEventListener("waiting", onWaiting);
+    v.addEventListener("canplay", onCanPlay);
+    v.addEventListener("playing", onPlaying);
+    v.addEventListener("seeked", onSeeked);
 
     return () => {
       v.removeEventListener("timeupdate", handleTimeUpdate);
@@ -717,6 +727,10 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
       v.removeEventListener("ended", onEnded);
       v.removeEventListener("play", onPlay);
       v.removeEventListener("pause", onPause);
+      v.removeEventListener("waiting", onWaiting);
+      v.removeEventListener("canplay", onCanPlay);
+      v.removeEventListener("playing", onPlaying);
+      v.removeEventListener("seeked", onSeeked);
     };
   }, []);
 
@@ -991,11 +1005,9 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
         autoPlay={settings.autoplay !== false}
         muted={settings.muted_autoplay !== false}
         playsInline
-        preload="auto"
+        preload="metadata"
         className="h-full w-full object-contain pointer-events-none"
-        crossOrigin="anonymous"
         controlsList="nodownload noremoteplayback"
-        disablePictureInPicture
         onContextMenu={(e) => e.preventDefault()}
       >
         {showSubtitles && subtitleVtt && subtitleLang !== "off" && (
@@ -1008,6 +1020,13 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
           />
         )}
       </video>
+
+      {/* Buffering spinner */}
+      {isBuffering && playing && (
+        <div className="absolute inset-0 flex items-center justify-center z-10 pointer-events-none">
+          <div className="h-12 w-12 rounded-full border-4 border-primary/30 border-t-primary animate-spin" />
+        </div>
+      )}
 
       {playerBadge}
       <DynamicWatermark enabled={features.anti_piracy} />
@@ -1049,17 +1068,26 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
         </div>
       )}
 
+      {/* Invisible click zone - always active for play/pause toggle */}
+      {playing && !showControls && (
+        <div
+          className="absolute inset-0 z-[2] cursor-pointer"
+          onClick={() => { togglePlay(); showControlsTemporarily(); }}
+        />
+      )}
+
       {/* Controls overlay */}
       <div
         onClick={(e) => {
           if ((e.target as HTMLElement).closest("[data-controls]")) return;
           if ((e.target as HTMLElement).closest("button")) return;
-          e.stopPropagation();
+          if ((e.target as HTMLElement).closest("input")) return;
           togglePlay();
+          showControlsTemporarily();
         }}
         className={cn(
           "absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-background/80 via-transparent to-background/30 transition-opacity duration-300",
-          showControls || !playing ? "opacity-100" : "opacity-0 pointer-events-none"
+          showControls || !playing || ended ? "opacity-100" : "opacity-0 pointer-events-none"
         )}
       >
         {!miniPlayer && (
@@ -1071,7 +1099,7 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
               >
                 <RotateCcw className="h-7 w-7" />
               </button>
-            ) : !playing ? (
+            ) : !playing && !isBuffering ? (
               <button
                 onClick={(e) => { e.stopPropagation(); togglePlay(); }}
                 className="pointer-events-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary/90 text-primary-foreground shadow-lg backdrop-blur-sm hover:bg-primary transition-all duration-200 hover:scale-110 active:scale-95 animate-in fade-in zoom-in-75 duration-200"
