@@ -1068,17 +1068,26 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
         </div>
       )}
 
+      {/* Invisible click zone - always active for play/pause toggle */}
+      {playing && !showControls && (
+        <div
+          className="absolute inset-0 z-[2] cursor-pointer"
+          onClick={() => { togglePlay(); showControlsTemporarily(); }}
+        />
+      )}
+
       {/* Controls overlay */}
       <div
         onClick={(e) => {
           if ((e.target as HTMLElement).closest("[data-controls]")) return;
           if ((e.target as HTMLElement).closest("button")) return;
-          e.stopPropagation();
+          if ((e.target as HTMLElement).closest("input")) return;
           togglePlay();
+          showControlsTemporarily();
         }}
         className={cn(
           "absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-background/80 via-transparent to-background/30 transition-opacity duration-300",
-          showControls || !playing ? "opacity-100" : "opacity-0 pointer-events-none"
+          showControls || !playing || ended ? "opacity-100" : "opacity-0 pointer-events-none"
         )}
       >
         {!miniPlayer && (
@@ -1090,7 +1099,7 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
               >
                 <RotateCcw className="h-7 w-7" />
               </button>
-            ) : !playing ? (
+            ) : !playing && !isBuffering ? (
               <button
                 onClick={(e) => { e.stopPropagation(); togglePlay(); }}
                 className="pointer-events-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary/90 text-primary-foreground shadow-lg backdrop-blur-sm hover:bg-primary transition-all duration-200 hover:scale-110 active:scale-95 animate-in fade-in zoom-in-75 duration-200"
