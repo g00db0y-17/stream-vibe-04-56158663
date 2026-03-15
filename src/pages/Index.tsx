@@ -43,6 +43,20 @@ const mapVideo = (v: any, profileMap: Record<string, any>): Video => {
   };
 };
 
+const VideoCardSkeleton = () => (
+  <div className="animate-pulse">
+    <div className="aspect-video rounded-xl bg-muted" />
+    <div className="mt-3 flex gap-3">
+      <div className="h-9 w-9 shrink-0 rounded-full bg-muted" />
+      <div className="flex-1 space-y-2">
+        <div className="h-4 w-3/4 rounded bg-muted" />
+        <div className="h-3 w-1/2 rounded bg-muted" />
+        <div className="h-3 w-1/3 rounded bg-muted" />
+      </div>
+    </div>
+  </div>
+);
+
 const Index = () => {
   const [searchParams] = useSearchParams();
   const searchQuery = searchParams.get("search") || "";
