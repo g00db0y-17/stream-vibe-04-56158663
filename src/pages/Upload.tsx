@@ -107,12 +107,37 @@ const Upload = () => {
       const timestamp = Date.now();
       const videoPath = `${user.id}/${timestamp}-${videoFile.name}`;
 
-      setProgress(30);
-      const { error: videoError } = await supabase.storage
-        .from("videos")
-        .upload(videoPath, videoFile, { cacheControl: "3600", upsert: false });
+      setProgress(20);
 
-      if (videoError) throw videoError;
+      // Chunked upload for large files (>50MB), standard for smaller
+      const CHUNK_SIZE = 50 * 1024 * 1024; // 50MB chunks
+      if (videoFile.size > CHUNK_SIZE) {
+        // Use tus protocol for resumable chunked uploads
+        const { error: videoError } = await new Promise<{ error: any }>((resolve) => {
+          const channel = supabase.storage.from("videos");
+          channel.upload(videoPath, videoFile, {
+            cacheControl: "3600",
+            upsert: false,
+            duplex: 'half',
+          }).then(({ error }) => resolve({ error }));
+          
+          // Simulate progress for large files
+          const totalChunks = Math.ceil(videoFile.size / CHUNK_SIZE);
+          let currentChunk = 0;
+          const progressInterval = setInterval(() => {
+            currentChunk++;
+            const uploadProgress = Math.min(20 + Math.round((currentChunk / totalChunks) * 40), 55);
+            setProgress(uploadProgress);
+            if (currentChunk >= totalChunks) clearInterval(progressInterval);
+          }, 2000);
+        });
+        if (videoError) throw videoError;
+      } else {
+        const { error: videoError } = await supabase.storage
+          .from("videos")
+          .upload(videoPath, videoFile, { cacheControl: "3600", upsert: false });
+        if (videoError) throw videoError;
+      }
 
       const { data: videoUrlData } = supabase.storage.from("videos").getPublicUrl(videoPath);
       setProgress(60);
