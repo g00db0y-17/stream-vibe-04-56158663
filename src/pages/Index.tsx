@@ -101,6 +101,7 @@ const Index = () => {
   // Initial fetch
   useEffect(() => {
     const fetchVideos = async () => {
+      setIsLoading(true);
       const [allRes, trendingRes] = await Promise.all([
         supabase.from("videos").select("*").eq("status", "published").order("created_at", { ascending: false }).range(0, PAGE_SIZE - 1),
         supabase.from("videos").select("*").eq("status", "published").order("views", { ascending: false }).limit(8),
@@ -119,6 +120,7 @@ const Index = () => {
       setTrendingVideos(trendData.map((v) => mapVideo(v, pMap)));
       setHasMore(allData.length === PAGE_SIZE);
       setPage(1);
+      setIsLoading(false);
     };
     fetchVideos();
   }, []);
