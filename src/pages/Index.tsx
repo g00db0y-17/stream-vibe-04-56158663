@@ -462,7 +462,13 @@ const Index = () => {
           </div>
         )}
 
-        {filteredVideos.length > 0 ? (
+        {isLoading ? (
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <VideoCardSkeleton key={i} />
+            ))}
+          </div>
+        ) : filteredVideos.length > 0 ? (
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {filteredVideos.map((video, i) => (
               <div key={video.id} ref={i === filteredVideos.length - 1 ? lastVideoRef : undefined}>
