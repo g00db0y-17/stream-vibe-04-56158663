@@ -63,6 +63,7 @@ const Index = () => {
   const categoryParam = searchParams.get("category") || "All";
   const [selectedCategory, setSelectedCategory] = useState(categoryParam);
   const [dbVideos, setDbVideos] = useState<Video[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [trendingVideos, setTrendingVideos] = useState<Video[]>([]);
   const [recommendedVideos, setRecommendedVideos] = useState<Video[]>([]);
   const [aiSearchResults, setAiSearchResults] = useState<Video[] | null>(null);
