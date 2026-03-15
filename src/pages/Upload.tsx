@@ -110,10 +110,9 @@ const Upload = () => {
       setProgress(20);
 
       // Upload with XMLHttpRequest for real progress tracking
+      const { data: { session } } = await supabase.auth.getSession();
       const { error: videoError } = await new Promise<{ error: any }>((resolve) => {
         const xhr = new XMLHttpRequest();
-        const { data: { publicUrl } } = supabase.storage.from("videos").getPublicUrl("");
-        // Construct the upload URL
         const uploadUrl = `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/videos/${videoPath}`;
 
         xhr.upload.addEventListener("progress", (e) => {
@@ -127,26 +126,18 @@ const Upload = () => {
           if (xhr.status >= 200 && xhr.status < 300) {
             resolve({ error: null });
           } else {
-            resolve({ error: new Error(`Upload failed with status ${xhr.status}: ${xhr.responseText}`) });
+            resolve({ error: new Error(`Upload failed: ${xhr.responseText}`) });
           }
         });
 
         xhr.addEventListener("error", () => resolve({ error: new Error("Network error during upload") }));
-        xhr.addEventListener("timeout", () => resolve({ error: new Error("Upload timed out") }));
 
         xhr.open("POST", uploadUrl);
-        xhr.setRequestHeader("Authorization", `Bearer ${(supabase as any).auth.session?.()?.access_token || ""}`);
+        xhr.setRequestHeader("Authorization", `Bearer ${session?.access_token || ""}`);
         xhr.setRequestHeader("apikey", import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY);
         xhr.setRequestHeader("x-upsert", "false");
-        xhr.timeout = 0; // No timeout for large files
-
-        // Get session token properly
-        supabase.auth.getSession().then(({ data: { session } }) => {
-          if (session?.access_token) {
-            xhr.setRequestHeader("Authorization", `Bearer ${session.access_token}`);
-          }
-          xhr.send(videoFile);
-        });
+        xhr.timeout = 0;
+        xhr.send(videoFile);
       });
       if (videoError) throw videoError;
 
