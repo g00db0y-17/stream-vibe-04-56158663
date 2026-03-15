@@ -43,12 +43,27 @@ const mapVideo = (v: any, profileMap: Record<string, any>): Video => {
   };
 };
 
+const VideoCardSkeleton = () => (
+  <div className="animate-pulse">
+    <div className="aspect-video rounded-xl bg-muted" />
+    <div className="mt-3 flex gap-3">
+      <div className="h-9 w-9 shrink-0 rounded-full bg-muted" />
+      <div className="flex-1 space-y-2">
+        <div className="h-4 w-3/4 rounded bg-muted" />
+        <div className="h-3 w-1/2 rounded bg-muted" />
+        <div className="h-3 w-1/3 rounded bg-muted" />
+      </div>
+    </div>
+  </div>
+);
+
 const Index = () => {
   const [searchParams] = useSearchParams();
   const searchQuery = searchParams.get("search") || "";
   const categoryParam = searchParams.get("category") || "All";
   const [selectedCategory, setSelectedCategory] = useState(categoryParam);
   const [dbVideos, setDbVideos] = useState<Video[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [trendingVideos, setTrendingVideos] = useState<Video[]>([]);
   const [recommendedVideos, setRecommendedVideos] = useState<Video[]>([]);
   const [aiSearchResults, setAiSearchResults] = useState<Video[] | null>(null);
@@ -86,6 +101,7 @@ const Index = () => {
   // Initial fetch
   useEffect(() => {
     const fetchVideos = async () => {
+      setIsLoading(true);
       const [allRes, trendingRes] = await Promise.all([
         supabase.from("videos").select("*").eq("status", "published").order("created_at", { ascending: false }).range(0, PAGE_SIZE - 1),
         supabase.from("videos").select("*").eq("status", "published").order("views", { ascending: false }).limit(8),
@@ -104,6 +120,7 @@ const Index = () => {
       setTrendingVideos(trendData.map((v) => mapVideo(v, pMap)));
       setHasMore(allData.length === PAGE_SIZE);
       setPage(1);
+      setIsLoading(false);
     };
     fetchVideos();
   }, []);
@@ -445,7 +462,13 @@ const Index = () => {
           </div>
         )}
 
-        {filteredVideos.length > 0 ? (
+        {isLoading ? (
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <VideoCardSkeleton key={i} />
+            ))}
+          </div>
+        ) : filteredVideos.length > 0 ? (
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {filteredVideos.map((video, i) => (
               <div key={video.id} ref={i === filteredVideos.length - 1 ? lastVideoRef : undefined}>

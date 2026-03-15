@@ -2,6 +2,7 @@ import { Home, Flame, Clock, ThumbsUp, Film, Music, Gamepad2, BookOpen, Trophy, 
 import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
+import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 
 interface SidebarProps {
   open: boolean;
@@ -33,6 +34,39 @@ const categoryLinks = [
   { icon: Film, label: "Nature", href: "/?category=Nature" },
 ];
 
+const SidebarLink = ({ link, isActive, open }: { link: typeof mainLinks[0]; isActive: boolean; open: boolean }) => {
+  const linkContent = (
+    <Link
+      to={link.href}
+      className={cn(
+        "flex items-center gap-4 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+        isActive
+          ? "bg-secondary text-foreground"
+          : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+      )}
+    >
+      <link.icon className="h-5 w-5 shrink-0" />
+      <span className={cn("truncate", !open && "lg:hidden")}>{link.label}</span>
+    </Link>
+  );
+
+  // Show tooltip only when sidebar is collapsed (not open) on desktop
+  if (!open) {
+    return (
+      <Tooltip delayDuration={0}>
+        <TooltipTrigger asChild className="hidden lg:block">
+          {linkContent}
+        </TooltipTrigger>
+        <TooltipContent side="right" className="font-medium">
+          {link.label}
+        </TooltipContent>
+      </Tooltip>
+    );
+  }
+
+  return linkContent;
+};
+
 const Sidebar = ({ open }: SidebarProps) => {
   const location = useLocation();
   const { user } = useAuth();
@@ -56,19 +90,7 @@ const Sidebar = ({ open }: SidebarProps) => {
       >
         <nav className="flex flex-col gap-0.5">
           {mainLinks.map((link) => (
-            <Link
-              key={link.label}
-              to={link.href}
-              className={cn(
-                "flex items-center gap-4 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-                isActive(link.href)
-                  ? "bg-secondary text-foreground"
-                  : "text-muted-foreground hover:bg-secondary hover:text-foreground"
-              )}
-            >
-              <link.icon className="h-5 w-5 shrink-0" />
-              <span className={cn("truncate", !open && "lg:hidden")}>{link.label}</span>
-            </Link>
+            <SidebarLink key={link.label} link={link} isActive={isActive(link.href)} open={open} />
           ))}
         </nav>
 
@@ -80,20 +102,8 @@ const Sidebar = ({ open }: SidebarProps) => {
               <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">You</span>
             </div>
             <nav className="flex flex-col gap-0.5">
-              <Link
-                to={`/channel/${user.id}`}
-                className="flex items-center gap-4 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground"
-              >
-                <Film className="h-5 w-5 shrink-0" />
-                <span className={cn("truncate", !open && "lg:hidden")}>Your Channel</span>
-              </Link>
-              <Link
-                to="/studio"
-                className="flex items-center gap-4 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground"
-              >
-                <LayoutDashboard className="h-5 w-5 shrink-0" />
-                <span className={cn("truncate", !open && "lg:hidden")}>Studio</span>
-              </Link>
+              <SidebarLink link={{ icon: Film, label: "Your Channel", href: `/channel/${user.id}` }} isActive={false} open={open} />
+              <SidebarLink link={{ icon: LayoutDashboard, label: "Studio", href: "/studio" }} isActive={false} open={open} />
             </nav>
           </>
         )}
@@ -105,30 +115,12 @@ const Sidebar = ({ open }: SidebarProps) => {
         </div>
         <nav className="flex flex-col gap-0.5">
           {categoryLinks.map((link) => (
-            <Link
-              key={link.label}
-              to={link.href}
-              className={cn(
-                "flex items-center gap-4 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-                isActive(link.href)
-                  ? "bg-secondary text-foreground"
-                  : "text-muted-foreground hover:bg-secondary hover:text-foreground"
-              )}
-            >
-              <link.icon className="h-5 w-5 shrink-0" />
-              <span className={cn("truncate", !open && "lg:hidden")}>{link.label}</span>
-            </Link>
+            <SidebarLink key={link.label} link={link} isActive={isActive(link.href)} open={open} />
           ))}
         </nav>
 
         <div className="mt-auto px-3 py-3">
-          <Link
-            to="/studio/settings"
-            className="flex items-center gap-4 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-          >
-            <Settings className="h-5 w-5 shrink-0" />
-            <span className={cn("truncate", !open && "lg:hidden")}>Settings</span>
-          </Link>
+          <SidebarLink link={{ icon: Settings, label: "Settings", href: "/studio/settings" }} isActive={false} open={open} />
         </div>
       </aside>
     </>

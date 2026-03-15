@@ -109,35 +109,37 @@ const Upload = () => {
 
       setProgress(20);
 
-      // Chunked upload for large files (>50MB), standard for smaller
-      const CHUNK_SIZE = 50 * 1024 * 1024; // 50MB chunks
-      if (videoFile.size > CHUNK_SIZE) {
-        // Use tus protocol for resumable chunked uploads
-        const { error: videoError } = await new Promise<{ error: any }>((resolve) => {
-          const channel = supabase.storage.from("videos");
-          channel.upload(videoPath, videoFile, {
-            cacheControl: "3600",
-            upsert: false,
-            duplex: 'half',
-          }).then(({ error }) => resolve({ error }));
-          
-          // Simulate progress for large files
-          const totalChunks = Math.ceil(videoFile.size / CHUNK_SIZE);
-          let currentChunk = 0;
-          const progressInterval = setInterval(() => {
-            currentChunk++;
-            const uploadProgress = Math.min(20 + Math.round((currentChunk / totalChunks) * 40), 55);
-            setProgress(uploadProgress);
-            if (currentChunk >= totalChunks) clearInterval(progressInterval);
-          }, 2000);
+      // Upload with XMLHttpRequest for real progress tracking
+      const { data: { session } } = await supabase.auth.getSession();
+      const { error: videoError } = await new Promise<{ error: any }>((resolve) => {
+        const xhr = new XMLHttpRequest();
+        const uploadUrl = `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/videos/${videoPath}`;
+
+        xhr.upload.addEventListener("progress", (e) => {
+          if (e.lengthComputable) {
+            const pct = Math.round(20 + (e.loaded / e.total) * 40);
+            setProgress(pct);
+          }
         });
-        if (videoError) throw videoError;
-      } else {
-        const { error: videoError } = await supabase.storage
-          .from("videos")
-          .upload(videoPath, videoFile, { cacheControl: "3600", upsert: false });
-        if (videoError) throw videoError;
-      }
+
+        xhr.addEventListener("load", () => {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            resolve({ error: null });
+          } else {
+            resolve({ error: new Error(`Upload failed: ${xhr.responseText}`) });
+          }
+        });
+
+        xhr.addEventListener("error", () => resolve({ error: new Error("Network error during upload") }));
+
+        xhr.open("POST", uploadUrl);
+        xhr.setRequestHeader("Authorization", `Bearer ${session?.access_token || ""}`);
+        xhr.setRequestHeader("apikey", import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY);
+        xhr.setRequestHeader("x-upsert", "false");
+        xhr.timeout = 0;
+        xhr.send(videoFile);
+      });
+      if (videoError) throw videoError;
 
       const { data: videoUrlData } = supabase.storage.from("videos").getPublicUrl(videoPath);
       setProgress(60);
