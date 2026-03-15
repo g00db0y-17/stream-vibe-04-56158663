@@ -54,12 +54,12 @@ const Upload = () => {
     return null;
   }
 
-  const MAX_FILE_SIZE_MB = 500;
+  const MAX_FILE_SIZE_MB = 10000; // 10GB limit
   const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
 
   const handleVideoChange = async (file: File | null) => {
     if (file && file.size > MAX_FILE_SIZE_BYTES) {
-      toast({ title: "File too large", description: `Maximum file size is ${MAX_FILE_SIZE_MB}MB. Your file is ${(file.size / 1024 / 1024).toFixed(0)}MB.`, variant: "destructive" });
+      toast({ title: "File too large", description: `Maximum file size is ${MAX_FILE_SIZE_MB}MB (${(MAX_FILE_SIZE_MB / 1024).toFixed(0)}GB). Your file is ${(file.size / 1024 / 1024).toFixed(0)}MB.`, variant: "destructive" });
       return;
     }
     setVideoFile(file);
