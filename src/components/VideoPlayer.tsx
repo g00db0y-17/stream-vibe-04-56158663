@@ -1067,16 +1067,9 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
         </div>
       )}
 
-      {/* Invisible click zone - always active for play/pause toggle */}
-      {playing && !showControls && (
-        <div
-          className="absolute inset-0 z-[2] cursor-pointer"
-          onClick={() => { togglePlay(); showControlsTemporarily(); }}
-        />
-      )}
-
-      {/* Controls overlay */}
+      {/* Full-area click zone - always present for play/pause */}
       <div
+        className="absolute inset-0 z-[2] cursor-pointer"
         onClick={(e) => {
           if ((e.target as HTMLElement).closest("[data-controls]")) return;
           if ((e.target as HTMLElement).closest("button")) return;
@@ -1084,9 +1077,13 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
           togglePlay();
           showControlsTemporarily();
         }}
+      />
+
+      {/* Controls overlay */}
+      <div
         className={cn(
-          "absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-background/80 via-transparent to-background/30 transition-opacity duration-300",
-          showControls || !playing || ended ? "opacity-100" : "opacity-0 pointer-events-none"
+          "absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-background/80 via-transparent to-background/30 transition-opacity duration-300 z-[3] pointer-events-none",
+          showControls || !playing || ended ? "opacity-100" : "opacity-0"
         )}
       >
         {!miniPlayer && (
