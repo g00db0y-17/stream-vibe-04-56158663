@@ -1106,7 +1106,7 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
           </div>
         )}
 
-        <div className={cn("px-3 pb-3 pt-8", miniPlayer && "px-2 pb-2 pt-4")}>
+        <div className={cn("px-3 pb-3 pt-8 pointer-events-auto", miniPlayer && "px-2 pb-2 pt-4")}>
           {/* Progress bar */}
           <div
             ref={progressRef}
