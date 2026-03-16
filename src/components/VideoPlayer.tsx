@@ -316,11 +316,13 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
     } else {
       // Regular MP4/WebM - fast load
       setIsHlsStream(false);
+      v.preload = "auto";
       v.src = src;
       v.load();
 
+      // Play as soon as possible
       const onCanPlay = () => {
-        if (settings.autoplay !== false) v.play().catch(() => {});
+        v.play().catch(() => {});
       };
       v.addEventListener("canplay", onCanPlay, { once: true });
 
