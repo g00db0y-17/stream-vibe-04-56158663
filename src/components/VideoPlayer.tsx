@@ -1002,10 +1002,9 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
       <video
         ref={videoRef}
         poster={poster}
-        autoPlay={settings.autoplay !== false}
-        muted={settings.muted_autoplay !== false}
+        muted
         playsInline
-        preload="metadata"
+        preload="auto"
         className="h-full w-full object-contain pointer-events-none"
         controlsList="nodownload noremoteplayback"
         onContextMenu={(e) => e.preventDefault()}
