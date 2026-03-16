@@ -316,11 +316,13 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
     } else {
       // Regular MP4/WebM - fast load
       setIsHlsStream(false);
+      v.preload = "auto";
       v.src = src;
       v.load();
 
+      // Play as soon as possible
       const onCanPlay = () => {
-        if (settings.autoplay !== false) v.play().catch(() => {});
+        v.play().catch(() => {});
       };
       v.addEventListener("canplay", onCanPlay, { once: true });
 
@@ -1002,10 +1004,9 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
       <video
         ref={videoRef}
         poster={poster}
-        autoPlay={settings.autoplay !== false}
-        muted={settings.muted_autoplay !== false}
+        muted
         playsInline
-        preload="metadata"
+        preload="auto"
         className="h-full w-full object-contain pointer-events-none"
         controlsList="nodownload noremoteplayback"
         onContextMenu={(e) => e.preventDefault()}
@@ -1068,16 +1069,9 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
         </div>
       )}
 
-      {/* Invisible click zone - always active for play/pause toggle */}
-      {playing && !showControls && (
-        <div
-          className="absolute inset-0 z-[2] cursor-pointer"
-          onClick={() => { togglePlay(); showControlsTemporarily(); }}
-        />
-      )}
-
-      {/* Controls overlay */}
+      {/* Full-area click zone - always present for play/pause */}
       <div
+        className="absolute inset-0 z-[2] cursor-pointer"
         onClick={(e) => {
           if ((e.target as HTMLElement).closest("[data-controls]")) return;
           if ((e.target as HTMLElement).closest("button")) return;
@@ -1085,9 +1079,13 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
           togglePlay();
           showControlsTemporarily();
         }}
+      />
+
+      {/* Controls overlay */}
+      <div
         className={cn(
-          "absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-background/80 via-transparent to-background/30 transition-opacity duration-300",
-          showControls || !playing || ended ? "opacity-100" : "opacity-0 pointer-events-none"
+          "absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-background/80 via-transparent to-background/30 transition-opacity duration-300 z-[3] pointer-events-none",
+          showControls || !playing || ended ? "opacity-100" : "opacity-0"
         )}
       >
         {!miniPlayer && (
@@ -1110,7 +1108,7 @@ const VideoPlayer = ({ src, poster, title, description, subtitleVtt, videoId, on
           </div>
         )}
 
-        <div className={cn("px-3 pb-3 pt-8", miniPlayer && "px-2 pb-2 pt-4")}>
+        <div className={cn("px-3 pb-3 pt-8 pointer-events-auto", miniPlayer && "px-2 pb-2 pt-4")}>
           {/* Progress bar */}
           <div
             ref={progressRef}
