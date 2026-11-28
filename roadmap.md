@@ -1,0 +1,2 @@
+- [ ] Build and verify a secure admin account invitation flow for the provided email.
+- [ ] Address only the selected security findings; waiting for confirmation before changing public content access policies.
